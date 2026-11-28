@@ -5,6 +5,21 @@ const enc=new TextEncoder(), dec=new TextDecoder();
 const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let key=null, saveTimer=null;
+// IndexedDB – bez limitu 5 MB (localStorage zůstává jen pro malé „meta“)
+const idb=(()=>{ let dbp=null;
+  const db=()=> dbp || (dbp=new Promise((res,rej)=>{ const r=indexedDB.open("ovbk",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{ const t=d.transaction("kv",mode); const st=t.objectStore("kv"); const r=fn(st); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); }));
+  return { get:k=>tx("readonly",s=>s.get(k)), set:(k,v)=>tx("readwrite",s=>s.put(v,k)), del:k=>tx("readwrite",s=>s.delete(k)) };
+})();
+async function readData(){
+  try{ const v=await idb.get(LS_DATA); if(v) return v; }catch(e){}
+  const old=localStorage.getItem(LS_DATA); // starší verze ukládala do localStorage
+  return old || null;
+}
+async function writeData(v){
+  try{ await idb.set(LS_DATA, v); localStorage.removeItem(LS_DATA); }
+  catch(e){ localStorage.setItem(LS_DATA, v); }
+}
 const listeners=[];
 
 const store = {
@@ -26,7 +41,7 @@ const store = {
   async unlock(pin){
     const m=this.meta(); if(!m) return false;
     const k=await this.deriveKey(pin, unb64(m.salt));
-    const raw=localStorage.getItem(LS_DATA);
+    const raw=await readData();
     if(!raw){ key=k; this.state=this.empty(); return true; }
     try{
       const {iv,ct}=JSON.parse(raw);
@@ -38,7 +53,7 @@ const store = {
   async changePin(pin){ const st=this.state; await this.setup(pin); this.state=st; await this.persist(); },
   lock(){ key=null; this.state=null; },
   isUnlocked(){ return !!key && !!this.state; },
-  wipe(){ localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; },
+  wipe(){ localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; return idb.del(LS_DATA).catch(()=>{}); },
   empty(){ return { version:1, settings:D.defaultSettings(), people:[], events:[], sync:{} }; },
   upgrade(s){
     const d=D.defaultSettings();
@@ -50,7 +65,7 @@ const store = {
     if(!key||!this.state) return;
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const ct=await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(this.state)));
-    localStorage.setItem(LS_DATA, JSON.stringify({iv:b64(iv), ct:b64(ct)}));
+    await writeData(JSON.stringify({iv:b64(iv), ct:b64(ct)}));
   },
   // Uloží (s malým zpožděním) a ohlásí změnu synchronizaci
   changed(){

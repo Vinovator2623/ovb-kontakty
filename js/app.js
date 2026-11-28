@@ -142,7 +142,7 @@ function listEditor(key, title, hint){
 }
 function settingsView(open){
   const s=S(), acc=SYNC.account();
-  const syncTxt={ok:"Synchronizováno", syncing:"Synchronizuji…", error:"Chyba synchronizace", offline:"Offline – uloží se později", signedout:"Nepřihlášeno", off:"Není nastaveno"}[SYNC.status]||"";
+  const syncTxt={ok:"Synchronizováno", syncing:"Synchronizuji…", error:"Chyba synchronizace", offline:"Offline – uloží se později", signedout:"Nepřihlášeno", off:"Není nastaveno", needtap:"Přihlášení vypršelo – ťukni kamkoli"}[SYNC.status]||"";
   const pipe=role=>{ const P=s.pipelines[role];
     return `<details class="sec" ${open==="proces"?"open":""}><summary>Fáze procesu – ${h(P.name)}</summary><div class="in">
     <p class="small muted">Přejmenuj, přidej, seřaď. U fáze můžeš vybrat, do kterého cíle se přesun započítá.</p>
@@ -152,20 +152,18 @@ function settingsView(open){
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
   return `<h1>Nastavení</h1>
   <details class="sec" ${!open?"open":""}><summary>Synchronizace a přihlášení</summary><div class="in">
-    <h3>Microsoft OneDrive</h3>
+    <h3>Google účet (Disk + Tasks)</h3>
     ${SYNC.configured()? (acc? `<p>Přihlášen: <b>${h(acc.username)}</b><br><span class="small muted">${syncTxt}${STORE.state.sync.last?" · naposledy "+new Date(STORE.state.sync.last).toLocaleString("cs-CZ"):""}${SYNC.lastError()?" · "+h(SYNC.lastError()):""}</span></p>
-      <div class="row"><button class="btn primary" id="syncNow">Synchronizovat teď</button><button class="btn" id="msOut">Odhlásit</button></div>`
-      : `<p class="small muted">Data se zatím ukládají jen v tomto zařízení. Po přihlášení se uloží do OneDrive (${h(APP_CONFIG.dataPath.replace(/\//g,"\\"))}) a budou na všech zařízeních.</p><button class="btn primary" id="msIn">Přihlásit Microsoft účtem</button>`)
-      : `<p class="small muted">Napojení na OneDrive ještě není nastavené (chybí ID aplikace v config.js). Data jsou zatím jen v tomto zařízení.</p>`}
-    <h3>Google Tasks (připomínky)</h3>
-    ${GT.configured()? `<p class="small muted">Připomínky se zapisují do seznamu „${h(APP_CONFIG.tasksListName)}“. Úkoly s termínem uvidíš i v Google Kalendáři. Při prvním uložení připomínky se Google zeptá na povolení.</p><button class="btn" id="gAll">Obnovit všechny připomínky výročí</button>`
-      : `<p class="small muted">Google Tasks ještě není nastavený (chybí ID v config.js). Připomínky zatím vidíš jen v aplikaci na Přehledu.</p>`}
+      <div class="row"><button class="btn primary" id="syncNow">Synchronizovat teď</button><button class="btn" id="gAll">Obnovit připomínky výročí</button><button class="btn" id="gOut">Odhlásit</button></div>
+      <p class="small muted">Data jsou na Google Disku ve složce „${h(APP_CONFIG.folderName)}“. Aplikace vidí jen soubory, které sama vytvořila. Připomínky jsou v Google Tasks v seznamu „${h(APP_CONFIG.tasksListName)}“ a úkoly s termínem uvidíš i v Google Kalendáři. Google dává přístup vždy na hodinu, potom ho obnoví první ťuknutí v aplikaci.</p>`
+      : `<p class="small muted">Data se zatím ukládají jen v tomto zařízení. Po přihlášení se uloží na tvůj Google Disk a budou na všech zařízeních. Připomínky půjdou do Google Tasks.</p><button class="btn primary" id="gIn">Přihlásit Google účtem</button>`)
+      : `<p class="small muted">Napojení na Google ještě není nastavené (chybí ID v config.js). Data jsou zatím jen v tomto zařízení a připomínky vidíš na Přehledu.</p>`}
   </div></details>
 
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
-    <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na OneDrivu je chrání tvůj Microsoft účet.</p>
+    <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na Google Disku je chrání tvůj Google účet.</p>
   </div></details>
 
   <details class="sec" ${open==="import"?"open":""}><summary>Import a záloha</summary><div class="in">
@@ -198,7 +196,7 @@ function settingsView(open){
     <label>Výchozí připomenutí výročí (dní předem)</label><input type="number" id="remDays" min="0" value="${s.remindDays}">
     <h3 style="color:var(--danger)">Nebezpečná zóna</h3>
     <button class="btn danger" id="wipe">Smazat data z tohoto zařízení</button>
-    <p class="small muted">Smaže jen kopii v tomto zařízení. Data na OneDrivu zůstanou.</p>
+    <p class="small muted">Smaže jen kopii v tomto zařízení. Data na Google Disku zůstanou.</p>
   </div></details>
   <p class="small muted" style="margin-top:16px">Moje kontakty OVB · verze 1.0 · aplikace běží samostatně, bez napojení na AI.</p>`;
 }
@@ -207,9 +205,9 @@ function settingsBind(){
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
   const b=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
-  b("msIn",()=>SYNC.login().catch(e=>APP.toast(e.message)));
-  b("msOut",()=>{ if(confirmBox("Odhlásit Microsoft účet? Data v zařízení zůstanou.")) SYNC.logout(); });
-  b("syncNow",()=>SYNC.sync().then(rerender));
+  b("gIn",()=>SYNC.login().then(rerender).catch(e=>APP.toast(e.message)));
+  b("gOut",()=>{ if(confirmBox("Odhlásit Google účet? Data v zařízení zůstanou.")){ SYNC.logout(); rerender(); } });
+  b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
   b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
   b("chPin",()=>pinChange());
   b("lockNow",()=>lock());
@@ -232,7 +230,7 @@ function settingsBind(){
     const csv="﻿"+[cols,...rows].map(r=>r.map(x=>`"${String(x||"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
     download(`kontakty-${D.today()}.csv`, csv, "text/csv");
   });
-  b("wipe",()=>{ if(confirmBox("Smazat všechna data z TOHOTO zařízení? (OneDrive zůstane)") && confirmBox("Opravdu? Neuložené změny se ztratí.")){ STORE.wipe(); location.reload(); } });
+  b("wipe",()=>{ if(confirmBox("Smazat všechna data z TOHOTO zařízení? (Google Disk zůstane)") && confirmBox("Opravdu? Neuložené změny se ztratí.")){ STORE.wipe().then(()=>location.reload()); } });
   // odkazy
   on("[data-lname]","change",e=>{ s.links[+e.dataset.lname].name=e.value; sv(); });
   on("[data-lurl]","change",e=>{ s.links[+e.dataset.lurl].url=e.value; sv(); });
@@ -279,7 +277,7 @@ function pinScreen(mode, onDone){
       <div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
       ${cur==="unlock"?`<button class="lnk" id="forgot">Zapomněl jsem PIN</button>`:""}`;
     L.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k));
-    const f=L.querySelector("#forgot"); if(f) f.onclick=()=>{ if(confirm("Smazat data z tohoto zařízení a nastavit nový PIN? Data na OneDrivu zůstanou a po přihlášení se znovu stáhnou.")){ STORE.wipe(); location.reload(); } };
+    const f=L.querySelector("#forgot"); if(f) f.onclick=()=>{ if(confirm("Smazat data z tohoto zařízení a nastavit nový PIN? Data na Google Disku zůstanou a po přihlášení se znovu stáhnou.")){ STORE.wipe().then(()=>location.reload()); } };
   };
   const key=async k=>{
     if(k==="⌫"){ pin=pin.slice(0,-1); draw(); return; }
@@ -307,8 +305,10 @@ function afterUnlock(){
 /* ---------- START ---------- */
 async function start(){
   if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
-  await SYNC.init(); GT.init();
-  SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení"}[s]||""; });
+  SYNC.init();
+  SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení",needtap:"◌ Ťukni pro synchronizaci"}[s]||""; });
+  // Přihlášení Google vypršelo → první ťuknutí kamkoli ho obnoví
+  document.addEventListener("click",()=>{ if(SYNC.status==="needtap" && STORE.isUnlocked() && GAUTH.everSignedIn() && !GAUTH.valid()) SYNC.tapRefresh(); }, true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
   window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
   $("#fab").onclick=()=>APP.quickAdd();
