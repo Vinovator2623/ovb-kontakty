@@ -173,6 +173,10 @@ function settingsView(open){
       ${acc?`<label>Šifrovací heslo</label><input type="password" id="e2e1" autocomplete="new-password"><label>Heslo znovu</label><input type="password" id="e2e2" autocomplete="new-password"><div class="row" style="margin-top:8px"><button class="btn primary" id="e2eOn">Zapnout šifrování</button></div>`:`<p class="small muted">Nejdřív se přihlas Google účtem.</p>`}`}
   </div></details>
 
+  ${SYNC.account()?`<details class="sec" ${SYNC.orphanCount()?"open":""}><summary>Oprava fází procesu ${SYNC.orphanCount()?`<span style="color:var(--danger)">⚠ ${SYNC.orphanCount()}</span>`:""}</summary><div class="in">
+    <p class="small muted">${SYNC.orphanCount()? `${SYNC.orphanCount()}× je někdo přiřazený k fázi, která v nastavení neexistuje. Aplikace dohledá správné fáze ve starších verzích souboru na Google Disku.` : "Všichni lidé mají platnou fázi."}</p>
+    <button class="btn ${SYNC.orphanCount()?"primary":""}" id="repairSt">Obnovit fáze ze starší verze</button></div></details>`:""}
+
   <details class="sec"><summary>Vzhled</summary><div class="in">
     <label>Barevný režim (platí pro toto zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
   </div></details>
@@ -227,6 +231,7 @@ function settingsBind(){
   b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
   b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
   b("chPin",()=>pinChange());
+  b("repairSt",async()=>{ APP.toast("Hledám ve starších verzích…"); try{ const r=await SYNC.repairStages(); APP.toast(r.fixed? `Obnoveno ${r.fixed} přiřazení${r.left?", zbývá "+r.left:""}` : (r.left? "Starší verzi s fázemi jsem nenašel" : "Vše v pořádku")); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   b("e2eOn",async()=>{ const a=document.getElementById("e2e1").value, c=document.getElementById("e2e2").value;
     if(a.length<12){ APP.toast("Heslo musí mít aspoň 12 znaků"); return; } if(a!==c){ APP.toast("Hesla se neshodují"); return; }
     if(!confirmBox("Zapnout šifrování? Když heslo zapomeneš, data z Disku nepůjde obnovit. Máš ho zapsané?")) return;
@@ -344,6 +349,9 @@ async function start(){
     else if(STORE.isUnlocked()){ if(Date.now()-hiddenAt > (S().lockMinutes||5)*60000 && hiddenAt) lock(); else SYNC.sync(); }
   });
   window.addEventListener("online",()=>SYNC.sync());
+  let repairTried=false;
+  SYNC.onStatus(async st=>{ if(st==="ok" && !repairTried && STORE.isUnlocked() && SYNC.orphanCount()>0){ repairTried=true;
+    try{ const r=await SYNC.repairStages(); if(r.fixed) APP.toast(`Obnovil jsem fáze u ${r.fixed} přiřazení`); APP.refresh(); }catch(e){ repairTried=false; } } });
   setInterval(()=>{ if(STORE.isUnlocked() && !document.hidden) SYNC.sync(); }, 90000);
   if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
   else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); });

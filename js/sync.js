@@ -80,12 +80,30 @@ function mergeById(a, b){
   (b||[]).forEach(x=>{ const y=m.get(x.id); if(!y || (x.updatedAt||"")>(y.updatedAt||"")) m.set(x.id,x); });
   return [...m.values()];
 }
+// Když se mění sada fází, přemapuje lidi podle názvu fáze (ID, která v nové sadě nejsou)
+function remapStages(people, oldS, newS){
+  if(!oldS || !newS || !newS.pipelines) return people;
+  return people.map(p=>{
+    let changed=false; const roles=Object.assign({}, p.roles);
+    ["klient","nabor"].forEach(r=>{
+      if(!roles[r] || !newS.pipelines[r] || !oldS.pipelines || !oldS.pipelines[r]) return;
+      const ids=newS.pipelines[r].stages.map(x=>x.id);
+      if(ids.includes(roles[r].stage)) return;
+      const old=oldS.pipelines[r].stages.find(x=>x.id===roles[r].stage); if(!old) return;
+      const nw=newS.pipelines[r].stages.find(x=>D.norm(x.name)===D.norm(old.name));
+      if(nw){ roles[r]=Object.assign({}, roles[r], {stage:nw.id}); changed=true; }
+    });
+    return changed? Object.assign({}, p, {roles, updatedAt:D.now()}) : p;
+  });
+}
 function merge(local, remote){
   if(!remote || !remote.people) return local;
   const out=Object.assign({}, local);
   out.people=mergeById(local.people, remote.people);
   out.events=mergeById(local.events, remote.events);
-  out.settings=((remote.settings&&remote.settings.updatedAt)||"")>((local.settings&&local.settings.updatedAt)||"") ? Object.assign({}, D.defaultSettings(), remote.settings) : local.settings;
+  const lu=(local.settings&&local.settings.updatedAt)||"", ru=(remote.settings&&remote.settings.updatedAt)||"";
+  out.settings=(remote.settings && (!lu || ru>lu)) ? Object.assign({}, D.defaultSettings(), remote.settings) : local.settings;
+  if(out.settings!==local.settings) out.people=remapStages(out.people, local.settings, out.settings);
   return out;
 }
 const core = s => JSON.stringify({s:s.settings,p:s.people,e:s.events});
@@ -157,6 +175,33 @@ const SYNC = {
       if(window.APP && APP.refresh) APP.refresh();
     }catch(e){ lastError=String(e.message||e); setStatus(e.needTap?"needtap":"error"); }
     finally{ syncing=false; if(pending){ pending=false; setTimeout(()=>this.sync(),500); } }
+  },
+  // Lidé, jejichž fáze v aktuálním nastavení neexistuje
+  orphanCount(){ const S=STORE.state.settings; let n=0; STORE.people().forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles[r] && !S.pipelines[r].stages.some(x=>x.id===p.roles[r].stage)) n++; })); return n; },
+  // Najde ve starších verzích souboru na Disku nastavení fází, ke kterému lidé patří, a obnoví ho
+  async repairStages(){
+    const id=await findOrCreateFile();
+    const revs=((await api(`${DRIVE}/files/${id}/revisions?fields=revisions(id,modifiedTime)&pageSize=200`)).revisions||[]).reverse();
+    const people=STORE.people(), sy=STORE.state.sync;
+    const score=S=>{ let n=0; people.forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles[r] && S.pipelines && S.pipelines[r] && S.pipelines[r].stages.some(x=>x.id===p.roles[r].stage)) n++; })); return n; };
+    let best=null, bestScore=score(STORE.state.settings), checked=0;
+    for(const rv of revs){
+      if(checked++>60) break;
+      try{
+        let f=JSON.parse(await (await api(`${DRIVE}/files/${id}/revisions/${rv.id}?alt=media`,null,true)).text());
+        if(f.ovbkEncrypted){ if(!sy.e2e || !sy.e2e.key || sy.e2e.salt!==f.salt) continue; f=await decryptPayload(f, sy.e2e.key); }
+        if(!f.settings) continue;
+        const sc=score(f.settings); if(sc>bestScore){ bestScore=sc; best=f.settings; }
+      }catch(e){ if(e.needTap) throw e; }
+    }
+    if(!best) return {fixed:0, left:this.orphanCount()};
+    const before=this.orphanCount(), cur=STORE.state.settings;
+    const S2=Object.assign({}, cur, {pipelines:best.pipelines, updatedAt:D.now()});
+    STORE.state.people=remapStages(STORE.state.people, cur, S2);
+    STORE.state.settings=S2; STORE.changed();
+    const left=this.orphanCount();
+    await this.sync();
+    return {fixed:before-left, left};
   },
   e2eEnabled(){ const e=STORE.state.sync.e2e; return !!(e && e.enabled); },
   async e2eEnable(pass){

@@ -24,9 +24,10 @@ const METRICS = [
 ];
 
 function defaultSettings(){
-  const st = (name, metric) => ({id:uid(), name, metric:metric||""});
+  // Pevná ID výchozích fází – všechna nová zařízení mají stejná
+  let n=0; const st = (name, metric) => ({id:"st"+(++n), name, metric:metric||""});
   return {
-    updatedAt: now(),
+    updatedAt: "", // prázdné = výchozí, nikdy neupravené → při synchronizaci vždy přednost dostane verze z Disku
     pipelines: {
       klient: { name:"Klienti", stages:[
         st("Kontakt"), st("Osloven","osloveni"), st("Pozván na analýzu","pozvani_analyza"),

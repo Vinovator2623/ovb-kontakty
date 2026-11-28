@@ -114,7 +114,10 @@ function proces(role){
   return `<h1>Proces</h1>
   <div class="tabs">${ROLES.map(k=>`<a href="#/proces/${k}"><button class="${role===k?"on":""}">${h(S().pipelines[k].name)}</button></a>`).join("")}</div>
   <p class="small muted">Na počítači přetáhni kartu do jiného sloupce, na mobilu změň fázi v rozbalovacím seznamu na kartě.</p>
-  <div class="kanban" data-role="${role}">${st.map(s=>{
+  <div class="kanban" data-role="${role}">${(()=>{ const orph=people.filter(p=>!st.some(x=>x.id===p.roles[role].stage)); if(!orph.length) return "";
+    return `<div class="col" data-stage="${st[0].id}" style="border-color:var(--danger)"><h3><span>⚠ Bez fáze</span><span class="muted">${orph.length}</span></h3><p class="small muted">Fáze se nenašla. Vyber ji v seznamu, nebo v Nastavení použij „Obnovit fáze“.</p>
+      ${orph.map(p=>`<div class="kc" draggable="true" data-id="${p.id}"><span class="dot ${typeOf(p)}"></span><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
+        <select data-move="${p.id}"><option value="">— vyber —</option>${st.map(x=>`<option value="${x.id}">${h(x.name)}</option>`).join("")}</select></span></div>`).join("")}</div>`; })()}${st.map(s=>{
     const ps=people.filter(p=>p.roles[role].stage===s.id);
     return `<div class="col" data-stage="${s.id}"><h3><span>${h(s.name)}</span><span class="muted">${ps.length}</span></h3>
       ${ps.map(p=>`<div class="kc" draggable="true" data-id="${p.id}"><span class="dot ${typeOf(p)}"></span><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
@@ -124,7 +127,7 @@ function proces(role){
 }
 function procesBind(){
   const k=document.querySelector(".kanban"); if(!k) return; const role=k.dataset.role;
-  k.querySelectorAll("[data-move]").forEach(sel=>sel.onchange=()=>{ STORE.setStage(STORE.person(sel.dataset.move),role,sel.value); APP.render(); });
+  k.querySelectorAll("[data-move]").forEach(sel=>sel.onchange=()=>{ if(!sel.value) return; STORE.setStage(STORE.person(sel.dataset.move),role,sel.value); APP.render(); });
   k.querySelectorAll(".kc").forEach(c=>c.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain",c.dataset.id); }));
   k.querySelectorAll(".col").forEach(col=>{
     col.addEventListener("dragover",e=>{ e.preventDefault(); col.classList.add("drop"); });
