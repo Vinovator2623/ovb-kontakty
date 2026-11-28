@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Moje kontakty OVB</title>
+  <meta name="theme-color" content="#0f2a4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kontakty OVB">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="lock" class="lock hidden"></div>
+  <div id="shell" class="shell hidden">
+    <nav class="nav" id="nav">
+      <div class="brand"><img src="icons/icon-192.png" alt=""><span>Kontakty OVB</span></div>
+      <a href="#/" data-nav="home"><span class="ni">⌂</span><span>Přehled</span></a>
+      <a href="#/lide" data-nav="lide"><span class="ni">☰</span><span>Lidé</span></a>
+      <a href="#/proces" data-nav="proces"><span class="ni">▦</span><span>Proces</span></a>
+      <a href="#/cile" data-nav="cile"><span class="ni">◎</span><span>Cíle</span></a>
+      <a href="#/nastaveni" data-nav="nastaveni"><span class="ni">⚙</span><span>Nastavení</span></a>
+      <div class="sync" id="syncState" title="Stav synchronizace"></div>
+    </nav>
+    <main id="view" class="view"></main>
+    <button class="fab" id="fab" title="Rychle přidat kontakt" aria-label="Rychle přidat kontakt">+</button>
+  </div>
+  <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="config.js"></script>
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/typology.js"></script>
+  <script src="js/importer.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

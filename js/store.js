@@ -1,0 +1,94 @@
+/* Lokální úložiště šifrované PINem (AES-GCM, klíč z PINu přes PBKDF2) */
+(function(){
+const LS_DATA="ovbk.data.v1", LS_META="ovbk.meta.v1";
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let key=null, saveTimer=null;
+const listeners=[];
+
+const store = {
+  state:null,
+  meta(){ try{ return JSON.parse(localStorage.getItem(LS_META)||"null"); }catch(e){ return null; } },
+  hasPin(){ const m=this.meta(); return !!(m && m.salt); },
+  async deriveKey(pin, salt){
+    const base=await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+  },
+  async setup(pin){
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    key=await this.deriveKey(pin, salt);
+    const meta={salt:b64(salt), created:D.now()};
+    localStorage.setItem(LS_META, JSON.stringify(meta));
+    if(!this.state) this.state=this.empty();
+    await this.persist();
+  },
+  async unlock(pin){
+    const m=this.meta(); if(!m) return false;
+    const k=await this.deriveKey(pin, unb64(m.salt));
+    const raw=localStorage.getItem(LS_DATA);
+    if(!raw){ key=k; this.state=this.empty(); return true; }
+    try{
+      const {iv,ct}=JSON.parse(raw);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(iv)}, k, unb64(ct));
+      key=k; this.state=this.upgrade(JSON.parse(dec.decode(pt)));
+      return true;
+    }catch(e){ return false; }
+  },
+  async changePin(pin){ const st=this.state; await this.setup(pin); this.state=st; await this.persist(); },
+  lock(){ key=null; this.state=null; },
+  isUnlocked(){ return !!key && !!this.state; },
+  wipe(){ localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; },
+  empty(){ return { version:1, settings:D.defaultSettings(), people:[], events:[], sync:{} }; },
+  upgrade(s){
+    const d=D.defaultSettings();
+    s.settings=Object.assign({}, d, s.settings||{});
+    s.people=s.people||[]; s.events=s.events||[]; s.sync=s.sync||{};
+    return s;
+  },
+  async persist(){
+    if(!key||!this.state) return;
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(this.state)));
+    localStorage.setItem(LS_DATA, JSON.stringify({iv:b64(iv), ct:b64(ct)}));
+  },
+  // Uloží (s malým zpožděním) a ohlásí změnu synchronizaci
+  changed(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{ this.persist(); listeners.forEach(f=>f()); }, 400);
+  },
+  onChange(f){ listeners.push(f); },
+
+  // --- Práce s daty ---
+  people(){ return this.state.people.filter(p=>!p.deleted); },
+  person(id){ return this.state.people.find(p=>p.id===id && !p.deleted); },
+  touch(p){ p.updatedAt=D.now(); this.changed(); },
+  addPerson(p){
+    const np=D.newPerson(p); this.state.people.push(np);
+    this.logEvent(np.id,"novy_kontakt");
+    this.changed(); return np;
+  },
+  deletePerson(id){ const p=this.state.people.find(x=>x.id===id); if(p){ p.deleted=true; this.touch(p); } },
+  stage(role, id){ return this.state.settings.pipelines[role].stages.find(s=>s.id===id); },
+  setStage(p, role, stageId){
+    if(!p.roles[role]) p.roles[role]={stage:stageId};
+    const old=p.roles[role].stage; p.roles[role].stage=stageId;
+    if(old!==stageId){
+      const st=this.stage(role,stageId);
+      p.history.unshift({id:D.uid(), date:D.today(), text:`${this.state.settings.pipelines[role].name}: ${st?st.name:"?"}`});
+      if(st && st.metric) this.logEvent(p.id, st.metric);
+    }
+    this.touch(p);
+  },
+  logEvent(personId, metric, date){
+    date=date||D.today();
+    const key=personId+metric+date;
+    if(this.state.events.some(e=>e.key===key && !e.deleted)) return;
+    this.state.events.push({id:D.uid(), key, personId, metric, date, updatedAt:D.now()});
+  },
+  monthCount(metric, ym){ return this.state.events.filter(e=>!e.deleted && e.metric===metric && e.date.slice(0,7)===ym).length; },
+  settings(){ return this.state.settings; },
+  settingsChanged(){ this.state.settings.updatedAt=D.now(); this.changed(); }
+};
+window.STORE=store;
+})();

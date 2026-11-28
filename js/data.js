@@ -1,0 +1,79 @@
+/* Výchozí nastavení, datový model a pomocné funkce */
+(function(){
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const now = () => new Date().toISOString();
+const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const addDays = (iso, n) => { const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const fmtDate = iso => { if(!iso) return ""; const [y,m,d]=iso.slice(0,10).split("-"); return `${+d}. ${+m}. ${y}`; };
+const daysTo = iso => Math.round((new Date(iso+"T12:00:00") - new Date(today()+"T12:00:00"))/86400000);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+const phoneKey = s => String(s||"").replace(/\D/g,"").slice(-9);
+
+// Metriky, ze kterých se počítají měsíční cíle
+const METRICS = [
+  {id:"novy_kontakt", name:"Nové kontakty"},
+  {id:"osloveni", name:"Oslovení"},
+  {id:"pozvani_analyza", name:"Pozvání na analýzu"},
+  {id:"analyza", name:"Analýzy"},
+  {id:"pozvani_ur", name:"Pozvání na ÚR"},
+  {id:"ur", name:"ÚR"},
+  {id:"kurz", name:"Noví v kurzu"},
+  {id:"spolupracovnik", name:"Noví spolupracovníci"},
+  {id:"produkt", name:"Sjednané produkty"}
+];
+
+function defaultSettings(){
+  const st = (name, metric) => ({id:uid(), name, metric:metric||""});
+  return {
+    updatedAt: now(),
+    pipelines: {
+      klient: { name:"Klienti", stages:[
+        st("Kontakt"), st("Osloven","osloveni"), st("Pozván na analýzu","pozvani_analyza"),
+        st("Analýza proběhla","analyza"), st("Doporučení / řešení"), st("Klient (servis)")
+      ]},
+      nabor: { name:"Nábor", stages:[
+        st("Kontakt"), st("Osloven","osloveni"), st("Pozván na ÚR","pozvani_ur"),
+        st("ÚR proběhlo","ur"), st("Chce / Nechce / Možná"), st("V kurzu","kurz"), st("Spolupracovník","spolupracovnik")
+      ]}
+    },
+    decisions: ["CHCE","MOŽNÁ","ZATÍM NE","NECHCE"],
+    categories: ["Škola","ČVUT","Kolej","Intr","Střední","Základka","Přátelé","Známý","Rodina","Doporučení","Klient","Práce","Osobní"],
+    statuses: ["student","zaměstnanec","OSVČ","učitel","důchodce","rodičovská","nezaměstnaný"],
+    tags: ["klidný","sympaťák","aktivní","živý","mrtvý","tichý","drbna","menší drbna"],
+    products: ["Životní / rizikové pojištění","Dlouhodobá péče","Majetek (domácnost, nemovitost)","Odpovědnost","POV + havarijní (auto)","DPS (penzijko)","DIP","Investice","Stavební spoření","Hypotéka","Úvěr / refinancování"],
+    institutions: ["Allianz","Amundi","Conseq","ČPP","Generali","KB pojišťovna","Kooperativa","MetLife","NN","Uniqa","YOUPLUS","Jiná"],
+    links: [
+      {id:uid(), name:"OVB portál (Finreport)", url:"https://www.ovbportal.cz/Portal/Login2.aspx?UseSSO=1&laraRe=https%3A%2F%2Fwww.finreport.cz%2Flogin/"},
+      {id:uid(), name:"ProfiPlan portál", url:"https://profiplanportal.cz/menu.php"},
+      {id:uid(), name:"Rezervace kanceláře ProfiFP", url:"https://www.profifp.cz/admin/officeRoomReservation?editedLang=cs&_fid=vmky"},
+      {id:uid(), name:"comecekavovb.cz", url:"https://comecekavovb.cz/"}
+    ],
+    customFields: [
+      {id:"deti", name:"Děti", type:"checkbox"},
+      {id:"auto", name:"Auto", type:"checkbox"},
+      {id:"nemovitost", name:"Nemovitost", type:"checkbox"}
+    ],
+    goals: { osloveni:30, pozvani_analyza:10, analyza:8, pozvani_ur:8, ur:6, spolupracovnik:1, produkt:6 },
+    remindDays: 30,
+    lockMinutes: 5
+  };
+}
+
+function newPerson(p){
+  return Object.assign({
+    id:uid(), createdAt:now(), updatedAt:now(), deleted:false,
+    firstName:"", lastName:"", phone:"", email:"", city:"", address:"",
+    company:"", status:"", category:"", source:"", tags:[],
+    roles:{}, // {klient:{stage}, nabor:{stage, decision}}
+    nextContact:"", nextContactNote:"", nextTaskId:"",
+    notes:"", history:[], products:[],
+    personality:null, custom:{}
+  }, p||{});
+}
+
+function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
+function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
+
+window.D = { uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
+})();
