@@ -160,6 +160,10 @@ function settingsView(open){
       : `<p class="small muted">Napojení na Google ještě není nastavené (chybí ID v config.js). Data jsou zatím jen v tomto zařízení a připomínky vidíš na Přehledu.</p>`}
   </div></details>
 
+  <details class="sec"><summary>Vzhled</summary><div class="in">
+    <label>Barevný režim (platí pro toto zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
+  </div></details>
+
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
@@ -210,6 +214,7 @@ function settingsBind(){
   b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
   b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
   b("chPin",()=>pinChange());
+  on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} });
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
   on("#remDays","change",e=>{ s.remindDays=Math.max(0,+e.value||0); sv(); });
