@@ -90,6 +90,26 @@ function merge(local, remote){
 }
 const core = s => JSON.stringify({s:s.settings,p:s.people,e:s.events});
 
+/* ---------- Šifrování dat na Disku vlastním heslem (end-to-end) ---------- */
+const te=new TextEncoder(), td=new TextDecoder();
+const b64=buf=>{ let s=""; const a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); };
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const E2E_ITER=600000;
+async function deriveRaw(pass, saltB64, iter){
+  const base=await crypto.subtle.importKey("raw", te.encode(pass), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2", salt:unb64(saltB64), iterations:iter||E2E_ITER, hash:"SHA-256"}, base, 256));
+}
+const aesKey=rawB64=>crypto.subtle.importKey("raw", unb64(rawB64), {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+async function encryptPayload(obj, e2e){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM", iv}, await aesKey(e2e.key), te.encode(JSON.stringify(obj)));
+  return {ovbkEncrypted:1, kdf:"PBKDF2-SHA256", iter:e2e.iter||E2E_ITER, salt:e2e.salt, iv:b64(iv), ct:b64(ct), savedAt:D.now()};
+}
+async function decryptPayload(file, keyB64){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(file.iv)}, await aesKey(keyB64), unb64(file.ct));
+  return JSON.parse(td.decode(pt));
+}
+
 const SYNC = {
   status:"off",
   configured(){ return G.configured(); },
@@ -113,13 +133,22 @@ const SYNC = {
         const v1=(await api(`${DRIVE}/files/${id}?fields=version`)).version;
         const txt=await (await api(`${DRIVE}/files/${id}?alt=media`,null,true)).text();
         let remote=null; try{ remote=txt? JSON.parse(txt) : null; }catch(e){ remote=null; }
+        const sy=STORE.state.sync;
+        if(remote && remote.ovbkEncrypted){
+          if(!sy.e2e || !sy.e2e.key || sy.e2e.salt!==remote.salt){ setStatus("needkey"); lastError="Data na Disku jsou zašifrovaná – zadej šifrovací heslo v Nastavení"; syncing=false; return; }
+          try{ remote=await decryptPayload(remote, sy.e2e.key); }
+          catch(e){ setStatus("needkey"); lastError="Šifrovací heslo nesedí – zadej ho znovu v Nastavení"; syncing=false; return; }
+        } else if(remote && remote.e2eDisabledAt && sy.e2e && sy.e2e.enabled && remote.e2eDisabledAt>(sy.e2e.changedAt||"")){
+          sy.e2e=Object.assign({}, sy.e2e, {enabled:false, changedAt:remote.e2eDisabledAt}); // šifrování bylo vypnuto na jiném zařízení
+        }
         const merged=merge(STORE.state, remote);
         Object.assign(STORE.state, {people:merged.people, events:merged.events, settings:merged.settings});
-        if(!remote || core(remote)!==core(STORE.state)){
+        const wantEnc=!!(sy.e2e && sy.e2e.enabled);
+        if(!remote || core(remote)!==core(STORE.state) || wantEnc!==!!(txt && txt.indexOf('"ovbkEncrypted"')>=0)){
           const v2=(await api(`${DRIVE}/files/${id}?fields=version`)).version;
           if(v2!==v1) continue; // mezitím uložilo jiné zařízení → znovu sloučit
           await api(`${UPLOAD}/files/${id}?uploadType=media&fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({version:1, savedAt:D.now(), settings:STORE.state.settings, people:STORE.state.people, events:STORE.state.events})});
+            body:JSON.stringify(await (async()=>{ const obj={version:1, savedAt:D.now(), settings:STORE.state.settings, people:STORE.state.people, events:STORE.state.events}; if(!wantEnc && sy.e2e && sy.e2e.changedAt) obj.e2eDisabledAt=sy.e2e.changedAt; return wantEnc? encryptPayload(obj, sy.e2e) : obj; })())});
         }
         break;
       }
@@ -129,6 +158,23 @@ const SYNC = {
     }catch(e){ lastError=String(e.message||e); setStatus(e.needTap?"needtap":"error"); }
     finally{ syncing=false; if(pending){ pending=false; setTimeout(()=>this.sync(),500); } }
   },
+  e2eEnabled(){ const e=STORE.state.sync.e2e; return !!(e && e.enabled); },
+  async e2eEnable(pass){
+    const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+    STORE.state.sync.e2e={enabled:true, changedAt:D.now(), salt, iter:E2E_ITER, key:await deriveRaw(pass, salt, E2E_ITER)};
+    await STORE.persist(); return this.sync();
+  },
+  // Zadání hesla na dalším zařízení: sůl vezme ze souboru na Disku a ověří dešifrováním
+  async e2eUnlock(pass){
+    const id=await findOrCreateFile();
+    const file=JSON.parse(await (await api(`${DRIVE}/files/${id}?alt=media`,null,true)).text());
+    if(!file.ovbkEncrypted) throw new Error("Data na Disku nejsou zašifrovaná");
+    const key=await deriveRaw(pass, file.salt, file.iter);
+    await decryptPayload(file, key); // vyhodí chybu při špatném hesle
+    STORE.state.sync.e2e={enabled:true, changedAt:D.now(), salt:file.salt, iter:file.iter, key};
+    await STORE.persist(); return this.sync();
+  },
+  async e2eDisable(){ STORE.state.sync.e2e=Object.assign({}, STORE.state.sync.e2e, {enabled:false, changedAt:D.now()}); await STORE.persist(); return this.sync(); },
   // Po vypršení přihlášení: první ťuknutí kamkoli v aplikaci ho obnoví (okno Google se mihne a zavře)
   async tapRefresh(){ try{ await G.request(); await this.sync(); }catch(e){ lastError=e.message; setStatus("needtap"); } }
 };

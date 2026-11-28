@@ -104,7 +104,7 @@ function lideBind(){
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ lideState.role=b.dataset.role; lideState.stage=""; APP.render(); });
   const set=(id,k)=>{ const e=document.getElementById(id); if(e) e.onchange=()=>{ lideState[k]=e.value; APP.render(); }; };
   set("fStage","stage"); set("fCat","cat"); set("fInt","interest"); set("fSort","sort");
-  const q=document.getElementById("lq"); let tm; q.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lideState.q=q.value; APP.render(); const n=document.getElementById("lq"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
+  const q=document.getElementById("lq"); let tm; q.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lideState.q=q.value; APP.render(); const n=document.getElementById("lq"); if(!n) return; n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
 }
 
 /* ---------- PROCES (kanban) ---------- */

@@ -45,6 +45,13 @@ Neimportuj stejné soubory na více zařízeních zvlášť, vznikly by dvojí k
 - **Záloha:** Nastavení → Stáhnout zálohu (JSON). Doporučuju jednou za měsíc.
 - **Zapomenutý PIN:** „Zapomněl jsem PIN“ smaže kopii v zařízení a po přihlášení se data stáhnou z Disku znovu.
 
-## 5. Kolegyně
+## 5. Šifrování a bezpečnost
+
+- **Šifrování dat na Disku** (Nastavení → Šifrování dat na Google Disku): soubor na Disku se zašifruje tvým šifrovacím heslem (AES-256). Bez hesla ho nepřečte nikdo, ani Google, ani nikdo, kdo by se dostal k tvému Google účtu. Na každém dalším zařízení heslo zadáš jednou.
+  **Když heslo zapomeneš, data z Disku nikdo neobnoví.** Zapiš si ho (papír, správce hesel) a dělej si zálohy.
+- Zapni si **dvoufázové ověření** na Google účtu i na GitHubu (kdo by ovládl GitHub, mohl by podvrhnout kód aplikace).
+- Na iPhonu/iPadu má nainstalovaná aplikace (z plochy) **oddělená data** od stejné stránky v Safari. Používej vždy ikonu na ploše.
+
+## 6. Kolegyně
 
 Pošli jí adresu aplikace a přidej její Gmail do **Test users** (krok 1.5). Přihlásí se svým Google účtem a její data budou na jejím Disku, oddělená od tvých.

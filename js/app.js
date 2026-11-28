@@ -24,8 +24,8 @@ const APP = {
   },
 
   /* ---- Formulář osoby ---- */
-  personForm(p){
-    const isNew=!p; p=p||D.newPerson({roles:{klient:{stage:S().pipelines.klient.stages[0].id}, nabor:{stage:S().pipelines.nabor.stages[0].id}}});
+  personForm(p, prefill){
+    const isNew=!p; p=p||D.newPerson(Object.assign({roles:{klient:{stage:S().pipelines.klient.stages[0].id}, nabor:{stage:S().pipelines.nabor.stages[0].id}}}, prefill||{}));
     const dl=(id,arr)=>`<datalist id="${id}">${arr.map(x=>`<option value="${h(x)}">`).join("")}</datalist>`;
     const cf=S().customFields.map(f=>{ const v=(p.custom||{})[f.id];
       if(f.type==="checkbox") return `<label class="toggle"><input type="checkbox" data-cf="${f.id}" ${v?"checked":""}> ${h(f.name)}</label>`;
@@ -77,9 +77,14 @@ const APP = {
       <label class="toggle"><input type="checkbox" id="q_k" checked> Potenciální klient</label><label class="toggle"><input type="checkbox" id="q_n" checked> Nábor</label>
       <div class="row between" style="margin-top:14px"><button class="btn" id="qMore">Víc polí…</button><div class="row"><button class="btn" id="qCancel">Zrušit</button><button class="btn primary" id="qSave">Přidat</button></div></div>`,
     c=>{
-      setTimeout(()=>c.querySelector("#q_first").focus(),50);
+      setTimeout(()=>{ const f=c.querySelector("#q_first"); if(f) f.focus(); },50);
       c.querySelector("#qCancel").onclick=APP.close;
-      c.querySelector("#qMore").onclick=()=>{ APP.close(); APP.personForm(); };
+      c.querySelector("#qMore").onclick=()=>{
+        const v=id=>c.querySelector(id).value.trim(), roles={};
+        if(c.querySelector("#q_k").checked) roles.klient={stage:S().pipelines.klient.stages[0].id};
+        if(c.querySelector("#q_n").checked) roles.nabor={stage:S().pipelines.nabor.stages[0].id};
+        const pre={firstName:v("#q_first"), lastName:v("#q_last"), phone:v("#q_phone"), category:v("#q_cat"), notes:v("#q_note"), roles};
+        APP.close(); APP.personForm(null, pre); };
       c.querySelector("#qSave").onclick=()=>{
         const d={firstName:c.querySelector("#q_first").value.trim(), lastName:c.querySelector("#q_last").value.trim(), phone:c.querySelector("#q_phone").value.trim(), category:c.querySelector("#q_cat").value.trim(), notes:c.querySelector("#q_note").value.trim()};
         if(!d.firstName && !d.phone){ APP.toast("Vyplň aspoň jméno nebo telefon"); return; }
@@ -142,7 +147,7 @@ function listEditor(key, title, hint){
 }
 function settingsView(open){
   const s=S(), acc=SYNC.account();
-  const syncTxt={ok:"Synchronizováno", syncing:"Synchronizuji…", error:"Chyba synchronizace", offline:"Offline – uloží se později", signedout:"Nepřihlášeno", off:"Není nastaveno", needtap:"Přihlášení vypršelo – ťukni kamkoli"}[SYNC.status]||"";
+  const syncTxt={ok:"Synchronizováno", syncing:"Synchronizuji…", error:"Chyba synchronizace", offline:"Offline – uloží se později", signedout:"Nepřihlášeno", off:"Není nastaveno", needtap:"Přihlášení vypršelo – ťukni kamkoli", needkey:"Čeká na šifrovací heslo"}[SYNC.status]||"";
   const pipe=role=>{ const P=s.pipelines[role];
     return `<details class="sec" ${open==="proces"?"open":""}><summary>Fáze procesu – ${h(P.name)}</summary><div class="in">
     <p class="small muted">Přejmenuj, přidej, seřaď. U fáze můžeš vybrat, do kterého cíle se přesun započítá.</p>
@@ -160,6 +165,14 @@ function settingsView(open){
       : `<p class="small muted">Napojení na Google ještě není nastavené (chybí ID v config.js). Data jsou zatím jen v tomto zařízení a připomínky vidíš na Přehledu.</p>`}
   </div></details>
 
+  <details class="sec" ${open==="sifrovani"||SYNC.status==="needkey"?"open":""}><summary>Šifrování dat na Google Disku ${SYNC.e2eEnabled()?"🔒 zapnuto":"– vypnuto"}</summary><div class="in">
+    ${SYNC.status==="needkey"? `<p style="color:var(--danger)"><b>Data na Disku jsou zašifrovaná.</b> Zadej šifrovací heslo, které sis zvolil na prvním zařízení.</p>
+      <label>Šifrovací heslo</label><input type="password" id="e2eIn" autocomplete="current-password"><div class="row" style="margin-top:8px"><button class="btn primary" id="e2eUnlockBtn">Odemknout</button></div>`
+    : SYNC.e2eEnabled()? `<p class="small">Soubor na Google Disku je zašifrovaný tvým šifrovacím heslem (AES-256). Bez hesla ho nikdo nepřečte, ani Google. Na dalším zařízení heslo zadáš jednou.</p><button class="btn danger" id="e2eOff">Vypnout šifrování</button>`
+    : `<p class="small muted">Když šifrování zapneš, soubor s daty na Google Disku bude čitelný jen s tvým šifrovacím heslem. <b>Pozor: když heslo zapomeneš, data z Disku už nikdo neobnoví.</b> Zapiš si ho na papír nebo do správce hesel. Použij aspoň 12 znaků, ideálně 3–4 slova (např. „modry-stan-jede-k-mori“). PIN na to nestačí, je příliš krátký.</p>
+      ${acc?`<label>Šifrovací heslo</label><input type="password" id="e2e1" autocomplete="new-password"><label>Heslo znovu</label><input type="password" id="e2e2" autocomplete="new-password"><div class="row" style="margin-top:8px"><button class="btn primary" id="e2eOn">Zapnout šifrování</button></div>`:`<p class="small muted">Nejdřív se přihlas Google účtem.</p>`}`}
+  </div></details>
+
   <details class="sec"><summary>Vzhled</summary><div class="in">
     <label>Barevný režim (platí pro toto zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
   </div></details>
@@ -167,7 +180,7 @@ function settingsView(open){
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
-    <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na Google Disku je chrání tvůj Google účet.</p>
+    <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na Google Disku je chrání tvůj Google účet, a když zapneš šifrování, i tvoje šifrovací heslo.</p>
   </div></details>
 
   <details class="sec" ${open==="import"?"open":""}><summary>Import a záloha</summary><div class="in">
@@ -214,6 +227,12 @@ function settingsBind(){
   b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
   b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
   b("chPin",()=>pinChange());
+  b("e2eOn",async()=>{ const a=document.getElementById("e2e1").value, c=document.getElementById("e2e2").value;
+    if(a.length<12){ APP.toast("Heslo musí mít aspoň 12 znaků"); return; } if(a!==c){ APP.toast("Hesla se neshodují"); return; }
+    if(!confirmBox("Zapnout šifrování? Když heslo zapomeneš, data z Disku nepůjde obnovit. Máš ho zapsané?")) return;
+    APP.toast("Šifruji…"); try{ await SYNC.e2eEnable(a); APP.toast(SYNC.status==="ok"?"Šifrování zapnuto, data na Disku jsou zašifrovaná":"Zapnuto, nahraje se při další synchronizaci"); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
+  b("e2eUnlockBtn",async()=>{ APP.toast("Ověřuji heslo…"); try{ await SYNC.e2eUnlock(document.getElementById("e2eIn").value); APP.toast("Odemčeno"); }catch(e){ APP.toast(/decrypt|operation/i.test(e.message)||e.name==="OperationError"?"Špatné heslo":"Chyba: "+e.message); } rerender(); });
+  b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
   on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} });
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
@@ -309,9 +328,10 @@ function afterUnlock(){
 
 /* ---------- START ---------- */
 async function start(){
-  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   SYNC.init();
-  SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení",needtap:"◌ Ťukni pro synchronizaci"}[s]||""; });
+  SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení",needtap:"◌ Ťukni pro synchronizaci",needkey:"🔒 Zadej šifrovací heslo"}[s]||""; });
+  $("#syncState").onclick=()=>{ location.hash= SYNC.status==="needkey"? "#/nastaveni/sifrovani" : "#/nastaveni"; };
   // Přihlášení Google vypršelo → první ťuknutí kamkoli ho obnoví
   document.addEventListener("click",()=>{ if(SYNC.status==="needtap" && STORE.isUnlocked() && GAUTH.everSignedIn() && !GAUTH.valid()) SYNC.tapRefresh(); }, true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
