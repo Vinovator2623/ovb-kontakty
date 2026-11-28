@@ -230,16 +230,42 @@ async function gt(path, opt){
   if(!G.valid()) await G.request();
   return api("https://tasks.googleapis.com/tasks/v1/"+path, Object.assign({}, opt, {headers:{"Content-Type":"application/json"}}));
 }
+function chosenList(){ const t=STORE.state&&STORE.state.settings&&STORE.state.settings.tasksList; return t&&t.id? t : null; }
 async function listId(){
+  const ch=chosenList(); if(ch) return ch.id;
   if(listIdCache) return listIdCache;
   const l=await gt("users/@me/lists?maxResults=100");
   const f=(l.items||[]).find(x=>x.title===C.tasksListName);
   listIdCache = f? f.id : (await gt("users/@me/lists",{method:"POST",body:JSON.stringify({title:C.tasksListName})})).id;
   return listIdCache;
 }
+// Přesune jeden úkol do jiného seznamu (Tasks API move, jinak kopie + smazání). Vrací nové ID nebo "" když úkol už neexistuje.
+async function moveTask(from, to, id){
+  try{ const r=await gt(`lists/${from}/tasks/${id}/move?destinationTasklist=${encodeURIComponent(to)}`,{method:"POST"}); if(r&&r.id) return r.id; }catch(e){ if(e.needTap) throw e; }
+  let t; try{ t=await gt(`lists/${from}/tasks/${id}`); }catch(e){ if(e.needTap) throw e; return ""; }
+  if(!t||t.deleted) return "";
+  const n=await gt(`lists/${to}/tasks`,{method:"POST",body:JSON.stringify({title:t.title,notes:t.notes,due:t.due,status:t.status})});
+  try{ await gt(`lists/${from}/tasks/${id}`,{method:"DELETE"}); }catch(e){}
+  return n.id;
+}
 const GT = {
   configured(){ return G.configured(); },
   init(){},
+  current(){ const ch=chosenList(); return ch? ch.title : C.tasksListName; },
+  async lists(){ const l=await gt("users/@me/lists?maxResults=100"); return (l.items||[]).map(x=>({id:x.id,title:x.title})); },
+  // Přepne seznam a přesune do něj všechny úkoly, které aplikace vytvořila
+  async switchList(id, title){
+    const from=await listId(); let moved=0, gone=0;
+    if(from!==id){
+      for(const p of STORE.state.people){ if(p.deleted) continue; let ch=false;
+        if(p.nextTaskId){ const n=await moveTask(from,id,p.nextTaskId); n?moved++:gone++; p.nextTaskId=n; ch=true; }
+        for(const pr of (p.products||[])) if(pr.taskId){ const n=await moveTask(from,id,pr.taskId); n?moved++:gone++; pr.taskId=n; ch=true; }
+        if(ch) p.updatedAt=D.now();
+      }
+    }
+    STORE.state.settings.tasksList={id,title}; listIdCache=null; STORE.settingsChanged();
+    return {moved, gone};
+  },
   async upsert(taskId, title, notes, dateIso){
     const lid=await listId();
     const body=JSON.stringify({title, notes, due:dateIso+"T00:00:00.000Z", status:"needsAction"});

@@ -160,7 +160,9 @@ function settingsView(open){
     <h3>Google účet (Disk + Tasks)</h3>
     ${SYNC.configured()? (acc? `<p>Přihlášen: <b>${h(acc.username)}</b><br><span class="small muted">${syncTxt}${STORE.state.sync.last?" · naposledy "+new Date(STORE.state.sync.last).toLocaleString("cs-CZ"):""}${SYNC.lastError()?" · "+h(SYNC.lastError()):""}</span></p>
       <div class="row"><button class="btn primary" id="syncNow">Synchronizovat teď</button><button class="btn" id="gAll">Obnovit připomínky výročí</button><button class="btn" id="gOut">Odhlásit</button></div>
-      <p class="small muted">Data jsou na Google Disku ve složce „${h(APP_CONFIG.folderName)}“. Aplikace vidí jen soubory, které sama vytvořila. Připomínky jsou v Google Tasks v seznamu „${h(APP_CONFIG.tasksListName)}“ a úkoly s termínem uvidíš i v Google Kalendáři. Google dává přístup vždy na hodinu, potom ho obnoví první ťuknutí v aplikaci.</p>`
+      <p class="small muted">Data jsou na Google Disku ve složce „${h(APP_CONFIG.folderName)}“. Aplikace vidí jen soubory, které sama vytvořila. Úkoly s termínem uvidíš i v Google Kalendáři. Google dává přístup vždy na hodinu, potom ho obnoví první ťuknutí v aplikaci.</p>
+      <label>Seznam v Google Tasks, kam se zapisují připomínky</label>
+      <div class="row" id="tlBox"><span class="grow"><b>${h(GT.current())}</b></span><button class="btn" id="tlLoad">Změnit seznam</button></div>`
       : `<p class="small muted">Data se zatím ukládají jen v tomto zařízení. Po přihlášení se uloží na tvůj Google Disk a budou na všech zařízeních. Připomínky půjdou do Google Tasks.</p><button class="btn primary" id="gIn">Přihlásit Google účtem</button>`)
       : `<p class="small muted">Napojení na Google ještě není nastavené (chybí ID v config.js). Data jsou zatím jen v tomto zařízení a připomínky vidíš na Přehledu.</p>`}
   </div></details>
@@ -230,6 +232,14 @@ function settingsBind(){
   b("gOut",()=>{ if(confirmBox("Odhlásit Google účet? Data v zařízení zůstanou.")){ SYNC.logout(); rerender(); } });
   b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
   b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
+  b("tlLoad",async()=>{ let ls; try{ ls=await GT.lists(); }catch(e){ APP.toast("Google Tasks: "+e.message); return; }
+    const box=document.getElementById("tlBox"), cur=GT.current();
+    box.innerHTML=`<select id="tlSel" class="grow">${ls.map(l=>`<option value="${h(l.id)}" ${l.title===cur?"selected":""}>${h(l.title)}</option>`).join("")}</select><button class="btn primary" id="tlUse">Použít</button>`;
+    b("tlUse",async()=>{ const sel=document.getElementById("tlSel"), id=sel.value, title=sel.options[sel.selectedIndex].text;
+      APP.toast("Přepínám a přesouvám úkoly…");
+      try{ const r=await GT.switchList(id,title); APP.toast(`Připomínky jdou do „${title}“${r.moved?`, přesunuto ${r.moved} úkolů`:""}`); }catch(e){ APP.toast("Google Tasks: "+e.message); }
+      rerender(); });
+  });
   b("chPin",()=>pinChange());
   b("repairSt",async()=>{ APP.toast("Hledám ve starších verzích…"); try{ const r=await SYNC.repairStages(); APP.toast(r.fixed? `Obnoveno ${r.fixed} přiřazení${r.left?", zbývá "+r.left:""}` : (r.left? "Starší verzi s fázemi jsem nenašel" : "Vše v pořádku")); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   b("e2eOn",async()=>{ const a=document.getElementById("e2e1").value, c=document.getElementById("e2e2").value;
