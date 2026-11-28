@@ -165,3 +165,4 @@ details.sec>.in{padding:0 16px 16px}
 svg text{font-family:inherit}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
 table.t td,table.t th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.guide li{margin:6px 0;line-height:1.45}.guide ol,.guide ul{padding-left:20px;margin:4px 0}

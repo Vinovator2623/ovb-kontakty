@@ -53,7 +53,7 @@ function home(){
     return `<div class="funnel">${st.map((s,i)=>`<a class="fbar ${role==="nabor"?"n":""}" href="#/proces/${role}"><span>${h(s.name)}</span><span class="b"><i style="width:${cnt[i]/mx*100}%"></i></span><b>${cnt[i]}</b></a>`).join("")}</div>`;
   };
   return `
-  <div class="row between"><h1>Přehled</h1><a class="btn small" href="#/nastaveni">⚙ Nastavení</a></div>
+  <div class="row between"><div><h1 style="margin-bottom:0">Přehled</h1><a href="#" id="verLink" class="small muted" style="text-decoration:none">Verze ${h(VER.VERSION)} · co je nového</a></div><div class="row"><a class="btn small" href="#/navod">? Návod</a><a class="btn small" href="#/nastaveni">⚙ Nastavení</a></div></div>
   <div class="search"><input id="homeSearch" type="search" placeholder="Hledat jméno, telefon, firmu, poznámku…" autocomplete="off"></div>
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <section class="card" style="margin-bottom:14px"><div class="row between"><h2>Odkazy</h2><a class="small" href="#/nastaveni/odkazy">upravit</a></div>
@@ -72,6 +72,7 @@ function home(){
 `;
 }
 function homeBind(){
+  const vl=document.getElementById("verLink"); if(vl) vl.onclick=e=>{ e.preventDefault(); APP.showChanges(); };
   const i=document.getElementById("homeSearch"), r=document.getElementById("homeResults");
   i.addEventListener("input",()=>{ const res=searchPeople(i.value); r.classList.toggle("hidden",!i.value); r.innerHTML=res.length? `<div class="list">${res.slice(0,30).map(p=>personRow(p)).join("")}</div>` : `<p class="muted">Nic nenalezeno.</p>`; });
 }

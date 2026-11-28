@@ -19,8 +19,20 @@ const APP = {
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
     else if(r==="osoba"){ v.innerHTML=V.osoba(parts[1]); V.osobaBind(parts[1]); }
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
+    else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
     else { v.innerHTML=V.home(); V.homeBind(); }
+  },
+
+  /* ---- Co je nového ---- */
+  showChanges(onlyNew){
+    let seen=""; try{ seen=localStorage.getItem("ovbk.seenVersion")||""; }catch(e){}
+    const list= onlyNew? VER.newerThan(seen) : VER.CHANGES;
+    APP.modal(`<h2>${onlyNew?"Co je nového ve verzi "+h(VER.VERSION):"Historie verzí"}</h2>
+      ${list.map(c=>`<h3 style="margin:14px 0 4px">Verze ${h(c.v)} <span class="small muted">${D.fmtDate(c.date)}</span></h3><ul style="margin:0;padding-left:20px">${c.items.map(i=>`<li>${h(i)}</li>`).join("")}</ul>`).join("")}
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="chOk">Rozumím</button>${onlyNew?`<a class="btn" href="#/navod" id="chGuide">Otevřít návod</a>`:""}</div>`,
+      c=>{ c.querySelector("#chOk").onclick=()=>APP.close(); const g=c.querySelector("#chGuide"); if(g) g.onclick=()=>APP.close(); });
+    try{ localStorage.setItem("ovbk.seenVersion", VER.VERSION); }catch(e){}
   },
 
   /* ---- Formulář osoby ---- */
@@ -339,6 +351,11 @@ function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin)
 function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
 function afterUnlock(){
   $("#shell").classList.remove("hidden"); APP.render(); SYNC.sync();
+  let seen=null; try{ seen=localStorage.getItem("ovbk.seenVersion"); }catch(e){}
+  if(seen!==VER.VERSION){
+    if(seen===null && !STORE.people().length){ try{ localStorage.setItem("ovbk.seenVersion",VER.VERSION); }catch(e){} } // úplně nová instalace: novinky neukazovat
+    else setTimeout(()=>APP.showChanges(true),400);
+  }
 }
 
 /* ---------- START ---------- */

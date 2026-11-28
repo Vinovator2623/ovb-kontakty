@@ -1,0 +1,22 @@
+/* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
+(function(){
+const CHANGES=[
+  {v:"1.6", date:"2026-11-28", items:[
+    "Nový návod v menu (Návod): jak aplikaci používat krok za krokem.",
+    "Na Přehledu vidíš číslo verze. Po aktualizaci se ukáže, co je nového."]},
+  {v:"1.5", date:"2026-11-28", items:[
+    "V Nastavení si vybereš, do kterého seznamu v Google Tasks se zapisují připomínky (např. „OVB“). Stávající úkoly se do něj přesunou samy."]},
+  {v:"1.4", date:"2026-11-28", items:[
+    "Oprava: nové zařízení už nepřepíše fáze procesu.",
+    "Lidé bez platné fáze jsou ve sloupci „⚠ Bez fáze“ a aplikace umí fáze obnovit ze starší verze na Disku."]},
+  {v:"1.3", date:"2026-11-28", items:[
+    "Rychlé přidání: „Víc polí…“ už nesmaže vyplněné údaje.",
+    "Spolehlivější spuštění bez internetu.",
+    "Volitelné šifrování souboru na Google Disku vlastním heslem."]},
+  {v:"1.2", date:"2026-11-28", items:["Volba světlého / tmavého vzhledu (výchozí světlý)."]},
+  {v:"1.1", date:"2026-11-28", items:["Data na Google Disku a synchronizace mezi zařízeními.","Připomínky v Google Tasks (vidíš je i v Google Kalendáři)."]},
+  {v:"1.0", date:"2026-11-28", items:["První verze: lidé, proces klientů a náboru, cíle, portfolio produktů, typologie osobnosti, import z Excelu, PIN."]}
+];
+const cmp=(a,b)=>{ const x=a.split(".").map(Number), y=b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
+window.VER={ VERSION:CHANGES[0].v, DATE:CHANGES[0].date, CHANGES, newerThan:v=>v? CHANGES.filter(c=>cmp(c.v,v)>0) : CHANGES.slice(0,1) };
+})();
