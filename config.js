@@ -2,7 +2,7 @@
 // Vyplní se po registraci aplikace v Google Cloud (viz NAVOD).
 window.APP_CONFIG = {
   // Google Cloud – OAuth 2.0 Client ID (typ Web application)
-  googleClientId: "",
+  googleClientId: "896733821116-t61jhc7kgg9gcrgdlbtsd845umto0itk.apps.googleusercontent.com",
   // Složka a soubor s daty na Google Disku (aplikace je vytvoří sama)
   folderName: "OVB kontakty (aplikace)",
   dataFileName: "kontakty-data.json",
