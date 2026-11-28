@@ -166,3 +166,9 @@ svg text{font-family:inherit}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
 table.t td,table.t th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 .guide li{margin:6px 0;line-height:1.45}.guide ol,.guide ul{padding-left:20px;margin:4px 0}
+@media (max-width:600px){.item{flex-wrap:wrap;row-gap:4px}.item .t{flex:1 1 calc(100% - 30px)}.item>.row{width:100%;padding-left:22px;justify-content:flex-start!important;flex-wrap:wrap}}
+.guide figure{margin:10px 0 4px;text-align:center}
+.guide figure img{max-width:100%;width:300px;border-radius:14px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(15,42,74,.12)}
+.guide figure.wide img{width:640px}
+.guide figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.lock .bio{margin-top:16px;background:#1b9e6b;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-weight:600;cursor:pointer}

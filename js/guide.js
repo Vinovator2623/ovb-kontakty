@@ -1,5 +1,6 @@
 /* Návod k aplikaci (stránka #/navod) */
 (function(){
+const F=(img,cap,wide)=>`<figure class="${wide?"wide":""}"><a href="img/navod/${img}.webp" target="_blank" rel="noopener"><img src="img/navod/${img}.webp" alt="${cap}" loading="lazy"></a><figcaption>${cap}</figcaption></figure>`;
 const S=(id,title,body)=>`<details class="sec" id="g_${id}"><summary>${title}</summary><div class="in guide">${body}</div></details>`;
 function navod(){
   return `<h1>Návod</h1>
@@ -9,7 +10,9 @@ function navod(){
     <li>V <b>Nastavení → Synchronizace a přihlášení</b> se přihlas Google účtem. Data se pak uloží na tvůj Google Disk a budou na všech zařízeních.</li>
     <li>Na každém dalším zařízení (mobil, iPad, Mac) otevři stejný odkaz, zvol PIN a přihlas se stejným Google účtem.</li>
     <li>Instalace jako aplikace: v Chromu/Edge ikonka „Nainstalovat“ v adresním řádku. Na iPhonu/iPadu v Safari <b>Sdílet → Přidat na plochu</b>. Na Androidu v Chromu menu ⋮ → <b>Přidat na plochu</b>. Pak otevírej vždy ikonu z plochy.</li>
-    <li>Aplikace se sama zamkne po pár minutách v pozadí (nastavíš v Nastavení → Zabezpečení).</li></ol>`)}
+    <li>Aplikace se sama zamkne po pár minutách v pozadí (nastavíš v Nastavení → Zabezpečení).</li>
+    <li><b>Otisk prstu / obličej</b>: v Nastavení → Zabezpečení → „Odemykání otiskem prstu / obličejem“ → Zapnout, zadej PIN a přilož prst (Touch ID, Face ID, Windows Hello, otisk na Androidu). Zapíná se na každém zařízení zvlášť. PIN funguje dál jako záloha.</li></ol>
+    ${F("pin","Zadání PINu při spuštění")}`)}
   ${S("import","2. Import kontaktů z Excelu (jednou)",`<ol>
     <li>V Excelu otevři <b>Kontakty.xlsx</b> → Soubor → Uložit jako → <b>CSV UTF-8</b>.</li>
     <li>V aplikaci <b>Nastavení → Import a záloha</b> vyber CSV soubory (můžeš i formulář „Info o kontaktu“ najednou).</li>
@@ -19,37 +22,48 @@ function navod(){
     <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“.</li>
     <li><b>Dnes a tento týden</b>: koho máš kontaktovat. <b>Výročí</b>: blížící se výročí smluv.</li>
     <li><b>Cíle měsíce</b> a <b>trychtýře</b> klientů a náboru. Kliknutím na fázi se dostaneš do Procesu.</li>
-    <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>`)}
+    <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>
+    ${F("prehled_pc","Přehled na počítači: odkazy, koho kontaktovat, cíle měsíce",true)}
+    ${F("prehled2","Přehled na mobilu: Dnes a tento týden, blížící se výročí")}
+    ${F("pridat","Rychlé přidání kontaktu přes tlačítko +")}`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
     <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
     <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze.</li>
     <li>Karta má záložky <b>Přehled</b> (údaje, fáze, další kontakt), <b>Portfolio</b>, <b>Osobnost</b> a <b>Historie</b>.</li>
     <li><b>Další kontakt</b>: klikni „Zítra / Za týden…“, napiš co (např. „zavolat“) a ulož. Úkol se zapíše i do Google Tasks a uvidíš ho v Google Kalendáři. Když je hotovo, klikni <b>✓ Hotovo</b> a úkol se odškrtne i v Google.</li>
-    <li>Do <b>Historie</b> si zapisuj, co jste řešili. Změny fáze se zapisují samy.</li></ul>`)}
+    <li>Do <b>Historie</b> si zapisuj, co jste řešili. Změny fáze se zapisují samy.</li></ul>
+    ${F("lide","Seznam lidí s filtry")}
+    ${F("osoba","Karta člověka: zavolat, WhatsApp, SMS, údaje a další kontakt")}`)}
   ${S("proces","5. Proces (kanban)",`<ul>
     <li>Klient: Kontakt → Osloven → Pozván na analýzu → Analýza proběhla → Doporučení / řešení → Klient (servis).</li>
     <li>Nábor: Kontakt → Osloven → Pozván na ÚR → ÚR proběhlo → Chce / Nechce / Možná → V kurzu → Spolupracovník.</li>
     <li>Na počítači kartu <b>přetáhni</b> do jiného sloupce. Na mobilu změň fázi ve výběru pod jménem.</li>
     <li>Přesun do fáze se sám započítá do měsíčních cílů (např. „Analýza proběhla“ = 1 analýza).</li>
-    <li>Sloupec <b>⚠ Bez fáze</b> se ukáže jen při chybě. Oprava je v Nastavení → Oprava fází procesu.</li></ul>`)}
+    <li>Sloupec <b>⚠ Bez fáze</b> se ukáže jen při chybě. Oprava je v Nastavení → Oprava fází procesu.</li></ul>
+    ${F("proces_pc","Proces na počítači: kartu přetáhneš do dalšího sloupce",true)}`)}
   ${S("portfolio","6. Portfolio a výročí smluv",`<ul>
     <li>Na kartě klienta → <b>Portfolio</b> → přidej produkt: typ, instituci, datum výročí.</li>
     <li>Označ <b>Sjednáno mnou</b> nebo <b>Stávající (jinde)</b>, ať víš, kde je prostor pro servis a revizi.</li>
     <li>Zapni „Připomenout výročí“ a aplikace vytvoří úkol v Google Tasks (standardně 30 dní předem).</li>
-    <li>Čísla smluv se sem schválně nezapisují.</li></ul>`)}
+    <li>Čísla smluv se sem schválně nezapisují.</li></ul>
+    ${F("portfolio","Portfolio klienta: sjednáno mnou / stávající, výročí")}`)}
   ${S("osobnost","7. Typologie osobnosti",`<ul>
     <li>Na kartě → <b>Osobnost</b> vyplň dotazník podle toho, co jsi u člověka pozoroval (12 otázek, 1–5).</li>
     <li>Aplikace ho zařadí na dvě osy (pozorovatel ↔ lovec, vztahy ↔ výkon): <b>cholerik, sangvinik, flegmatik, melancholik</b>, a ukáže graf.</li>
     <li>Pod grafem máš rady, jak s ním jednat, na co si dát pozor, jak vést analýzu a jak ho oslovit k náboru. K tomu motivaci podle Maslowa.</li>
-    <li>Ber to jako pomůcku z pozorování, ne jako přesnou diagnózu. Po každé schůzce ho klidně uprav.</li></ul>`)}
+    <li>Ber to jako pomůcku z pozorování, ne jako přesnou diagnózu. Po každé schůzce ho klidně uprav.</li></ul>
+    ${F("osobnost","Dotazník: u každé otázky vyber, ke kterému konci má člověk blíž")}
+    ${F("osobnost2","Výsledek: graf typu a rady, jak s člověkem jednat")}`)}
   ${S("cile","8. Cíle",`<ul><li>V záložce <b>Cíle</b> nastavíš měsíční cíle (nové kontakty, oslovení, analýzy, ÚR…) a sleduješ plnění po měsících.</li>
-    <li>Počty se plní samy z přesunů v Procesu a z oslovení.</li></ul>`)}
+    <li>Počty se plní samy z přesunů v Procesu a z oslovení.</li></ul>
+    ${F("cile","Měsíční cíle a jejich plnění")}`)}
   ${S("nastaveni","9. Nastavení a režim úprav",`<ul>
     <li><b>Synchronizace</b>: přihlášení Google, ruční synchronizace, volba seznamu v Google Tasks.</li>
     <li><b>Šifrování na Disku</b>: soubor na Google Disku zašifruješ vlastním heslem. Heslo si zapiš, bez něj data z Disku nikdo neobnoví.</li>
-    <li><b>Vzhled</b>: světlý / tmavý režim. <b>Zabezpečení</b>: změna PINu, doba do zamčení.</li>
+    <li><b>Vzhled</b>: světlý / tmavý režim. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
     <li><b>Záloha</b>: „Stáhnout zálohu (JSON)“ občas ulož do počítače. Export do CSV otevřeš v Excelu.</li>
-    <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>`)}
+    <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
+    ${F("nastaveni","Nastavení a režim úprav")}`)}
   ${S("sync","10. Synchronizace, internet a Google",`<ul>
     <li>Stav vidíš v menu (● Synchronizováno). Ukládá se samo pár vteřin po změně.</li>
     <li>Google dává přístup vždy na hodinu. Když uvidíš „Ťukni pro synchronizaci“, stačí ťuknout kamkoli.</li>

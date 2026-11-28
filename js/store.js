@@ -50,10 +50,16 @@ const store = {
       return true;
     }catch(e){ return false; }
   },
-  async changePin(pin){ const st=this.state; await this.setup(pin); this.state=st; await this.persist(); },
+  async changePin(pin){ const st=this.state; await this.setup(pin); this.state=st; await this.persist(); if(window.BIO) BIO.disable(); },
+  // Ověří PIN bez změny stavu (pro zapnutí odemykání otiskem)
+  async checkPin(pin){
+    const m=this.meta(); if(!m) return false;
+    const k=await this.deriveKey(pin, unb64(m.salt)); const raw=await readData(); if(!raw) return true;
+    try{ const {iv,ct}=JSON.parse(raw); await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(iv)}, k, unb64(ct)); return true; }catch(e){ return false; }
+  },
   lock(){ key=null; this.state=null; },
   isUnlocked(){ return !!key && !!this.state; },
-  wipe(){ localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; return idb.del(LS_DATA).catch(()=>{}); },
+  wipe(){ if(window.BIO) BIO.disable(); localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; return idb.del(LS_DATA).catch(()=>{}); },
   empty(){ return { version:1, settings:D.defaultSettings(), people:[], events:[], sync:{} }; },
   upgrade(s){
     const d=D.defaultSettings();

@@ -1,6 +1,10 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"1.7", date:"2026-11-28", items:[
+    "Odemykání otiskem prstu nebo obličejem (Touch ID, Face ID, Windows Hello, Android). Zapneš v Nastavení → Zabezpečení, na každém zařízení zvlášť.",
+    "Návod má obrázky jednotlivých obrazovek.",
+    "Seznam Lidé na mobilu: jména už se nezužují, štítky jsou pod jménem."]},
   {v:"1.6", date:"2026-11-28", items:[
     "Nový návod v menu (Návod): jak aplikaci používat krok za krokem.",
     "Na Přehledu vidíš číslo verze. Po aktualizaci se ukáže, co je nového."]},

@@ -198,6 +198,8 @@ function settingsView(open){
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
+    <h3 style="margin-top:16px">Odemykání otiskem prstu / obličejem</h3>
+    <div id="bioBox" class="small muted">Zjišťuji, jestli to zařízení umí…</div>
     <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na Google Disku je chrání tvůj Google účet, a když zapneš šifrování, i tvoje šifrovací heslo.</p>
   </div></details>
 
@@ -253,6 +255,21 @@ function settingsBind(){
       rerender(); });
   });
   b("chPin",()=>pinChange());
+  (async()=>{ const box=document.getElementById("bioBox"); if(!box) return;
+    if(BIO.enabled()){ box.innerHTML=`<p>✓ Zapnuto na tomto zařízení. Po otevření aplikace stačí přiložit prst nebo se podívat do kamery. PIN funguje dál.</p><button class="btn" id="bioOff">Vypnout</button>`; }
+    else if(await BIO.supported()){ box.innerHTML=`<p>Místo PINu můžeš aplikaci odemykat otiskem prstu nebo obličejem (Touch ID, Face ID, Windows Hello, otisk na Androidu). Zapíná se zvlášť na každém zařízení.</p><button class="btn primary" id="bioOn">Zapnout</button>`; }
+    else { box.innerHTML=`<p>Tento prohlížeč nebo zařízení odemykání otiskem nenabízí (nebo v něm není nastavený otisk / Windows Hello). Na iPhonu otevři aplikaci z ikony na ploše.</p>`; }
+    b("bioOff",()=>{ BIO.disable(); APP.toast("Odemykání otiskem vypnuto"); rerender(); });
+    b("bioOn",()=>APP.modal(`<h2>Zapnout odemykání otiskem</h2><p class="small muted">Pro potvrzení zadej svůj PIN. Potom tě zařízení požádá o otisk prstu nebo obličej.</p>
+      <input type="password" id="bioPin" inputmode="numeric" autocomplete="off" maxlength="8"><div class="err small" id="bioErr" style="color:var(--danger);min-height:18px"></div>
+      <div class="row"><button class="btn primary" id="bioGo">Pokračovat</button><button class="btn" id="bioX">Zrušit</button></div>`, c=>{
+        c.querySelector("#bioX").onclick=()=>APP.close();
+        c.querySelector("#bioGo").onclick=async()=>{ const pin=c.querySelector("#bioPin").value, er=c.querySelector("#bioErr");
+          if(!(await STORE.checkPin(pin))){ er.textContent="Špatný PIN"; return; }
+          try{ await BIO.enable(pin); APP.close(); APP.toast("Hotovo, příště odemkneš otiskem"); rerender(); }
+          catch(e){ er.textContent= e.unsupported? e.message : (e.name==="NotAllowedError"?"Ověření bylo zrušeno":"Nepovedlo se: "+e.message); } };
+      }));
+  })();
   b("repairSt",async()=>{ APP.toast("Hledám ve starších verzích…"); try{ const r=await SYNC.repairStages(); APP.toast(r.fixed? `Obnoveno ${r.fixed} přiřazení${r.left?", zbývá "+r.left:""}` : (r.left? "Starší verzi s fázemi jsem nenašel" : "Vše v pořádku")); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   b("e2eOn",async()=>{ const a=document.getElementById("e2e1").value, c=document.getElementById("e2e2").value;
     if(a.length<12){ APP.toast("Heslo musí mít aspoň 12 znaků"); return; } if(a!==c){ APP.toast("Hesla se neshodují"); return; }
@@ -326,7 +343,9 @@ function pinScreen(mode, onDone){
       <div class="pin-dots">${[...Array(Math.max(4,pin.length))].map((_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}</div>
       <div class="err">${err||""}</div>
       <div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
+      ${cur==="unlock"&&BIO.enabled()?`<button class="btn bio" id="bioBtn">☝ Odemknout otiskem / obličejem</button>`:""}
       ${cur==="unlock"?`<button class="lnk" id="forgot">Zapomněl jsem PIN</button>`:""}`;
+    const bb=L.querySelector("#bioBtn"); if(bb) bb.onclick=()=>bioTry(true);
     L.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k));
     const f=L.querySelector("#forgot"); if(f) f.onclick=()=>{ if(confirm("Smazat data z tohoto zařízení a nastavit nový PIN? Data na Google Disku zůstanou a po přihlášení se znovu stáhnou.")){ STORE.wipe().then(()=>location.reload()); } };
   };
@@ -335,6 +354,11 @@ function pinScreen(mode, onDone){
     if(k==="OK"){ await submit(); return; }
     if(pin.length<8){ pin+=k; draw(); if(cur==="unlock" && pin.length>=4) tryAuto(); }
   };
+  let bioBusy=false;
+  const bioTry=async(manual)=>{ if(bioBusy||!BIO.enabled()) return; bioBusy=true;
+    try{ const p=await BIO.unlock(); if(await STORE.unlock(p)){ pin=p; done(); } else { BIO.disable(); draw("Otisk už neplatí (změnil se PIN). Zadej PIN."); } }
+    catch(e){ if(manual) draw(e.unsupported? e.message : "Ověření se nepovedlo, zadej PIN"); }
+    finally{ bioBusy=false; } };
   let autoT; const tryAuto=()=>{ clearTimeout(autoT); autoT=setTimeout(async()=>{ if(await STORE.unlock(pin)){ done(); } },350); };
   const submit=async()=>{
     if(pin.length<4){ draw("PIN musí mít aspoň 4 číslice"); return; }
@@ -346,6 +370,7 @@ function pinScreen(mode, onDone){
   const kb=e=>{ if(L.classList.contains("hidden")) return; if(/^\d$/.test(e.key)) key(e.key); else if(e.key==="Backspace") key("⌫"); else if(e.key==="Enter") key("OK"); };
   document.addEventListener("keydown",kb);
   L.classList.remove("hidden"); $("#shell").classList.add("hidden"); draw();
+  if(mode==="unlock" && BIO.enabled()) setTimeout(()=>bioTry(false),300);
 }
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
 function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
