@@ -45,11 +45,11 @@ function openLog(personId, editId){
   APP.modal(`<h2>${ex?"Upravit hovor":"Záznam hovoru"} – ${h(D.fullName(p))}</h2>
     <label>Jak to dopadlo</label><div class="checks" id="cl_res">${RESULTS.map(([k,n],i)=>`<label class="${(ex?ex.result===k:i===0)?"on":""}"><input type="radio" name="clr" value="${k}" ${(ex?ex.result===k:i===0)?"checked":""}>${n}</label>`).join("")}</div>
     <label>Co jsme řešili, na čem jsme se domluvili</label><textarea id="cl_note" rows="4">${h(ex?ex.note:"")}</textarea>
-    ${ex?"":`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="cl_meet"> Domluvená schůzka</label>
-    <div id="cl_meetW" class="hidden"><div class="grid g3"><div><label>Datum</label><input type="date" id="cl_md" value="${D.addDays(D.today(),3)}"></div><div><label>Čas</label><input type="time" id="cl_mt" value="17:00"></div>
-      <div><label>Typ</label><select id="cl_mty">${MEET.map(m=>`<option>${m}</option>`).join("")}</select></div></div>
-      <label>Místo (nepovinné)</label><input id="cl_mp" placeholder="kancelář, kavárna, online…"></div>
-    <div id="cl_nextW"><label>Další kontakt</label><div class="row" style="gap:6px"><input type="date" id="cl_nd" value="${h(p.nextContact||"")}" style="max-width:170px">
+    ${(()=>{ const mg=ex&&ex.meeting; return `<label class="toggle" style="margin-top:10px"><input type="checkbox" id="cl_meet" ${mg?"checked":""}> Domluvená schůzka</label>
+    <div id="cl_meetW" class="${mg?"":"hidden"}"><div class="grid g3"><div><label>Datum</label><input type="date" id="cl_md" value="${mg?h(mg.date):D.addDays(D.today(),3)}"></div><div><label>Čas</label><input type="time" id="cl_mt" value="${mg?h(mg.time):"17:00"}"></div>
+      <div><label>Typ</label><select id="cl_mty">${MEET.map(m=>`<option ${mg&&mg.type===m?"selected":""}>${m}</option>`).join("")}</select></div></div>
+      <label>Místo (nepovinné)</label><input id="cl_mp" value="${mg?h(mg.place||""):""}" placeholder="kancelář, kavárna, online…"></div>`; })()}
+    ${ex?"":`<div id="cl_nextW"><label>Další kontakt</label><div class="row" style="gap:6px"><input type="date" id="cl_nd" value="${h(p.nextContact||"")}" style="max-width:170px">
       ${[["Zítra",1],["Za 3 dny",3],["Za týden",7],["Za měsíc",30]].map(([n,d])=>`<button class="btn small" data-cln="${d}">${n}</button>`).join("")}</div></div>
     <div class="grid g2">${stSel("klient")}${stSel("nabor")}</div>`}
     <label>Délka hovoru (min)</label><input type="number" id="cl_dur" min="0" value="${h(durMin)}" style="max-width:120px">
@@ -57,7 +57,7 @@ function openLog(personId, editId){
     <div class="row between" style="margin-top:14px">${ex?`<button class="btn danger" id="clDel">Smazat</button>`:`<button class="btn ghost" id="clSkip">Nezapisovat</button>`}<div class="row"><button class="btn" id="clCancel">Zavřít</button><button class="btn primary" id="clSave">Uložit</button></div></div>`,
   m=>{
     m.querySelectorAll(".checks input").forEach(i=>i.onchange=()=>m.querySelectorAll("#cl_res label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)));
-    const mt=m.querySelector("#cl_meet"); if(mt) mt.onchange=()=>{ m.querySelector("#cl_meetW").classList.toggle("hidden",!mt.checked); m.querySelector("#cl_nextW").classList.toggle("hidden",mt.checked); };
+    const mt=m.querySelector("#cl_meet"); if(mt) mt.onchange=()=>{ m.querySelector("#cl_meetW").classList.toggle("hidden",!mt.checked); const nw=m.querySelector("#cl_nextW"); if(nw) nw.classList.toggle("hidden",mt.checked); };
     m.querySelectorAll("[data-cln]").forEach(b=>b.onclick=()=>{ m.querySelector("#cl_nd").value=D.addDays(D.today(),+b.dataset.cln); });
     m.querySelector("#clCancel").onclick=()=>APP.close();
     const sk=m.querySelector("#clSkip"); if(sk) sk.onclick=()=>{ setPending(null); APP.close(); APP.render(); };
@@ -65,7 +65,17 @@ function openLog(personId, editId){
     m.querySelector("#clSave").onclick=async()=>{
       const res=(m.querySelector('input[name="clr"]:checked')||{}).value||"dovolano";
       const note=m.querySelector("#cl_note").value.trim(), dur=+m.querySelector("#cl_dur").value||0;
-      if(ex){ Object.assign(ex,{result:res,note,dur}); STORE.touch(p); APP.close(); APP.render(); return; }
+      if(ex){
+        const old=ex.meeting? JSON.stringify(ex.meeting) : "";
+        Object.assign(ex,{result:res,note,dur});
+        if(mt.checked){ ex.meeting={date:m.querySelector("#cl_md").value, time:m.querySelector("#cl_mt").value, type:m.querySelector("#cl_mty").value, place:m.querySelector("#cl_mp").value.trim()}; } else delete ex.meeting;
+        STORE.touch(p); APP.close(); preview(p.id, ex.id);
+        const mg=ex.meeting;
+        if(mg && JSON.stringify(mg)!==old && (!p.nextContact || /^Schůzka/.test(p.nextContactNote||""))){
+          p.nextContact=mg.date; p.nextContactNote=`Schůzka ${mg.type} ${mg.time}${mg.place?" – "+mg.place:""}`; STORE.touch(p);
+          if(GT.configured()){ try{ p.nextTaskId=await GT.upsert(p.nextTaskId, `Schůzka ${mg.type} ${mg.time}: ${D.fullName(p)}${mg.place?" ("+mg.place+")":""}`, `Tel: ${p.phone||"-"}${note?"\n"+note:""}`, mg.date); STORE.touch(p); APP.toast("Schůzka upravena i v Google Tasks"); }catch(e){ APP.toast("Uloženo, Google Tasks selhal: "+e.message); } }
+        }
+        return; }
       const call={id:D.uid(), at:new Date(c&&c.personId===p.id?c.start:Date.now()).toISOString(), result:res, note, dur};
       p.calls=p.calls||[];
       let taskTitle="", taskDate="";
@@ -90,6 +100,19 @@ function openLog(personId, editId){
   });
 }
 
+// Náhled hovoru: všechno, co jsi zapsal, a tlačítko Upravit
+function preview(personId, callId){
+  const p=STORE.person(personId); const c=p&&(p.calls||[]).find(x=>x.id===callId); if(!c) return;
+  const tm=new Date(c.at).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"}), mg=c.meeting;
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  APP.modal(`<h2>Hovor – ${h(D.fullName(p))}</h2>
+    <dl class="kv">${row("Kdy",`${D.fmtDate(c.at.slice(0,10))} ${tm}`)}${row("Výsledek",`<span class="chip ${c.result==="dovolano"?"":"grey"}">${h(resName(c.result))}</span>`)}${row("Délka",c.dur?c.dur+" min":"")}
+      ${row("Schůzka",mg?`<b>${h(mg.type)}</b> ${D.fmtDate(mg.date)} v ${h(mg.time)}${mg.place?`<br>${h(mg.place)}`:""}`:"")}</dl>
+    <h3>Co jsme řešili</h3><div class="callnote">${c.note?h(c.note):`<span class="muted">Nic nezapsáno.</span>`}</div>
+    <div class="row between" style="margin-top:16px"><a class="btn ghost" href="#/osoba/${p.id}" id="cpCard">Karta kontaktu</a><div class="row"><button class="btn" id="cpClose">Zavřít</button><button class="btn primary" id="cpEdit">✎ Upravit</button></div></div>`,
+  m=>{ m.querySelector("#cpClose").onclick=()=>APP.close(); m.querySelector("#cpEdit").onclick=()=>openLog(p.id,c.id); m.querySelector("#cpCard").onclick=()=>APP.close(); });
+}
+
 function callRow(p, extra){
   const last=(p.calls||[])[0];
   return `<div class="item callrow"><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
@@ -111,7 +134,7 @@ function view(){
   const extra=p=> callFilter==="dnes"? `<span class="small ${p.nextContact<t?"danger":""}">${p.nextContact<t?"po termínu · ":""}${h(p.nextContactNote||"")}</span>` : "";
   return `<h1>Call time</h1>
   <div class="stats">${k(today.length,"hovorů dnes")}${k(today.filter(x=>x.c.result==="dovolano").length,"dovoláno")}${k(today.filter(x=>x.c.meeting).length,"domluvených schůzek")}${k(today.reduce((s,x)=>s+(x.c.dur||0),0)+" min","na telefonu")}</div>
-  <section class="card" style="margin-top:14px"><div class="tabs">${[["dnes",`Naplánované (${lists.dnes.length})`],["neosloveni",`Neoslovení (${lists.neosloveni.length})`],["vsichni","Všichni"]].map(([id,n])=>`<button data-cf="${id}" class="${callFilter===id?"on":""}">${n}</button>`).join("")}</div>
+  <section class="card" style="margin-top:14px"><div class="tabs">${[["dnes",`Naplánované (${lists.dnes.length})`],["neosloveni",`Neoslovení (${lists.neosloveni.length})`],["vsichni","Všichni"]].map(([id,n])=>`<button data-callf="${id}" class="${callFilter===id?"on":""}">${n}</button>`).join("")}</div>
     <p class="small muted">Klikni na Zavolat. Až hovor skončí a vrátíš se do aplikace, otevře se okno na zápis.</p>
     <div class="list">${L.map(p=>callRow(p,extra(p))).join("")||`<p class="muted">Nikdo tu není.</p>`}</div></section>
   <section class="card" style="margin-top:14px"><h2>Historie hovorů</h2>
@@ -128,9 +151,9 @@ function personCalls(p){
 function bindAll(){
   document.querySelectorAll("[data-call]").forEach(b=>b.onclick=e=>{ e.preventDefault(); const p=STORE.person(b.dataset.call); if(p) start(p); });
   document.querySelectorAll("[data-calllog]").forEach(b=>b.onclick=()=>openLog(b.dataset.calllog));
-  document.querySelectorAll("[data-calledit]").forEach(b=>b.onclick=e=>{ if(e.target.closest("a")) return; const [pid,cid]=b.dataset.calledit.split("|"); openLog(pid,cid); });
+  document.querySelectorAll("[data-calledit]").forEach(b=>b.onclick=e=>{ if(e.target.closest("a")) return; const [pid,cid]=b.dataset.calledit.split("|"); preview(pid,cid); });
   document.querySelectorAll("[data-callx]").forEach(b=>b.onclick=()=>{ setPending(null); APP.render(); });
-  document.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{ callFilter=b.dataset.cf; APP.render(); });
+  document.querySelectorAll("[data-callf]").forEach(b=>b.onclick=()=>{ callFilter=b.dataset.callf; APP.render(); });
 }
-window.CALLS={view, personCalls, banner, bindAll, onVisible, openLog};
+window.CALLS={view, personCalls, banner, bindAll, onVisible, openLog, preview};
 })();

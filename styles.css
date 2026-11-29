@@ -186,3 +186,10 @@ table.t td,table.t th{padding:6px;border-bottom:1px solid var(--line);text-align
 .item .t>span{display:block}
 .danger{color:var(--danger)}
 @media (max-width:820px){.nav a{font-size:10px;padding:6px 2px}}
+.today{margin:2px 0 10px;color:var(--muted)}
+.closecard{margin-bottom:14px}
+.cc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cc>div{display:flex;flex-direction:column}
+.cc b{font-size:20px}.cc b.ok{color:var(--accent)}
+@media (max-width:420px){.cc b{font-size:17px}}
+.callnote{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}

@@ -58,6 +58,7 @@ const APP = {
     APP.modal(`<h2>${isNew?"Nový kontakt":"Upravit kontakt"}</h2>
       <div class="grid g2"><div><label>Jméno</label><input id="f_firstName" value="${h(p.firstName)}"></div><div><label>Příjmení</label><input id="f_lastName" value="${h(p.lastName)}"></div>
       <div><label>Telefon</label><input id="f_phone" type="tel" value="${h(p.phone)}"></div><div><label>E-mail</label><input id="f_email" type="email" value="${h(p.email)}"></div>
+      <div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>
       <div><label>Město</label><input id="f_city" value="${h(p.city)}"></div><div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>
       <div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div><div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>
       <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div><div><label>Odkud ho znám</label><input id="f_source" value="${h(p.source)}"></div></div>
@@ -70,10 +71,10 @@ const APP = {
     c=>{
       c.querySelectorAll(".checks input").forEach(i=>i.onchange=()=>i.parentElement.classList.toggle("on",i.checked));
       c.querySelector("#pCancel").onclick=APP.close;
-      const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
+      const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
       c.querySelector("#pSave").onclick=()=>{
         const g=id=>c.querySelector("#f_"+id).value.trim();
-        const data={}; ["firstName","lastName","phone","email","city","address","company","status","category","source","notes"].forEach(k=>data[k]=g(k));
+        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","category","source","notes"].forEach(k=>data[k]=g(k));
         if(!data.firstName && !data.lastName && !data.phone){ APP.toast("Vyplň aspoň jméno nebo telefon"); return; }
         if(!isNew){ const dup=IMP.findMatch(STORE.people().filter(x=>x.id!==p.id), data); if(dup && !confirmBox(`Pozor, podobný kontakt už existuje: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto uložit?`)) return; }
         else { const dup=IMP.findMatch(STORE.people(), data); if(dup && !confirmBox(`Tento kontakt už asi máš: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto vytvořit nový?`)) return; }
@@ -89,6 +90,7 @@ const APP = {
           if(!on && target.roles[role]) delete target.roles[role]; });
         STORE.touch(target); APP.close();
         if(isNew){ V.resetPersonTab(); location.hash="#/osoba/"+target.id; } else APP.render();
+        BDAY.syncPerson(target).then(r=>{ if(r) APP.toast(r); }).catch(e=>APP.toast("Google Kalendář: "+e.message));
       };
     });
   },
@@ -122,7 +124,7 @@ const APP = {
     });
   },
   productForm(p, prodId){
-    const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:"", bj:"", status:"aktivni", endDate:""} : Object.assign({}, p.products.find(x=>x.id===prodId));
+    const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:"", bj:"", status:"aktivni", endDate:"", addedAt:D.today()} : Object.assign({}, p.products.find(x=>x.id===prodId));
     APP.modal(`<h2>${isNew?"Přidat produkt":"Upravit produkt"}</h2>
       <label>Typ produktu</label><div class="checks" id="ptype">${S().products.map(t=>`<label class="${pr.type===t?"on":""}"><input type="radio" name="pt" value="${h(t)}" ${pr.type===t?"checked":""}>${h(t)}</label>`).join("")}</div>
       <label>Instituce</label><div class="checks" id="pinst">${S().institutions.map(t=>`<label class="${pr.institution===t?"on":""}"><input type="radio" name="pi" value="${h(t)}" ${pr.institution===t?"checked":""}>${h(t)}</label>`).join("")}</div>
@@ -206,6 +208,19 @@ function settingsView(open){
       ${acc?`<label>Šifrovací heslo</label><input type="password" id="e2e1" autocomplete="new-password"><label>Heslo znovu</label><input type="password" id="e2e2" autocomplete="new-password"><div class="row" style="margin-top:8px"><button class="btn primary" id="e2eOn">Zapnout šifrování</button></div>`:`<p class="small muted">Nejdřív se přihlas Google účtem.</p>`}`}
   </div></details>
 
+  ${(()=>{ const gc=BDAY.cfg(); return `<details class="sec" ${open==="kalendar"?"open":""}><summary>Narozeniny a svátky v Google Kalendáři – ${gc.enabled?"zapnuto":"vypnuto"}</summary><div class="in">
+    <p class="small muted">Aplikace zapíše do vybraného kalendáře každoročně se opakující celodenní události: narozeniny (když má kontakt vyplněné datum narození) a svátek (podle křestního jména). Upozornění ti pak pošle Google Kalendář podle nastavení toho kalendáře. Na Přehledu je vidíš vždy, i když je tohle vypnuté.</p>
+    ${!acc? `<p class="small muted">Nejdřív se přihlas Google účtem.</p>` : `
+    <label class="toggle"><input type="checkbox" id="gcOn" ${gc.enabled?"checked":""}> Zapisovat do Google Kalendáře</label>
+    ${gc.enabled? `
+      ${GAUTH.hasCal()? "" : `<p style="color:var(--danger)" class="small">Na tomto zařízení ještě není povolen přístup ke kalendáři.</p><button class="btn primary" id="gcGrant">Povolit kalendář</button>`}
+      <label>Kalendář</label><div class="row" id="gcBox"><span class="grow"><b>${h(gc.calendarName||"nevybrán")}</b></span><button class="btn" id="gcPick">${gc.calendarId?"Změnit":"Vybrat kalendář"}</button></div>
+      <label class="toggle"><input type="checkbox" id="gcB" ${gc.bday?"checked":""}> Narozeniny</label>
+      <label class="toggle"><input type="checkbox" id="gcS" ${gc.svatek?"checked":""}> Svátky</label>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="gcAll">Zapsat všechny kontakty</button><button class="btn danger" id="gcDel">Smazat události z kalendáře</button></div>
+      <div id="gcProg" class="small muted"></div>` : ""}`}
+  </div></details>`; })()}
+
   ${SYNC.account()?`<details class="sec" ${SYNC.orphanCount()?"open":""}><summary>Oprava fází procesu ${SYNC.orphanCount()?`<span style="color:var(--danger)">⚠ ${SYNC.orphanCount()}</span>`:""}</summary><div class="in">
     <p class="small muted">${SYNC.orphanCount()? `${SYNC.orphanCount()}× je někdo přiřazený k fázi, která v nastavení neexistuje. Aplikace dohledá správné fáze ve starších verzích souboru na Google Disku.` : "Všichni lidé mají platnou fázi."}</p>
     <button class="btn ${SYNC.orphanCount()?"primary":""}" id="repairSt">Obnovit fáze ze starší verze</button></div></details>`:""}
@@ -237,7 +252,9 @@ function settingsView(open){
     <div class="row"><input id="nl_name" placeholder="Název" style="max-width:220px"><input id="nl_url" class="grow" placeholder="https://…"><button class="btn" id="lAdd">+ Přidat</button></div></div></details>
   ${pipe("klient")}${pipe("nabor")}
   <details class="sec" ${open==="cile"?"open":""}><summary>Měsíční cíle</summary><div class="in">
-    <div class="grid g2">${D.METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
+    <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
+    <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${(s.closeRule||"last")==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${s.closeRule==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
+    ${D.METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
     <p class="small muted">0 = nezobrazovat na Přehledu.</p></div></details>
   ${listEditor("products","Typy produktů")}
   ${listEditor("institutions","Instituce")}
@@ -274,6 +291,20 @@ function settingsBind(){
       try{ const r=await GT.switchList(id,title); APP.toast(`Připomínky jdou do „${title}“${r.moved?`, přesunuto ${r.moved} úkolů`:""}`); }catch(e){ APP.toast("Google Tasks: "+e.message); }
       rerender(); });
   });
+  const gcSet=o=>{ s.gcal=Object.assign({}, BDAY.cfg(), o); sv(); };
+  const gcErr=e=>APP.toast(e.apiOff? "Kalendář: v Google Cloud ještě není zapnuté Google Calendar API (viz návod)" : "Google Kalendář: "+e.message);
+  on("#gcOn","change",async e=>{ gcSet({enabled:e.checked}); GAUTH.setWantCal(e.checked); if(e.checked && !GAUTH.hasCal()){ try{ await GAUTH.request(); }catch(x){ APP.toast(x.message); } } rerender(); });
+  b("gcGrant",async()=>{ GAUTH.setWantCal(true); try{ await GAUTH.request(); }catch(x){ APP.toast(x.message); } rerender(); });
+  on("#gcB","change",e=>gcSet({bday:e.checked}));
+  on("#gcS","change",e=>gcSet({svatek:e.checked}));
+  b("gcPick",async()=>{ let ls; try{ ls=await GCAL.lists(); }catch(e){ gcErr(e); return; }
+    const box=document.getElementById("gcBox"), cur=BDAY.cfg().calendarId;
+    box.innerHTML=`<select id="gcSel" class="grow">${ls.map(l=>`<option value="${h(l.id)}" ${l.id===cur?"selected":""}>${h(l.title)}${l.primary?" (hlavní)":""}</option>`).join("")}</select><button class="btn primary" id="gcUse">Použít</button>`;
+    b("gcUse",()=>{ const sel=document.getElementById("gcSel"); gcSet({calendarId:sel.value, calendarName:sel.options[sel.selectedIndex].text.replace(/ \(hlavní\)$/,"")}); APP.toast("Kalendář vybrán. Klikni na Zapsat všechny kontakty."); rerender(); }); });
+  b("gcAll",async()=>{ if(!BDAY.cfg().calendarId){ APP.toast("Nejdřív vyber kalendář"); return; } const pg=document.getElementById("gcProg");
+    try{ const n=await BDAY.syncAll((d,t)=>{ if(pg) pg.textContent=`Zapisuji ${d} / ${t}…`; }); if(pg) pg.textContent=`Hotovo, změněno u ${n} kontaktů.`; }catch(e){ gcErr(e); if(pg) pg.textContent=""; } });
+  b("gcDel",async()=>{ if(!confirmBox("Smazat z Google Kalendáře všechny narozeniny a svátky, které aplikace vytvořila?")) return; const pg=document.getElementById("gcProg");
+    try{ const n=await BDAY.removeAll((d,t)=>{ if(pg) pg.textContent=`Mažu ${d} / ${t}…`; }); if(pg) pg.textContent=`Smazáno u ${n} kontaktů.`; }catch(e){ gcErr(e); } });
   b("chPin",()=>pinChange());
   (async()=>{ const box=document.getElementById("bioBox"); if(!box) return;
     if(BIO.enabled()){ box.innerHTML=`<p>✓ Zapnuto na tomto zařízení. Po otevření aplikace stačí přiložit prst nebo se podívat do kamery. PIN funguje dál.</p><button class="btn" id="bioOff">Vypnout</button>`; }
@@ -337,7 +368,8 @@ function settingsBind(){
     a.splice(i,1); sv(); rerender(); });
   on("[data-stadd]","click",e=>{ const role=e.dataset.stadd, v=document.getElementById("newst_"+role).value.trim(); if(!v) return; s.pipelines[role].stages.push({id:D.uid(),name:v,metric:""}); sv(); rerender(); });
   // cíle
-  on("[data-goal]","change",e=>{ s.goals[e.dataset.goal]=Math.max(0,+e.value||0); sv(); });
+  on("[data-goal]","change",e=>{ s.goals[e.dataset.goal]=Math.max(0,+String(e.value).replace(",",".")||0); sv(); });
+  on("#closeRule","change",e=>{ s.closeRule=e.value; sv(); });
   // obecné seznamy
   on("[data-le]","change",e=>{ s[e.dataset.le][+e.dataset.i]=e.value.trim(); sv(); });
   on("[data-ledel]","click",e=>{ s[e.dataset.ledel].splice(+e.dataset.i,1); sv(); rerender(); });
@@ -396,7 +428,7 @@ function pinScreen(mode, onDone){
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
 function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
 function afterUnlock(){
-  $("#shell").classList.remove("hidden"); APP.render(); SYNC.sync(); setTimeout(()=>CALLS.onVisible(),500);
+  $("#shell").classList.remove("hidden"); if(BDAY.cfg().enabled) GAUTH.setWantCal(true); APP.render(); SYNC.sync(); setTimeout(()=>CALLS.onVisible(),500);
   let seen=null; try{ seen=localStorage.getItem("ovbk.seenVersion"); }catch(e){}
   if(seen!==VER.VERSION){
     if(seen===null && !STORE.people().length){ try{ localStorage.setItem("ovbk.seenVersion",VER.VERSION); }catch(e){} } // úplně nová instalace: novinky neukazovat

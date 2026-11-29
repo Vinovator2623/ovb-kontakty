@@ -55,7 +55,9 @@ function defaultSettings(){
       {id:"auto", name:"Auto", type:"checkbox"},
       {id:"nemovitost", name:"Nemovitost", type:"checkbox"}
     ],
-    goals: { osloveni:30, pozvani_analyza:10, analyza:8, pozvani_ur:8, ur:6, spolupracovnik:1, produkt:6 },
+    closeRule: "last",
+    gcal: {enabled:false, calendarId:"", calendarName:"", bday:true, svatek:true},
+    goals: { bj:0, osloveni:30, pozvani_analyza:10, analyza:8, pozvani_ur:8, ur:6, spolupracovnik:1, produkt:6 },
     remindDays: 30,
     lockMinutes: 5
   };
@@ -73,6 +75,24 @@ function migrateSettings(S){
   }
   if(ch && S.updatedAt) S.updatedAt=now();
   return ch;
+}
+
+// Uzávěrka: "last" = poslední úterý v měsíci, "firstNext" = první úterý následujícího měsíce
+function closeDate(ym, rule){
+  let [y,m]=ym.split("-").map(Number);
+  if(rule==="firstNext"){ if(++m>12){m=1;y++;} let d=new Date(Date.UTC(y,m-1,1)); while(d.getUTCDay()!==2) d.setUTCDate(d.getUTCDate()+1); return d.toISOString().slice(0,10); }
+  let d=new Date(Date.UTC(y,m,0)); while(d.getUTCDay()!==2) d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10);
+}
+const shiftYm=(ym,k)=>{ let [y,m]=ym.split("-").map(Number); m+=k; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return `${y}-${String(m).padStart(2,"0")}`; };
+// Uzávěrkové období, do kterého patří datum: {ym, start, end}
+function closePeriod(dateIso, rule){
+  let ym=dateIso.slice(0,7); if(dateIso>closeDate(ym,rule)) ym=shiftYm(ym,1);
+  if(rule==="firstNext" && dateIso<=closeDate(shiftYm(ym,-1),rule)) ym=shiftYm(ym,-1);
+  return {ym, start:addDays(closeDate(shiftYm(ym,-1),rule),1), end:closeDate(ym,rule)};
+}
+// BJ sjednané mnou v období (bez zrušených). Datum = datum sjednání, jinak den zapsání.
+function bjInPeriod(people, per){
+  let s=0; people.forEach(p=>(p.products||[]).forEach(pr=>{ if(pr.origin!=="moje"||pr.status==="zruseny") return; const d=pr.anniversary||pr.addedAt||""; if(d>=per.start && d<=per.end) s+=(+pr.bj||0); })); return s;
 }
 
 // Produkt je aktivní, dokud není vypovězený nebo zrušený
@@ -96,5 +116,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
+window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
 })();

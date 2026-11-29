@@ -8,7 +8,7 @@ Díky ní se data ukládají na tvůj Google Disk a připomínky do Google Tasks
 
 1. Otevři https://console.cloud.google.com a přihlas se Google účtem, který chceš pro aplikaci používat.
 2. Nahoře klikni na výběr projektu → **Nový projekt** → název `OVB kontakty` → **Vytvořit**. Zkontroluj, že je nahoře vybraný.
-3. Zapni dvě rozhraní: otevři https://console.cloud.google.com/apis/library, vyhledej **Google Drive API** → **Povolit**. Totéž pro **Google Tasks API**.
+3. Zapni dvě rozhraní: otevři https://console.cloud.google.com/apis/library, vyhledej **Google Drive API** → **Povolit**. Totéž pro **Google Tasks API**. Pokud chceš zapisovat narozeniny a svátky do kalendáře, zapni i **Google Calendar API**.
 4. Otevři **Google Auth Platform** (v menu, případně „APIs & Services → OAuth consent screen“) → **Get started**:
    - App name: `Moje kontakty OVB`, User support email: tvůj e-mail → Next
    - Audience: **External** → Next

@@ -52,8 +52,16 @@ function home(){
     const st=S().pipelines[role].stages, cnt=st.map(s=>people.filter(p=>p.roles[role]&&p.roles[role].stage===s.id).length), mx=Math.max(1,...cnt);
     return `<div class="funnel">${st.map((s,i)=>`<a class="fbar ${role==="nabor"?"n":""}" href="#/proces/${role}"><span>${h(s.name)}</span><span class="b"><i style="width:${cnt[i]/mx*100}%"></i></span><b>${cnt[i]}</b></a>`).join("")}</div>`;
   };
+  const rule=S().closeRule||"last", per=D.closePeriod(t,rule), dl=D.daysTo(per.end), bj=D.bjInPeriod(people,per), gbj=+G.bj||0;
+  const nd=NAMEDAYS.on(t), bdays=BDAY.upcoming(14);
+  const evRow=e=>`<a class="item" href="#/osoba/${e.p.id}"><span class="dot ${typeOf(e.p)}"></span><span class="t"><b>${h(D.fullName(e.p))}</b><span class="small muted">${e.kind==="bday"?`🎂 narozeniny${e.age>0&&e.age<120?` (${e.age} let)`:""}`:`🌸 svátek`}</span></span><span class="chip ${e.inDays===0?"warn":""}">${e.inDays===0?"dnes":e.inDays===1?"zítra":D.fmtDate(e.date)}</span></a>`;
   return `
   <div class="row between"><div><h1 style="margin-bottom:0">Přehled</h1><a href="#" id="verLink" class="small muted" style="text-decoration:none">Verze ${h(VER.VERSION)} · co je nového</a></div><div class="row"><a class="btn small" href="#/navod">? Návod</a><a class="btn small" href="#/nastaveni">⚙ Nastavení</a></div></div>
+  <div class="today small">${nd.length?`Dnes má svátek <b>${nd.map(h).join(", ")}</b>`:"Dnes nemá svátek nikdo z kalendáře"}${bdays.filter(e=>e.inDays===0).length?` · <b>${bdays.filter(e=>e.inDays===0).map(e=>h(D.fullName(e.p))+(e.kind==="bday"?" 🎂":" 🌸")).join(", ")}</b>`:""}</div>
+  <section class="card closecard"><div class="cc"><div><span class="small muted">Do uzávěrky</span><b>${dl===0?"dnes":dl===1?"1 den":dl<5?dl+" dny":dl+" dní"}</b><span class="small muted">út ${D.fmtDate(per.end).replace(/ \d{4}$/,"")}</span></div>
+    <div><span class="small muted">BJ v měsíci</span><b>${D.fmtBJ(bj)}${gbj?` <span class="muted small">/ ${D.fmtBJ(gbj)}</span>`:""}</b><span class="small muted">od ${D.fmtDate(per.start).replace(/ \d{4}$/,"")}</span></div>
+    ${gbj?`<div><span class="small muted">Zbývá do cíle</span><b class="${bj>=gbj?"ok":""}">${bj>=gbj?"splněno ✓":D.fmtBJ(gbj-bj)+" BJ"}</b></div>`:`<div><span class="small muted">Cíl BJ</span><a class="small" href="#/nastaveni/cile">nastavit</a></div>`}</div>
+    ${gbj?`<div class="progress" style="margin-top:8px"><i style="width:${Math.min(100,bj/gbj*100)}%"></i></div>`:""}</section>
   <div class="search"><input id="homeSearch" type="search" placeholder="Hledat jméno, telefon, firmu, poznámku…" autocomplete="off"></div>
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <section class="card" style="margin-bottom:14px"><div class="row between"><h2>Odkazy</h2><a class="small" href="#/nastaveni/odkazy">upravit</a></div>
@@ -62,6 +70,8 @@ function home(){
   <div class="grid g2">
     <section class="card"><h2>Dnes a tento týden</h2>
       <div class="list">${calls.length? calls.map(p=>personRow(p, `<span class="small muted">${h(p.nextContactNote||"")}</span>`)).join("") : `<p class="muted small">Na tento týden nemáš naplánovaný žádný kontakt.</p>`}</div>
+      <h3>Narozeniny a svátky</h3>
+      <div class="list">${bdays.length? bdays.slice(0,12).map(evRow).join("") : `<p class="muted small">V příštích 14 dnech nikdo. Datum narození doplníš v kartě kontaktu → Upravit.</p>`}</div>
       <h3>Blížící se výročí</h3>
       <div class="list">${ann.length? ann.slice(0,12).map(a=>`<a class="item" href="#/osoba/${a.p.id}"><span class="dot ${typeOf(a.p)}"></span><span class="t"><b>${h(D.fullName(a.p))}</b><span class="small muted">${h(a.pr.type)}${a.pr.institution?" · "+h(a.pr.institution):""}</span></span><span class="chip">${D.fmtDate(a.n)} (${D.daysTo(a.n)} d)</span></a>`).join("") : `<p class="muted small">Žádné výročí v nejbližší době.</p>`}</div>
     </section>
@@ -296,9 +306,13 @@ let goalMonth=null;
 function cile(){
   goalMonth=goalMonth||ym();
   const G=S().goals, months=[...Array(6)].map((_,i)=>shiftMonth(goalMonth,i-5));
-  const rows=D.METRICS.map(m=>{ const c=STORE.monthCount(m.id,goalMonth), g=G[m.id]||0;
+  const rule=S().closeRule||"last", perOf=x=>({ym:x, start:D.addDays(D.closeDate(D.shiftYm(x,-1),rule),1), end:D.closeDate(x,rule)});
+  const bjOf=x=>D.bjInPeriod(STORE.people(), perOf(x)), bjNow=bjOf(goalMonth), gbj=+G.bj||0, pr=perOf(goalMonth);
+  const bjRow=`<div class="kpi"><div class="row between"><span>BJ (${D.fmtDate(pr.start).replace(/ \d{4}$/,"")}–${D.fmtDate(pr.end)})</span><b>${D.fmtBJ(bjNow)}${gbj?" / "+D.fmtBJ(gbj):""}</b></div>${gbj?`<div class="progress"><i style="width:${Math.min(100,bjNow/gbj*100)}%"></i></div><div class="small muted">${bjNow>=gbj?"Splněno":"Zbývá "+D.fmtBJ(gbj-bjNow)+" BJ"}</div>`:""}</div>`;
+  const rows=bjRow+D.METRICS.map(m=>{ const c=STORE.monthCount(m.id,goalMonth), g=G[m.id]||0;
     return `<div class="kpi"><div class="row between"><span>${h(m.name)}</span><b>${c}${g?" / "+g:""}</b></div>${g?`<div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div>`:""}</div>`; }).join("");
   const tbl=`<table class="t"><tr><th></th>${months.map(x=>`<th>${monthLabel(x).split(" ")[0].slice(0,3)}</th>`).join("")}</tr>
+    <tr><td><b>BJ</b></td>${months.map(x=>{ const c=bjOf(x); return `<td style="${gbj&&c>=gbj?"color:var(--accent);font-weight:700":""}">${D.fmtBJ(c)}</td>`; }).join("")}</tr>
     ${D.METRICS.map(m=>`<tr><td>${h(m.name)}</td>${months.map(x=>{ const c=STORE.monthCount(m.id,x), g=G[m.id]||0; return `<td style="${g&&c>=g?"color:var(--accent);font-weight:700":""}">${c}</td>`; }).join("")}</tr>`).join("")}</table>`;
   return `<h1>Měsíční cíle</h1>
   <div class="row" style="margin-bottom:12px"><button class="btn small" data-gm="-1">◀</button><b>${monthLabel(goalMonth)}</b><button class="btn small" data-gm="1">▶</button><span class="grow"></span><a class="btn small" href="#/nastaveni/cile">Nastavit cíle</a></div>

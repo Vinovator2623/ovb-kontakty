@@ -39,7 +39,8 @@ function navod(){
     <li>Vyber seznam: <b>Naplánované</b> (komu máš dnes nebo dřív zavolat), <b>Neoslovení</b> (lidé ve fázi Kontakt nebo Osloven znovu) nebo <b>Všichni</b>.</li>
     <li>Klikni na <b>📞 Zavolat</b>. Otevře se telefon. Až hovor skončíš a vrátíš se do aplikace, sám se otevře <b>Záznam hovoru</b>.</li>
     <li>Vyber, jak to dopadlo, napiš, co jste řešili, a buď zaškrtni <b>Domluvená schůzka</b> (datum, čas, typ, místo), nebo nastav další kontakt. Rovnou můžeš posunout fázi.</li>
-    <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li></ol>
+    <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li>
+    <li>Kliknutím na hovor v historii otevřeš <b>náhled</b> se vším, co jsi zapsal. Tlačítkem <b>Upravit</b> ho opravíš.</li></ol>
     <p class="small muted">Aplikace nevidí do telefonu, konec hovoru pozná podle návratu do aplikace. Délka je proto odhad, můžeš ji opravit. Na počítači se zápis sám neotevře, použij tlačítko „Zapsat hovor“ v liště nahoře.</p>`)}
   ${S("proces","5. Proces (kanban)",`<ul>
     <li>Klient: Kontakt → Osloven → Pozván na analýzu → Analýza proběhla → Doporučení / řešení → Klient (servis).</li>
@@ -63,6 +64,12 @@ function navod(){
     <li>Ber to jako pomůcku z pozorování, ne jako přesnou diagnózu. Po každé schůzce ho klidně uprav.</li></ul>
     ${F("osobnost","Dotazník: u každé otázky vyber, ke kterému konci má člověk blíž")}
     ${F("osobnost2","Výsledek: graf typu a rady, jak s člověkem jednat")}`)}
+  ${S("narozeniny","Narozeniny, svátky a uzávěrka",`<ul>
+    <li>Na <b>Přehledu</b> nahoře vidíš, kdo má dnes svátek, kolik dní zbývá do uzávěrky (úterý), kolik BJ máš v tomto měsíci a kolik zbývá do cíle.</li>
+    <li>BJ se počítají z produktů „Sjednáno mnou“ podle data sjednání (bez zrušených). Měsíc končí uzávěrkou, ne posledním dnem v měsíci.</li>
+    <li>Cíl BJ a pravidlo uzávěrky (poslední úterý v měsíci / první úterý dalšího měsíce) nastavíš v <b>Nastavení → Měsíční cíle</b>.</li>
+    <li>U kontaktu vyplň <b>Datum narození</b> (Upravit). Svátek se dopočítá podle křestního jména. Na Přehledu je seznam narozenin a svátků na 14 dní dopředu.</li>
+    <li>V <b>Nastavení → Narozeniny a svátky v Google Kalendáři</b> můžeš zapnout zápis do vybraného kalendáře. Zapni, povol kalendář, vyber kalendář a klikni na <b>Zapsat všechny kontakty</b>. Nové a upravené kontakty se pak zapisují samy. Vypnutím se zápis zastaví, tlačítkem <b>Smazat události z kalendáře</b> je odstraníš.</li></ul>`)}
   ${S("cile","8. Cíle",`<ul><li>V záložce <b>Cíle</b> nastavíš měsíční cíle (nové kontakty, oslovení, analýzy, ÚR…) a sleduješ plnění po měsících.</li>
     <li>Počty se plní samy z přesunů v Procesu a z oslovení.</li></ul>
     ${F("cile","Měsíční cíle a jejich plnění")}`)}

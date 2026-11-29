@@ -1,6 +1,12 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"2.0", date:"2026-11-29", items:[
+    "Hovor po rozkliknutí ukáže náhled se vším, co jsi zapsal (výsledek, poznámka, schůzka), a tlačítko Upravit. Upravit jde i domluvená schůzka.",
+    "Přehled: počet dní do uzávěrky (úterý), BJ v aktuálním měsíci a kolik zbývá do cíle. Cíl BJ nastavíš v Nastavení → Měsíční cíle.",
+    "Přehled: dnešní svátek a seznam narozenin a svátků tvých kontaktů na 14 dní dopředu.",
+    "U kontaktu nové pole Datum narození. Svátek se dopočítá podle jména.",
+    "Volitelně zápis narozenin a svátků do vybraného Google Kalendáře (Nastavení → Narozeniny a svátky v Google Kalendáři). Dá se vypnout."]},
   {v:"1.9", date:"2026-11-29", items:[
     "Nová sekce Volání (call time): seznam lidí k zavolání, po hovoru se sám otevře zápis (výsledek, poznámka, domluvená schůzka, další kontakt) a historie hovorů u každého kontaktu.",
     "Nová fáze „Osloven znovu“ v obou procesech. Do cílů se nepočítá.",

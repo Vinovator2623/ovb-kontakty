@@ -4,6 +4,10 @@
 (function(){
 const C=window.APP_CONFIG||{};
 const SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/tasks email";
+// Kalendář (narozeniny a svátky) – žádá se jen, když si ho zapneš v Nastavení
+const CAL_SCOPES="https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events";
+const LS_SC="ovbk.g.scopes", LS_CALWANT="ovbk.g.calwant";
+const wantCal=()=>localStorage.getItem(LS_CALWANT)==="1";
 const DRIVE="https://www.googleapis.com/drive/v3", UPLOAD="https://www.googleapis.com/upload/drive/v3";
 const LS_TOK="ovbk.g.tok", LS_OK="ovbk.g.ok", LS_FILE="ovbk.g.file", LS_EMAIL="ovbk.g.email";
 let client=null, waiting=[], syncing=false, pending=false, lastError="";
@@ -20,7 +24,7 @@ const G = {
       callback:async r=>{
         if(r.access_token){
           localStorage.setItem(LS_TOK, JSON.stringify({t:r.access_token, exp:Date.now()+(r.expires_in-120)*1000}));
-          localStorage.setItem(LS_OK,"1");
+          localStorage.setItem(LS_OK,"1"); if(r.scope) localStorage.setItem(LS_SC, r.scope);
           if(!localStorage.getItem(LS_EMAIL)){ try{ const u=await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}})).json(); if(u.email) localStorage.setItem(LS_EMAIL,u.email); }catch(e){} }
         }
         const w=waiting; waiting=[]; w.forEach(f=>f(r.access_token?null:new Error(r.error||"Google přihlášení zrušeno")));
@@ -37,13 +41,15 @@ const G = {
     return new Promise((res,rej)=>{
       if(!client) return rej(new Error("Google se ještě načítá, zkus to za chvilku"));
       waiting.push(err=>err?rej(err):res(G.valid()));
-      client.requestAccessToken({prompt: G.everSignedIn()? "" : "consent"});
+      client.requestAccessToken({prompt: G.everSignedIn()? "" : "consent", scope: SCOPES+(wantCal()?" "+CAL_SCOPES:""), include_granted_scopes:true});
     });
   },
   async token(){ return G.valid() || G.request(); },
+  hasCal(){ const s=localStorage.getItem(LS_SC)||""; return s.includes("calendar.events") && s.includes("calendar.calendarlist"); },
+  setWantCal(v){ v? localStorage.setItem(LS_CALWANT,"1") : localStorage.removeItem(LS_CALWANT); },
   signOut(){
     const t=G.valid(); if(t && window.google) try{ google.accounts.oauth2.revoke(t,()=>{}); }catch(e){}
-    [LS_TOK,LS_OK,LS_FILE,LS_EMAIL].forEach(k=>localStorage.removeItem(k));
+    [LS_TOK,LS_OK,LS_FILE,LS_EMAIL,LS_SC].forEach(k=>localStorage.removeItem(k));
   }
 };
 
@@ -52,7 +58,11 @@ async function api(url, opt, raw){
   const r=await fetch(url, Object.assign({}, opt, {headers:Object.assign({Authorization:"Bearer "+t}, (opt&&opt.headers)||{})}));
   if(r.status===401){ localStorage.removeItem(LS_TOK); throw Object.assign(new Error("Přihlášení Google vypršelo"),{needTap:true}); }
   if(r.status===204) return null;
-  if(!r.ok) throw new Error("Google Disk: "+r.status);
+  if(!r.ok){ let msg=""; try{ const j=await r.json(); msg=(j.error&&(j.error.message||j.error))||""; }catch(e){}
+    const svc=url.includes("calendar")?"Google Kalendář":url.includes("tasks.")?"Google Tasks":"Google Disk";
+    if(/has not been used|is disabled|accessNotConfigured/i.test(msg)) throw Object.assign(new Error(svc+": služba není v Google Cloud zapnutá (API)"),{apiOff:true});
+    if(r.status===403 && /insufficient|scope/i.test(msg)) throw Object.assign(new Error(svc+": chybí povolení – v Nastavení klikni na Povolit kalendář"),{needScope:true});
+    throw new Error(svc+": "+r.status+(msg?" – "+String(msg).slice(0,120):"")); }
   return raw? r : r.json();
 }
 
@@ -277,5 +287,18 @@ const GT = {
   async remove(taskId){ if(!taskId) return; const lid=await listId(); try{ await gt(`lists/${lid}/tasks/${taskId}`,{method:"DELETE"}); }catch(e){} }
 };
 
-window.SYNC=SYNC; window.GT=GT; window.GAUTH=G; window.SYNC_MERGE=merge;
+/* ---------- Google Kalendář ---------- */
+const CAL="https://www.googleapis.com/calendar/v3";
+const GCAL={
+  async lists(){ if(!G.valid()) await G.request(); const l=await api(`${CAL}/users/me/calendarList?minAccessRole=writer&maxResults=250`); return (l.items||[]).map(x=>({id:x.id,title:x.summaryOverride||x.summary,primary:!!x.primary})); },
+  async upsert(calId, eventId, body){
+    if(!G.valid()) await G.request();
+    const base=`${CAL}/calendars/${encodeURIComponent(calId)}/events`;
+    if(eventId){ try{ return (await api(`${base}/${encodeURIComponent(eventId)}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).id; }catch(e){ if(e.needTap||e.needScope||e.apiOff) throw e; } }
+    return (await api(base,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).id;
+  },
+  async remove(calId, eventId){ if(!eventId) return; if(!G.valid()) await G.request(); try{ await api(`${CAL}/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(eventId)}`,{method:"DELETE"}); }catch(e){ if(e.needTap) throw e; } }
+};
+
+window.SYNC=SYNC; window.GT=GT; window.GCAL=GCAL; window.GAUTH=G; window.SYNC_MERGE=merge;
 })();
