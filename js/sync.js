@@ -106,15 +106,63 @@ function remapStages(people, oldS, newS){
     return changed? Object.assign({}, p, {roles, updatedAt:D.now()}) : p;
   });
 }
+// Sloučí nastavení: ostatní pole vyhrává novější, ale fáze se SJEDNOTÍ (žádná fáze, ke které někdo patří, se neztratí)
+function mergeSettings(L, R, used){
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  if(!R) return L;
+  const lu=(L&&L.updatedAt)||"", ru=R.updatedAt||"";
+  const remoteWins=!L || !lu || ru>lu;
+  const W=remoteWins? Object.assign({}, D.defaultSettings(), clone(R)) : L, O=remoteWins? L : R;
+  const oPristine=!(O&&O.updatedAt); // nikdy neupravené výchozí nastavení (nové zařízení) – fáze z něj jen pokud v nich někdo je
+  D.migrateSettings(W);
+  if(!O) return W;
+  const tomb=new Set([...(W.deletedStages||[]), ...(O.deletedStages||[])]);
+  W.deletedStages=[...tomb];
+  W.stageArchive=Object.assign({}, O.stageArchive||{}, W.stageArchive||{});
+  ["klient","nabor"].forEach(r=>{
+    const PW=W.pipelines&&W.pipelines[r], PO=O.pipelines&&O.pipelines[r]; if(!PW||!PO) return;
+    PO.stages.forEach((st,i)=>{
+      if(tomb.has(st.id) || PW.stages.some(x=>x.id===st.id)) return;
+      if(oPristine && !(used&&used.has(st.id))) return;
+      W.stageArchive[st.id]={role:r, name:st.name};
+      if(PW.stages.some(x=>D.norm(x.name)===D.norm(st.name))) return; // stejný název → lidi přemapuje remapOrphans
+      const prev=i>0? PW.stages.findIndex(x=>x.id===PO.stages[i-1].id) : -1;
+      PW.stages.splice(prev>=0? prev+1 : PW.stages.length, 0, Object.assign({}, st));
+    });
+  });
+  D.archiveStages(W);
+  return W;
+}
+// Lidé s fází, která v nastavení není: přiřadí podle názvu (z paměti fází), případně fázi vrátí do procesu
+function remapOrphans(people, S){
+  const A=S.stageArchive||{};
+  return people.map(p=>{
+    let changed=false; const roles=Object.assign({}, p.roles);
+    ["klient","nabor"].forEach(r=>{
+      const P=S.pipelines&&S.pipelines[r]; if(!roles[r]||!P) return;
+      const id=roles[r].stage; if(P.stages.some(x=>x.id===id)) return;
+      const a=A[id]; if(!a) return;
+      let nw=P.stages.find(x=>D.norm(x.name)===D.norm(a.name));
+      if(!nw){ P.stages.push({id, name:a.name, metric:""}); S.deletedStages=(S.deletedStages||[]).filter(x=>x!==id); return; }
+      roles[r]=Object.assign({}, roles[r], {stage:nw.id}); changed=true;
+    });
+    return changed? Object.assign({}, p, {roles, updatedAt:D.now()}) : p;
+  });
+}
 function merge(local, remote){
   if(!remote || !remote.people) return local;
   const out=Object.assign({}, local);
   out.people=mergeById(local.people, remote.people);
   out.events=mergeById(local.events, remote.events);
-  const lu=(local.settings&&local.settings.updatedAt)||"", ru=(remote.settings&&remote.settings.updatedAt)||"";
-  out.settings=(remote.settings && (!lu || ru>lu)) ? Object.assign({}, D.defaultSettings(), remote.settings) : local.settings;
-  D.migrateSettings(out.settings);
-  if(out.settings!==local.settings) out.people=remapStages(out.people, local.settings, out.settings);
+  const used=new Set(); out.people.forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles&&p.roles[r]) used.add(p.roles[r].stage); }));
+  out.settings=mergeSettings(local.settings, remote.settings, used);
+  out.people=remapStages(out.people, local.settings, out.settings);
+  out.people=remapOrphans(out.people, out.settings);
+  // fáze smazané na jiném zařízení odebrat, pokud v nich nikdo není
+  const tomb=new Set(out.settings.deletedStages||[]);
+  if(tomb.size) ["klient","nabor"].forEach(r=>{ const P=out.settings.pipelines[r]; if(!P) return;
+    const used=new Set(out.people.filter(p=>p.roles&&p.roles[r]).map(p=>p.roles[r].stage));
+    const keep=P.stages.filter(x=>!tomb.has(x.id)||used.has(x.id)); if(keep.length && keep.length!==P.stages.length) P.stages=keep; });
   return out;
 }
 const core = s => JSON.stringify({s:s.settings,p:s.people,e:s.events});
@@ -189,29 +237,38 @@ const SYNC = {
   },
   // Lidé, jejichž fáze v aktuálním nastavení neexistuje
   orphanCount(){ const S=STORE.state.settings; let n=0; STORE.people().forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles[r] && !S.pipelines[r].stages.some(x=>x.id===p.roles[r].stage)) n++; })); return n; },
-  // Najde ve starších verzích souboru na Disku nastavení fází, ke kterému lidé patří, a obnoví ho
+  // Najde ve starších verzích souboru na Disku fáze, ke kterým lidé patří, a vrátí je (nic stávajícího nemaže)
   async repairStages(){
-    const id=await findOrCreateFile();
-    const revs=((await api(`${DRIVE}/files/${id}/revisions?fields=revisions(id,modifiedTime)&pageSize=200`)).revisions||[]).reverse();
-    const people=STORE.people(), sy=STORE.state.sync;
-    const score=S=>{ let n=0; people.forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles[r] && S.pipelines && S.pipelines[r] && S.pipelines[r].stages.some(x=>x.id===p.roles[r].stage)) n++; })); return n; };
-    let best=null, bestScore=score(STORE.state.settings), checked=0;
-    for(const rv of revs){
-      if(checked++>60) break;
-      try{
-        let f=JSON.parse(await (await api(`${DRIVE}/files/${id}/revisions/${rv.id}?alt=media`,null,true)).text());
-        if(f.ovbkEncrypted){ if(!sy.e2e || !sy.e2e.key || sy.e2e.salt!==f.salt) continue; f=await decryptPayload(f, sy.e2e.key); }
-        if(!f.settings) continue;
-        const sc=score(f.settings); if(sc>bestScore){ bestScore=sc; best=f.settings; }
-      }catch(e){ if(e.needTap) throw e; }
+    const S=STORE.state.settings; D.archiveStages(S);
+    const missing=()=>{ const m=new Set(); STORE.people().forEach(p=>["klient","nabor"].forEach(r=>{ if(p.roles[r] && !S.pipelines[r].stages.some(x=>x.id===p.roles[r].stage) && !S.stageArchive[p.roles[r].stage]) m.add(p.roles[r].stage); })); return m; };
+    const before=this.orphanCount();
+    let need=missing(); const found={};
+    if(need.size){
+      const id=await findOrCreateFile(), sy=STORE.state.sync;
+      const revs=((await api(`${DRIVE}/files/${id}/revisions?fields=revisions(id,modifiedTime)&pageSize=200`)).revisions||[]).reverse();
+      let checked=0;
+      for(const rv of revs){
+        if(!need.size || checked++>120) break;
+        try{
+          let f=JSON.parse(await (await api(`${DRIVE}/files/${id}/revisions/${rv.id}?alt=media`,null,true)).text());
+          if(f.ovbkEncrypted){ if(!sy.e2e || !sy.e2e.key || sy.e2e.salt!==f.salt) continue; f=await decryptPayload(f, sy.e2e.key); }
+          if(!f.settings || !f.settings.pipelines) continue;
+          ["klient","nabor"].forEach(r=>{ const P=f.settings.pipelines[r]; if(!P) return;
+            P.stages.forEach((st,i)=>{ if(need.has(st.id)){ found[st.id]={role:r, name:st.name, metric:st.metric||"", prev:P.stages.slice(0,i).map(x=>x.id).reverse()}; need.delete(st.id); } }); });
+        }catch(e){ if(e.needTap) throw e; }
+      }
     }
-    if(!best) return {fixed:0, left:this.orphanCount()};
-    const before=this.orphanCount(), cur=STORE.state.settings;
-    const S2=Object.assign({}, cur, {pipelines:best.pipelines, updatedAt:D.now()});
-    STORE.state.people=remapStages(STORE.state.people, cur, S2);
-    STORE.state.settings=S2; STORE.changed();
+    // nalezené fáze: stejný název už je → jen paměť (lidé se přemapují); jinak fázi vrátit na původní místo
+    Object.entries(found).forEach(([sid,f])=>{
+      S.stageArchive[sid]={role:f.role, name:f.name};
+      const P=S.pipelines[f.role]; if(P.stages.some(x=>D.norm(x.name)===D.norm(f.name))) return;
+      const pi=f.prev.map(id=>P.stages.findIndex(x=>x.id===id)).find(i=>i>=0);
+      P.stages.splice(pi>=0? pi+1 : P.stages.length, 0, {id:sid, name:f.name, metric:f.metric});
+      S.deletedStages=(S.deletedStages||[]).filter(x=>x!==sid);
+    });
+    STORE.state.people=remapOrphans(STORE.state.people, S);
     const left=this.orphanCount();
-    await this.sync();
+    if(left!==before){ STORE.settingsChanged(); await this.sync(); }
     return {fixed:before-left, left};
   },
   e2eEnabled(){ const e=STORE.state.sync.e2e; return !!(e && e.enabled); },

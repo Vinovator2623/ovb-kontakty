@@ -74,8 +74,15 @@ function migrateSettings(S){
     S.migrations.push("oslZn"); ch=true;
   }
   if(!S.migrations.includes("closeFN")){ S.closeRule="firstNext"; S.migrations.push("closeFN"); ch=true; }
-  if(ch && S.updatedAt) S.updatedAt=now();
+  archiveStages(S);
+  // Pozor: migrace NESMÍ posunout updatedAt – jinak by zastaralé zařízení po aktualizaci přepsalo fáze na Disku
   return ch;
+}
+// Paměť všech fází, které kdy existovaly (id → název), aby šlo lidi vždy přiřadit zpět podle názvu
+function archiveStages(S){
+  S.stageArchive=S.stageArchive||{};
+  ["klient","nabor"].forEach(r=>{ const P=S.pipelines&&S.pipelines[r]; if(!P) return; P.stages.forEach(st=>{ S.stageArchive[st.id]={role:r, name:st.name}; }); });
+  S.deletedStages=S.deletedStages||[];
 }
 
 // Uzávěrka: "last" = poslední úterý v měsíci, "firstNext" = první úterý následujícího měsíce
@@ -117,5 +124,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
+window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
 })();

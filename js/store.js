@@ -115,7 +115,7 @@ const store = {
   },
   monthCount(metric, ym){ return this.state.events.filter(e=>!e.deleted && e.metric===metric && e.date.slice(0,7)===ym).length; },
   settings(){ return this.state.settings; },
-  settingsChanged(){ this.state.settings.updatedAt=D.now(); this.changed(); }
+  settingsChanged(){ this.state.settings.updatedAt=D.now(); D.archiveStages(this.state.settings); this.changed(); }
 };
 window.STORE=store;
 })();

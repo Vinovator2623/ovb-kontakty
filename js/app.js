@@ -366,6 +366,7 @@ function settingsBind(){
     if(a.length<2){ APP.toast("Musí zůstat aspoň jedna fáze"); return; }
     if(!confirmBox(n? `Ve fázi „${st.name}“ je ${n} lidí. Přesunou se do předchozí fáze. Smazat?` : `Smazat fázi „${st.name}“?`)) return;
     const to=a[i-1]||a[i+1]; STORE.people().forEach(p=>{ if(p.roles[role]&&p.roles[role].stage===st.id){ p.roles[role].stage=to.id; STORE.touch(p); } });
+    s.deletedStages=s.deletedStages||[]; if(!s.deletedStages.includes(st.id)) s.deletedStages.push(st.id);
     a.splice(i,1); sv(); rerender(); });
   on("[data-stadd]","click",e=>{ const role=e.dataset.stadd, v=document.getElementById("newst_"+role).value.trim(); if(!v) return; s.pipelines[role].stages.push({id:D.uid(),name:v,metric:""}); sv(); rerender(); });
   // cíle

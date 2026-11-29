@@ -1,6 +1,10 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"2.1.1", date:"2026-11-29", items:[
+    "Oprava mizení fází procesu: aktualizace aplikace na jiném zařízení už nepřepíše tvoje fáze na Disku.",
+    "Fáze se mezi zařízeními slučují, žádná fáze, ve které někdo je, se už neztratí. Aplikace si pamatuje názvy všech fází a lidi k nim vždy přiřadí zpět.",
+    "Obnova fází ze starších verzí na Disku teď nic stávajícího nemaže, jen chybějící fáze vrátí na původní místo."]},
   {v:"2.1", date:"2026-11-29", items:[
     "Myšlenková mapa (Lidé → Myšlenková mapa): větve jsou kategorie, odkud lidi znáš, a v nich tvoje kontakty. Nová jména připíšeš přímo do větve a založí se v databázi.",
     "U každé větve nápovědy, na koho si vzpomenout. Přidáš i novou větev.",
