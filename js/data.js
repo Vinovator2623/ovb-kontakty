@@ -61,6 +61,26 @@ function defaultSettings(){
   };
 }
 
+// Doplní do nastavení novinky (jednou; když je uživatel smaže, nevrací se). Vrací true, když něco změnila.
+function migrateSettings(S){
+  S.migrations=S.migrations||[]; let ch=false;
+  if(!S.migrations.includes("oslZn")){
+    [["klient","oslZnK"],["nabor","oslZnN"]].forEach(([role,id])=>{ const P=S.pipelines&&S.pipelines[role]; if(!P) return;
+      if(P.stages.some(s=>s.id===id || norm(s.name)===norm("Osloven znovu"))) return;
+      const i=P.stages.findIndex(s=>norm(s.name)===norm("Osloven"));
+      P.stages.splice(i>=0?i+1:1, 0, {id, name:"Osloven znovu", metric:""}); });
+    S.migrations.push("oslZn"); ch=true;
+  }
+  if(ch && S.updatedAt) S.updatedAt=now();
+  return ch;
+}
+
+// Produkt je aktivní, dokud není vypovězený nebo zrušený
+const prodActive = pr => !pr.status || pr.status==="aktivni";
+const PROD_STATUS = {aktivni:"Aktivní", vypovezeny:"Vypovězený", zruseny:"Zrušený"};
+const bjSum = p => (p.products||[]).filter(prodActive).reduce((s,x)=>s+(+x.bj||0),0);
+const fmtBJ = n => (Math.round(n*100)/100).toLocaleString("cs-CZ");
+
 function newPerson(p){
   return Object.assign({
     id:uid(), createdAt:now(), updatedAt:now(), deleted:false,
@@ -76,5 +96,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
+window.D = { prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
 })();

@@ -1,6 +1,13 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"1.9", date:"2026-11-29", items:[
+    "Nová sekce Volání (call time): seznam lidí k zavolání, po hovoru se sám otevře zápis (výsledek, poznámka, domluvená schůzka, další kontakt) a historie hovorů u každého kontaktu.",
+    "Nová fáze „Osloven znovu“ v obou procesech. Do cílů se nepočítá.",
+    "Portfolio: počet BJ u produktu a součet BJ za aktivní produkty. Produkt můžeš označit jako vypovězený nebo zrušený, pak se nepočítá do BJ ani do výročí.",
+    "Cíle: počítá se jen posun fáze dopředu a každý cíl u člověka nejvýš jednou za měsíc (i když je v klientech i v náboru). Dva produkty ve stejný den se už počítají oba.",
+    "Historie: větší pole pro poznámku.",
+    "Oprava: na mobilu už při psaní nemizí klávesnice (aplikace počká se synchronizací, než dopíšeš)."]},
   {v:"1.8", date:"2026-11-29", items:[
     "Odkaz na Zásady ochrany soukromí najdeš v Nastavení, v Návodu a na obrazovce PINu."]},
   {v:"1.7", date:"2026-11-28", items:[

@@ -103,6 +103,7 @@ function merge(local, remote){
   out.events=mergeById(local.events, remote.events);
   const lu=(local.settings&&local.settings.updatedAt)||"", ru=(remote.settings&&remote.settings.updatedAt)||"";
   out.settings=(remote.settings && (!lu || ru>lu)) ? Object.assign({}, D.defaultSettings(), remote.settings) : local.settings;
+  D.migrateSettings(out.settings);
   if(out.settings!==local.settings) out.people=remapStages(out.people, local.settings, out.settings);
   return out;
 }

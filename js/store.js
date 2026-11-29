@@ -60,11 +60,12 @@ const store = {
   lock(){ key=null; this.state=null; },
   isUnlocked(){ return !!key && !!this.state; },
   wipe(){ if(window.BIO) BIO.disable(); localStorage.removeItem(LS_DATA); localStorage.removeItem(LS_META); key=null; this.state=null; return idb.del(LS_DATA).catch(()=>{}); },
-  empty(){ return { version:1, settings:D.defaultSettings(), people:[], events:[], sync:{} }; },
+  empty(){ const st=D.defaultSettings(); D.migrateSettings(st); return { version:1, settings:st, people:[], events:[], sync:{} }; },
   upgrade(s){
     const d=D.defaultSettings();
     s.settings=Object.assign({}, d, s.settings||{});
     s.people=s.people||[]; s.events=s.events||[]; s.sync=s.sync||{};
+    D.migrateSettings(s.settings);
     return s;
   },
   async persist(){
@@ -95,15 +96,20 @@ const store = {
     if(!p.roles[role]) p.roles[role]={stage:stageId};
     const old=p.roles[role].stage; p.roles[role].stage=stageId;
     if(old!==stageId){
-      const st=this.stage(role,stageId);
+      const sts=this.state.settings.pipelines[role].stages, st=this.stage(role,stageId);
+      const oi=sts.findIndex(s=>s.id===old), ni=sts.findIndex(s=>s.id===stageId);
       p.history.unshift({id:D.uid(), date:D.today(), text:`${this.state.settings.pipelines[role].name}: ${st?st.name:"?"}`});
-      if(st && st.metric) this.logEvent(p.id, st.metric);
+      // Do cílů jen posun dopředu a každý cíl u člověka max. jednou za měsíc (i když je v obou procesech)
+      if(st && st.metric && ni>oi){
+        const ym=D.today().slice(0,7);
+        if(!this.state.events.some(e=>!e.deleted && e.personId===p.id && e.metric===st.metric && e.date.slice(0,7)===ym)) this.logEvent(p.id, st.metric);
+      }
     }
     this.touch(p);
   },
-  logEvent(personId, metric, date){
+  logEvent(personId, metric, date, keyExtra){
     date=date||D.today();
-    const key=personId+metric+date;
+    const key=personId+metric+date+(keyExtra||"");
     if(this.state.events.some(e=>e.key===key && !e.deleted)) return;
     this.state.events.push({id:D.uid(), key, personId, metric, date, updatedAt:D.now()});
   },

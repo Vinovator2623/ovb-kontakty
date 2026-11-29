@@ -44,7 +44,7 @@ function shiftMonth(ymv, n){ const [y,m]=ymv.split("-").map(Number); const d=new
 function home(){
   const people=STORE.people(), t=D.today(), wk=D.addDays(t,7);
   const calls=people.filter(p=>p.nextContact && p.nextContact<=wk).sort((a,b)=>a.nextContact.localeCompare(b.nextContact));
-  const ann=[]; people.forEach(p=>(p.products||[]).forEach(pr=>{ const n=nextAnniv(pr.anniversary); if(n && D.daysTo(n)<=(pr.remindDays??S().remindDays)+0) ann.push({p,pr,n}); }));
+  const ann=[]; people.forEach(p=>(p.products||[]).filter(D.prodActive).forEach(pr=>{ const n=nextAnniv(pr.anniversary); if(n && D.daysTo(n)<=(pr.remindDays??S().remindDays)+0) ann.push({p,pr,n}); }));
   ann.sort((a,b)=>a.n.localeCompare(b.n));
   const m=ym(), G=S().goals;
   const goals=D.METRICS.filter(x=>G[x.id]>0).map(x=>{ const c=STORE.monthCount(x.id,m), g=G[x.id]; return `<div class="kpi"><div class="row between small"><span>${h(x.name)}</span><b>${c} / ${g}</b></div><div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div></div>`; }).join("") || `<p class="muted small">Nastav si cíle v Nastavení → Cíle.</p>`;
@@ -142,18 +142,19 @@ let personTab="prehled";
 function osoba(id){
   const p=STORE.person(id); if(!p) return `<p>Kontakt nenalezen. <a href="#/lide">Zpět</a></p>`;
   const tel=String(p.phone||"").replace(/[^\d+]/g,""); const intl= tel.startsWith("+")? tel.slice(1) : (tel.length===9? "420"+tel : tel);
-  const tabs=[["prehled","Přehled"],["portfolio",`Portfolio (${(p.products||[]).length})`],["osobnost","Osobnost"],["historie","Historie"]];
+  const tabs=[["prehled","Přehled"],["portfolio",`Portfolio (${(p.products||[]).filter(D.prodActive).length})`],["hovory",`Hovory (${(p.calls||[]).length})`],["osobnost","Osobnost"],["historie","Historie"]];
   let body="";
   if(personTab==="prehled") body=personOverview(p);
   if(personTab==="portfolio") body=personPortfolio(p);
   if(personTab==="osobnost") body=personPersonality(p);
   if(personTab==="historie") body=personHistory(p);
+  if(personTab==="hovory") body=CALLS.personCalls(p);
   return `<div class="row"><a href="javascript:history.back()" class="btn small ghost">← Zpět</a></div>
   <div class="phead"><div class="avatar ${typeOf(p)}">${h(D.initials(p))}</div>
     <div class="grow"><h1 style="margin:0">${h(D.fullName(p))}</h1><div class="row" style="gap:4px;margin-top:4px">${chips(p)}</div></div>
     <button class="btn" data-act="edit">✎ Upravit</button></div>
   <div class="row" style="margin-bottom:12px">
-    ${tel?`<a class="btn primary" href="tel:${h(tel)}">📞 Zavolat</a><a class="btn" href="https://wa.me/${h(intl)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="sms:${h(tel)}">SMS</a>`:""}
+    ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">📞 Zavolat</a><a class="btn" href="https://wa.me/${h(intl)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="sms:${h(tel)}">SMS</a>`:""}
     ${p.email?`<a class="btn" href="mailto:${h(p.email)}">E-mail</a>`:""}
   </div>
   <div class="tabs">${tabs.map(([k,n])=>`<button data-ptab="${k}" class="${personTab===k?"on":""}">${n}</button>`).join("")}</div>
@@ -184,20 +185,26 @@ function personOverview(p){
   </section></div>`;
 }
 function personPortfolio(p){
-  const items=(p.products||[]).map(pr=>{ const n=nextAnniv(pr.anniversary);
-    return `<div class="prod"><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}
+  const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
+    return `<div class="prod ${act?"":"inactive"}"><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
       <div class="row" style="gap:4px;margin-top:4px"><span class="chip ${pr.origin==="moje"?"":"grey"}">${pr.origin==="moje"?"Sjednáno mnou":"Stávající (jinde)"}</span>
+      ${act? "" : `<span class="chip warn">${h(D.PROD_STATUS[pr.status]||pr.status)}${pr.endDate?" "+D.fmtDate(pr.endDate):""}</span>`}
       ${n?`<span class="chip k">výročí ${D.fmtDate(n)}</span>`:""}${pr.remind&&n?`<span class="small muted">připomenout ${pr.remindDays??S().remindDays} dní předem</span>`:""}</div>
       ${pr.note?`<div class="small muted">${h(pr.note)}</div>`:""}</div>
-      <button class="btn small" data-prod="${pr.id}">Upravit</button></div>`; }).join("");
-  return `<section class="card"><div class="row between"><h2>Portfolio</h2><button class="btn primary small" data-prod="new">+ Přidat produkt</button></div>
-    ${items||`<p class="muted">Zatím žádné produkty. Přidej sjednané produkty i stávající portfolio, které má klient jinde.</p>`}</section>`;
+      <button class="btn small" data-prod="${pr.id}">Upravit</button></div>`; };
+  const all=p.products||[], act=all.filter(D.prodActive), ina=all.filter(x=>!D.prodActive(x)), bj=D.bjSum(p);
+  return `<section class="card"><div class="row between"><h2>Aktivní produkty${act.length?` <span class="muted small">(${act.length})</span>`:""}</h2><button class="btn primary small" data-prod="new">+ Přidat produkt</button></div>
+    ${act.length? `<div class="bjsum">Celkem za aktivní produkty: <b>${D.fmtBJ(bj)} BJ</b></div>`:""}
+    ${act.map(card).join("")||`<p class="muted">Zatím žádné aktivní produkty. Přidej sjednané produkty i stávající portfolio, které má klient jinde.</p>`}</section>
+    ${ina.length?`<details class="sec" style="margin-top:14px"><summary>Neaktivní produkty – vypovězené a zrušené (${ina.length})</summary><div class="in">
+      <p class="small muted">Nepočítají se do BJ ani do výročí.</p>${ina.map(card).join("")}</div></details>`:""}`;
 }
 function personHistory(p){
   const ev=STORE.state.events.filter(e=>e.personId===p.id && !e.deleted).sort((a,b)=>b.date.localeCompare(a.date));
   const metricName=id=>(D.METRICS.find(m=>m.id===id)||{}).name||id;
   return `<div class="grid g2"><section class="card"><h2>Historie</h2>
-    <div class="row" style="margin-bottom:10px"><input id="histTxt" class="grow" placeholder="Nový záznam…"><input id="histDate" type="date" value="${D.today()}" style="max-width:170px"><button class="btn" data-act="histAdd">Přidat</button></div>
+    <textarea id="histTxt" rows="3" placeholder="Nový záznam – co jste řešili, na čem jste se domluvili…" style="width:100%"></textarea>
+    <div class="row" style="margin:6px 0 12px"><input id="histDate" type="date" value="${D.today()}" style="max-width:170px"><button class="btn primary" data-act="histAdd">Přidat záznam</button></div>
     <div class="hist">${(p.history||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div><b class="small">${D.fmtDate(x.date)}</b> – ${h(x.text)} <button class="btn small ghost" data-histdel="${x.id}" title="Smazat">✕</button></div>`).join("")||`<p class="muted">Prázdné.</p>`}</div></section>
     <section class="card"><h2>Započítáno do cílů</h2><p class="small muted">Tyto záznamy se počítají do měsíčních cílů. Když něco nesedí, smaž to.</p>
     <table class="t">${ev.map(e=>`<tr><td>${D.fmtDate(e.date)}</td><td>${h(metricName(e.metric))}</td><td><button class="btn small ghost" data-evdel="${e.id}">✕</button></td></tr>`).join("")||"<tr><td class='muted'>Nic</td></tr>"}</table>

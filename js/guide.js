@@ -34,15 +34,24 @@ function navod(){
     <li>Do <b>Historie</b> si zapisuj, co jste řešili. Změny fáze se zapisují samy.</li></ul>
     ${F("lide","Seznam lidí s filtry")}
     ${F("osoba","Karta člověka: zavolat, WhatsApp, SMS, údaje a další kontakt")}`)}
+  ${S("volani","Volání (call time)",`<ol>
+    <li>V menu otevři <b>Volání</b>. Nahoře vidíš dnešní hovory, kolik se dovolalo, domluvené schůzky a minuty na telefonu.</li>
+    <li>Vyber seznam: <b>Naplánované</b> (komu máš dnes nebo dřív zavolat), <b>Neoslovení</b> (lidé ve fázi Kontakt nebo Osloven znovu) nebo <b>Všichni</b>.</li>
+    <li>Klikni na <b>📞 Zavolat</b>. Otevře se telefon. Až hovor skončíš a vrátíš se do aplikace, sám se otevře <b>Záznam hovoru</b>.</li>
+    <li>Vyber, jak to dopadlo, napiš, co jste řešili, a buď zaškrtni <b>Domluvená schůzka</b> (datum, čas, typ, místo), nebo nastav další kontakt. Rovnou můžeš posunout fázi.</li>
+    <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li></ol>
+    <p class="small muted">Aplikace nevidí do telefonu, konec hovoru pozná podle návratu do aplikace. Délka je proto odhad, můžeš ji opravit. Na počítači se zápis sám neotevře, použij tlačítko „Zapsat hovor“ v liště nahoře.</p>`)}
   ${S("proces","5. Proces (kanban)",`<ul>
     <li>Klient: Kontakt → Osloven → Pozván na analýzu → Analýza proběhla → Doporučení / řešení → Klient (servis).</li>
     <li>Nábor: Kontakt → Osloven → Pozván na ÚR → ÚR proběhlo → Chce / Nechce / Možná → V kurzu → Spolupracovník.</li>
     <li>Na počítači kartu <b>přetáhni</b> do jiného sloupce. Na mobilu změň fázi ve výběru pod jménem.</li>
-    <li>Přesun do fáze se sám započítá do měsíčních cílů (např. „Analýza proběhla“ = 1 analýza).</li>
+    <li>Přesun do fáze se sám započítá do měsíčních cílů (např. „Analýza proběhla“ = 1 analýza). Počítá se jen posun dopředu a u každého člověka jednou za měsíc.</li>
+    <li>Fáze <b>Osloven znovu</b> je pro lidi, které oslovuješ podruhé. Do cílů se nepočítá.</li>
     <li>Sloupec <b>⚠ Bez fáze</b> se ukáže jen při chybě. Oprava je v Nastavení → Oprava fází procesu.</li></ul>
     ${F("proces_pc","Proces na počítači: kartu přetáhneš do dalšího sloupce",true)}`)}
   ${S("portfolio","6. Portfolio a výročí smluv",`<ul>
-    <li>Na kartě klienta → <b>Portfolio</b> → přidej produkt: typ, instituci, datum výročí.</li>
+    <li>Na kartě klienta → <b>Portfolio</b> → přidej produkt: typ, instituci, <b>počet BJ</b>, datum výročí. Nahoře vidíš součet BJ za aktivní produkty.</li>
+    <li>Když klient smlouvu vypoví nebo se zruší, otevři produkt → <b>Upravit</b> → Stav: <b>Vypovězený</b> / <b>Zrušený</b>. Přesune se mezi neaktivní, nepočítá se do BJ a zruší se připomínka výročí.</li>
     <li>Označ <b>Sjednáno mnou</b> nebo <b>Stávající (jinde)</b>, ať víš, kde je prostor pro servis a revizi.</li>
     <li>Zapni „Připomenout výročí“ a aplikace vytvoří úkol v Google Tasks (standardně 30 dní předem).</li>
     <li>Čísla smluv se sem schválně nezapisují.</li></ul>

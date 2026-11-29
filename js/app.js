@@ -8,7 +8,16 @@ const APP = {
   toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add("hidden"),2600); },
   modal(html, bind){ $("#modalCard").innerHTML=html; $("#modal").classList.remove("hidden"); if(bind) bind($("#modalCard")); },
   close(){ $("#modal").classList.add("hidden"); $("#modalCard").innerHTML=""; },
-  refresh(){ if(STORE.isUnlocked() && $("#modal").classList.contains("hidden")) APP.render(); },
+  // Překreslení po synchronizaci. Když právě něco píšeš, počká, až pole opustíš (jinak by zmizela klávesnice).
+  refresh(){
+    if(!STORE.isUnlocked() || !$("#modal").classList.contains("hidden")) return;
+    const a=document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("#view").contains(a)){
+      if(!APP._pend){ APP._pend=true; a.addEventListener("blur",()=>{ APP._pend=false; setTimeout(()=>APP.refresh(),300); },{once:true}); }
+      return;
+    }
+    const y=window.scrollY; APP.render(); window.scrollTo(0,y);
+  },
   render(){
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
@@ -19,9 +28,12 @@ const APP = {
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
     else if(r==="osoba"){ v.innerHTML=V.osoba(parts[1]); V.osobaBind(parts[1]); }
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
+    else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
     else { v.innerHTML=V.home(); V.homeBind(); }
+    const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
+    CALLS.bindAll();
   },
 
   /* ---- Co je nového ---- */
@@ -110,11 +122,14 @@ const APP = {
     });
   },
   productForm(p, prodId){
-    const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:""} : Object.assign({}, p.products.find(x=>x.id===prodId));
+    const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:"", bj:"", status:"aktivni", endDate:""} : Object.assign({}, p.products.find(x=>x.id===prodId));
     APP.modal(`<h2>${isNew?"Přidat produkt":"Upravit produkt"}</h2>
       <label>Typ produktu</label><div class="checks" id="ptype">${S().products.map(t=>`<label class="${pr.type===t?"on":""}"><input type="radio" name="pt" value="${h(t)}" ${pr.type===t?"checked":""}>${h(t)}</label>`).join("")}</div>
       <label>Instituce</label><div class="checks" id="pinst">${S().institutions.map(t=>`<label class="${pr.institution===t?"on":""}"><input type="radio" name="pi" value="${h(t)}" ${pr.institution===t?"checked":""}>${h(t)}</label>`).join("")}</div>
       <label>Původ</label><div class="checks"><label class="${pr.origin==="moje"?"on":""}"><input type="radio" name="po" value="moje" ${pr.origin==="moje"?"checked":""}>Sjednáno mnou</label><label class="${pr.origin!=="moje"?"on":""}"><input type="radio" name="po" value="stavajici" ${pr.origin!=="moje"?"checked":""}>Stávající portfolio (jinde)</label></div>
+      <div class="grid g2"><div><label>Počet BJ za produkt</label><input type="text" id="p_bj" inputmode="decimal" autocomplete="off" value="${h(pr.bj??"")}" placeholder="např. 12"></div>
+      <div><label>Stav</label><select id="p_st">${Object.entries(D.PROD_STATUS).map(([k,n])=>`<option value="${k}" ${(pr.status||"aktivni")===k?"selected":""}>${n}</option>`).join("")}</select></div></div>
+      <div id="p_endW" class="${(pr.status||"aktivni")==="aktivni"?"hidden":""}"><label>Datum vypovězení / zrušení</label><input type="date" id="p_end" value="${h(pr.endDate||"")}"></div>
       <div class="grid g2"><div><label>Datum sjednání / výročí</label><input type="date" id="p_ann" value="${h(pr.anniversary)}"></div>
       <div><label>Připomenout dní předem</label><input type="number" id="p_rd" min="0" value="${h(pr.remindDays??S().remindDays)}"></div></div>
       <label class="toggle"><input type="checkbox" id="p_rem" ${pr.remind?"checked":""}> Připomenout výročí${GT.configured()?" (Google Tasks)":""}</label>
@@ -123,17 +138,21 @@ const APP = {
     c=>{
       c.querySelectorAll(".checks").forEach(g=>g.querySelectorAll("input").forEach(i=>i.onchange=()=>g.querySelectorAll("label").forEach(l=>l.classList.toggle("on", l.querySelector("input").checked))));
       c.querySelector("#prCancel").onclick=APP.close;
+      const stSel=c.querySelector("#p_st"); stSel.onchange=()=>{ const inact=stSel.value!=="aktivni"; c.querySelector("#p_endW").classList.toggle("hidden",!inact); if(inact && !c.querySelector("#p_end").value) c.querySelector("#p_end").value=D.today(); };
       const del=c.querySelector("#prDel"); if(del) del.onclick=()=>{ if(!confirmBox("Smazat produkt?")) return; p.products=p.products.filter(x=>x.id!==pr.id); if(pr.taskId&&GT.configured()) GT.remove(pr.taskId); STORE.touch(p); APP.close(); APP.render(); };
       c.querySelector("#prSave").onclick=async()=>{
         const v=n=>{ const e=c.querySelector(`input[name="${n}"]:checked`); return e?e.value:""; };
         pr.type=v("pt"); pr.institution=v("pi"); pr.origin=v("po")||"moje";
         if(!pr.type){ APP.toast("Vyber typ produktu"); return; }
         pr.anniversary=c.querySelector("#p_ann").value; pr.remindDays=+c.querySelector("#p_rd").value||0; pr.remind=c.querySelector("#p_rem").checked; pr.note=c.querySelector("#p_note").value.trim();
-        if(isNew){ p.products=p.products||[]; p.products.push(pr); if(pr.origin==="moje") STORE.logEvent(p.id,"produkt"); p.history.unshift({id:D.uid(),date:D.today(),text:`Produkt: ${pr.type}${pr.institution?" ("+pr.institution+")":""}${pr.origin==="moje"?"":" – stávající"}`}); }
+        const bjv=c.querySelector("#p_bj").value.replace(",","."); pr.bj= bjv===""? "" : Math.max(0,+bjv||0);
+        const wasActive=D.prodActive(pr); pr.status=stSel.value; pr.endDate= pr.status==="aktivni"? "" : (c.querySelector("#p_end").value||D.today());
+        if(!isNew && wasActive && !D.prodActive(pr)) p.history.unshift({id:D.uid(),date:pr.endDate,text:`Produkt ${D.PROD_STATUS[pr.status].toLowerCase()}: ${pr.type}${pr.institution?" ("+pr.institution+")":""}`});
+        if(isNew){ p.products=p.products||[]; p.products.push(pr); if(pr.origin==="moje") STORE.logEvent(p.id,"produkt",null,pr.id); p.history.unshift({id:D.uid(),date:D.today(),text:`Produkt: ${pr.type}${pr.institution?" ("+pr.institution+")":""}${pr.origin==="moje"?"":" – stávající"}`}); }
         else p.products=p.products.map(x=>x.id===pr.id?pr:x);
         STORE.touch(p); APP.close(); APP.render();
         if(GT.configured()){
-          try{ await syncProductTask(p, pr); STORE.touch(p); APP.toast("Připomínka výročí je v Google Tasks"); }catch(e){ APP.toast("Uloženo, Google Tasks selhal: "+e.message); }
+          try{ await syncProductTask(p, pr); STORE.touch(p); if(pr.taskId) APP.toast("Připomínka výročí je v Google Tasks"); else if(!D.prodActive(pr)) APP.toast("Produkt je neaktivní, připomínka zrušena"); }catch(e){ APP.toast("Uloženo, Google Tasks selhal: "+e.message); }
         }
       };
     });
@@ -141,7 +160,7 @@ const APP = {
 };
 
 async function syncProductTask(p, pr){
-  const n=V.nextAnniv(pr.anniversary);
+  const n= D.prodActive(pr)? V.nextAnniv(pr.anniversary) : null;
   if(!pr.remind || !n){ if(pr.taskId){ await GT.remove(pr.taskId); pr.taskId=""; } return; }
   let due=D.addDays(n, -(pr.remindDays||0)); if(due<D.today()) due=D.today();
   pr.taskId=await GT.upsert(pr.taskId, `Výročí ${pr.type}: ${D.fullName(p)}`, `${pr.institution||""} · výročí ${D.fmtDate(n)} · tel. ${p.phone||"-"}`, due);
@@ -246,7 +265,7 @@ function settingsBind(){
   b("gIn",()=>SYNC.login().then(rerender).catch(e=>APP.toast(e.message)));
   b("gOut",()=>{ if(confirmBox("Odhlásit Google účet? Data v zařízení zůstanou.")){ SYNC.logout(); rerender(); } });
   b("syncNow",()=>(GAUTH.valid()? SYNC.sync() : SYNC.tapRefresh()).then(rerender));
-  b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[])){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
+  b("gAll",async()=>{ let n=0; try{ for(const p of STORE.people()) for(const pr of (p.products||[]).filter(D.prodActive)){ if(pr.remind && pr.anniversary){ await syncProductTask(p,pr); n++; STORE.touch(p);} } APP.toast(`Hotovo, připomínek: ${n}`); }catch(e){ APP.toast("Google Tasks: "+e.message); } });
   b("tlLoad",async()=>{ let ls; try{ ls=await GT.lists(); }catch(e){ APP.toast("Google Tasks: "+e.message); return; }
     const box=document.getElementById("tlBox"), cur=GT.current();
     box.innerHTML=`<select id="tlSel" class="grow">${ls.map(l=>`<option value="${h(l.id)}" ${l.title===cur?"selected":""}>${h(l.title)}</option>`).join("")}</select><button class="btn primary" id="tlUse">Použít</button>`;
@@ -377,7 +396,7 @@ function pinScreen(mode, onDone){
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
 function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
 function afterUnlock(){
-  $("#shell").classList.remove("hidden"); APP.render(); SYNC.sync();
+  $("#shell").classList.remove("hidden"); APP.render(); SYNC.sync(); setTimeout(()=>CALLS.onVisible(),500);
   let seen=null; try{ seen=localStorage.getItem("ovbk.seenVersion"); }catch(e){}
   if(seen!==VER.VERSION){
     if(seen===null && !STORE.people().length){ try{ localStorage.setItem("ovbk.seenVersion",VER.VERSION); }catch(e){} } // úplně nová instalace: novinky neukazovat
