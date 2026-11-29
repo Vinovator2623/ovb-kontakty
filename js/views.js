@@ -52,7 +52,7 @@ function home(){
     const st=S().pipelines[role].stages, cnt=st.map(s=>people.filter(p=>p.roles[role]&&p.roles[role].stage===s.id).length), mx=Math.max(1,...cnt);
     return `<div class="funnel">${st.map((s,i)=>`<a class="fbar ${role==="nabor"?"n":""}" href="#/proces/${role}"><span>${h(s.name)}</span><span class="b"><i style="width:${cnt[i]/mx*100}%"></i></span><b>${cnt[i]}</b></a>`).join("")}</div>`;
   };
-  const rule=S().closeRule||"last", per=D.closePeriod(t,rule), dl=D.daysTo(per.end), bj=D.bjInPeriod(people,per), gbj=+G.bj||0;
+  const rule=S().closeRule||"firstNext", per=D.closePeriod(t,rule), dl=D.daysTo(per.end), bj=D.bjInPeriod(people,per), gbj=+G.bj||0;
   const nd=NAMEDAYS.on(t), bdays=BDAY.upcoming(14);
   const evRow=e=>`<a class="item" href="#/osoba/${e.p.id}"><span class="dot ${typeOf(e.p)}"></span><span class="t"><b>${h(D.fullName(e.p))}</b><span class="small muted">${e.kind==="bday"?`🎂 narozeniny${e.age>0&&e.age<120?` (${e.age} let)`:""}`:`🌸 svátek`}</span></span><span class="chip ${e.inDays===0?"warn":""}">${e.inDays===0?"dnes":e.inDays===1?"zítra":D.fmtDate(e.date)}</span></a>`;
   return `
@@ -306,7 +306,7 @@ let goalMonth=null;
 function cile(){
   goalMonth=goalMonth||ym();
   const G=S().goals, months=[...Array(6)].map((_,i)=>shiftMonth(goalMonth,i-5));
-  const rule=S().closeRule||"last", perOf=x=>({ym:x, start:D.addDays(D.closeDate(D.shiftYm(x,-1),rule),1), end:D.closeDate(x,rule)});
+  const rule=S().closeRule||"firstNext", perOf=x=>({ym:x, start:D.addDays(D.closeDate(D.shiftYm(x,-1),rule),1), end:D.closeDate(x,rule)});
   const bjOf=x=>D.bjInPeriod(STORE.people(), perOf(x)), bjNow=bjOf(goalMonth), gbj=+G.bj||0, pr=perOf(goalMonth);
   const bjRow=`<div class="kpi"><div class="row between"><span>BJ (${D.fmtDate(pr.start).replace(/ \d{4}$/,"")}–${D.fmtDate(pr.end)})</span><b>${D.fmtBJ(bjNow)}${gbj?" / "+D.fmtBJ(gbj):""}</b></div>${gbj?`<div class="progress"><i style="width:${Math.min(100,bjNow/gbj*100)}%"></i></div><div class="small muted">${bjNow>=gbj?"Splněno":"Zbývá "+D.fmtBJ(gbj-bjNow)+" BJ"}</div>`:""}</div>`;
   const rows=bjRow+D.METRICS.map(m=>{ const c=STORE.monthCount(m.id,goalMonth), g=G[m.id]||0;

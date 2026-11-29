@@ -253,7 +253,7 @@ function settingsView(open){
   ${pipe("klient")}${pipe("nabor")}
   <details class="sec" ${open==="cile"?"open":""}><summary>Měsíční cíle</summary><div class="in">
     <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
-    <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${(s.closeRule||"last")==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${s.closeRule==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
+    <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${s.closeRule==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${(s.closeRule||"firstNext")==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
     ${D.METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
     <p class="small muted">0 = nezobrazovat na Přehledu.</p></div></details>
   ${listEditor("products","Typy produktů")}

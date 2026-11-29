@@ -55,7 +55,7 @@ function defaultSettings(){
       {id:"auto", name:"Auto", type:"checkbox"},
       {id:"nemovitost", name:"Nemovitost", type:"checkbox"}
     ],
-    closeRule: "last",
+    closeRule: "firstNext",
     gcal: {enabled:false, calendarId:"", calendarName:"", bday:true, svatek:true},
     goals: { bj:0, osloveni:30, pozvani_analyza:10, analyza:8, pozvani_ur:8, ur:6, spolupracovnik:1, produkt:6 },
     remindDays: 30,
@@ -73,6 +73,7 @@ function migrateSettings(S){
       P.stages.splice(i>=0?i+1:1, 0, {id, name:"Osloven znovu", metric:""}); });
     S.migrations.push("oslZn"); ch=true;
   }
+  if(!S.migrations.includes("closeFN")){ S.closeRule="firstNext"; S.migrations.push("closeFN"); ch=true; }
   if(ch && S.updatedAt) S.updatedAt=now();
   return ch;
 }

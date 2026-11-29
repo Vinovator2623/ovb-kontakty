@@ -67,7 +67,7 @@ function navod(){
   ${S("narozeniny","Narozeniny, svátky a uzávěrka",`<ul>
     <li>Na <b>Přehledu</b> nahoře vidíš, kdo má dnes svátek, kolik dní zbývá do uzávěrky (úterý), kolik BJ máš v tomto měsíci a kolik zbývá do cíle.</li>
     <li>BJ se počítají z produktů „Sjednáno mnou“ podle data sjednání (bez zrušených). Měsíc končí uzávěrkou, ne posledním dnem v měsíci.</li>
-    <li>Cíl BJ a pravidlo uzávěrky (poslední úterý v měsíci / první úterý dalšího měsíce) nastavíš v <b>Nastavení → Měsíční cíle</b>.</li>
+    <li>Cíl BJ a pravidlo uzávěrky (standardně první úterý následujícího měsíce) nastavíš v <b>Nastavení → Měsíční cíle</b>.</li>
     <li>U kontaktu vyplň <b>Datum narození</b> (Upravit). Svátek se dopočítá podle křestního jména. Na Přehledu je seznam narozenin a svátků na 14 dní dopředu.</li>
     <li>V <b>Nastavení → Narozeniny a svátky v Google Kalendáři</b> můžeš zapnout zápis do vybraného kalendáře. Zapni, povol kalendář, vyber kalendář a klikni na <b>Zapsat všechny kontakty</b>. Nové a upravené kontakty se pak zapisují samy. Vypnutím se zápis zastaví, tlačítkem <b>Smazat události z kalendáře</b> je odstraníš.</li></ul>`)}
   ${S("cile","8. Cíle",`<ul><li>V záložce <b>Cíle</b> nastavíš měsíční cíle (nové kontakty, oslovení, analýzy, ÚR…) a sleduješ plnění po měsících.</li>
