@@ -1,6 +1,8 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"1.8", date:"2026-11-29", items:[
+    "Odkaz na Zásady ochrany soukromí najdeš v Nastavení, v Návodu a na obrazovce PINu."]},
   {v:"1.7", date:"2026-11-28", items:[
     "Odemykání otiskem prstu nebo obličejem (Touch ID, Face ID, Windows Hello, Android). Zapneš v Nastavení → Zabezpečení, na každém zařízení zvlášť.",
     "Návod má obrázky jednotlivých obrazovek.",

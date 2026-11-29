@@ -200,6 +200,7 @@ function settingsView(open){
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
     <h3 style="margin-top:16px">Odemykání otiskem prstu / obličejem</h3>
     <div id="bioBox" class="small muted">Zjišťuji, jestli to zařízení umí…</div>
+    <p class="small"><a href="soukromi.html" target="_blank" rel="noopener">Zásady ochrany soukromí</a> – kde jsou data uložená a k čemu aplikace používá Google účet.</p>
     <p class="small muted">Data v tomto zařízení jsou zašifrovaná tvým PINem. Na Google Disku je chrání tvůj Google účet, a když zapneš šifrování, i tvoje šifrovací heslo.</p>
   </div></details>
 
@@ -344,7 +345,8 @@ function pinScreen(mode, onDone){
       <div class="err">${err||""}</div>
       <div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
       ${cur==="unlock"&&BIO.enabled()?`<button class="btn bio" id="bioBtn">☝ Odemknout otiskem / obličejem</button>`:""}
-      ${cur==="unlock"?`<button class="lnk" id="forgot">Zapomněl jsem PIN</button>`:""}`;
+      ${cur==="unlock"?`<button class="lnk" id="forgot">Zapomněl jsem PIN</button>`:""}
+      <a class="lnk small" href="soukromi.html" target="_blank" rel="noopener" style="margin-top:10px;font-size:12px">Ochrana soukromí</a>`;
     const bb=L.querySelector("#bioBtn"); if(bb) bb.onclick=()=>bioTry(true);
     L.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>key(b.dataset.k));
     const f=L.querySelector("#forgot"); if(f) f.onclick=()=>{ if(confirm("Smazat data z tohoto zařízení a nastavit nový PIN? Data na Google Disku zůstanou a po přihlášení se znovu stáhnou.")){ STORE.wipe().then(()=>location.reload()); } };

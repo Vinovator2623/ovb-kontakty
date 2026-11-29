@@ -69,7 +69,7 @@ function navod(){
     <li>Google dává přístup vždy na hodinu. Když uvidíš „Ťukni pro synchronizaci“, stačí ťuknout kamkoli.</li>
     <li>Bez internetu aplikace funguje dál a změny se nahrají, až se připojíš.</li>
     <li>Na iPhonu otevírej vždy stejně (ikona z plochy, ne jednou Safari a jednou ikona). Každá z nich má vlastní úložiště.</li>
-    <li>Aplikace není napojená na žádnou umělou inteligenci. Data jdou jen mezi tvým zařízením, tvým Google Diskem a Google Tasks.</li></ul>`)}
+    <li>Aplikace není napojená na žádnou umělou inteligenci. Data jdou jen mezi tvým zařízením, tvým Google Diskem a Google Tasks. Podrobně v <a href="soukromi.html" target="_blank" rel="noopener">Zásadách ochrany soukromí</a>.</li></ul>`)}
   ${S("tipy","11. Tipy pro denní práci",`<ol>
     <li>Ráno otevři <b>Přehled</b> a projdi „Dnes a tento týden“.</li>
     <li>Po každém telefonátu nebo schůzce: posuň fázi, zapiš poznámku do historie a nastav další kontakt.</li>
