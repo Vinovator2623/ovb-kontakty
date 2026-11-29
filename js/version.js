@@ -1,6 +1,9 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"2.2", date:"2026-11-29", items:[
+    "Proces na počítači: nástěnka se vejde na výšku okna, každý sloupec se posouvá zvlášť a posuvník do stran je nahoře i dole, se šipkami ◀ ▶. Při přetahování karty k okraji se nástěnka sama posune.",
+    "Historie verzí ukazuje poslední 3 verze, starší rozbalíš tlačítkem Více."]},
   {v:"2.1.1", date:"2026-11-29", items:[
     "Oprava mizení fází procesu: aktualizace aplikace na jiném zařízení už nepřepíše tvoje fáze na Disku.",
     "Fáze se mezi zařízeními slučují, žádná fáze, ve které někdo je, se už neztratí. Aplikace si pamatuje názvy všech fází a lidi k nim vždy přiřadí zpět.",

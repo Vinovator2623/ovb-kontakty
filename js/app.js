@@ -41,10 +41,13 @@ const APP = {
   showChanges(onlyNew){
     let seen=""; try{ seen=localStorage.getItem("ovbk.seenVersion")||""; }catch(e){}
     const list= onlyNew? VER.newerThan(seen) : VER.CHANGES;
+    const one=c=>`<h3 style="margin:14px 0 4px">Verze ${h(c.v)} <span class="small muted">${D.fmtDate(c.date)}</span></h3><ul style="margin:0;padding-left:20px">${c.items.map(i=>`<li>${h(i)}</li>`).join("")}</ul>`;
     APP.modal(`<h2>${onlyNew?"Co je nového ve verzi "+h(VER.VERSION):"Historie verzí"}</h2>
-      ${list.map(c=>`<h3 style="margin:14px 0 4px">Verze ${h(c.v)} <span class="small muted">${D.fmtDate(c.date)}</span></h3><ul style="margin:0;padding-left:20px">${c.items.map(i=>`<li>${h(i)}</li>`).join("")}</ul>`).join("")}
+      ${list.slice(0,3).map(one).join("")}
+      ${list.length>3?`<div id="chMore" class="hidden">${list.slice(3).map(one).join("")}</div><button class="btn sm" id="chMoreBtn" style="margin-top:10px">Více (${list.length-3} starších verzí)</button>`:""}
       <div class="row" style="margin-top:16px"><button class="btn primary" id="chOk">Rozumím</button>${onlyNew?`<a class="btn" href="#/navod" id="chGuide">Otevřít návod</a>`:""}</div>`,
-      c=>{ c.querySelector("#chOk").onclick=()=>APP.close(); const g=c.querySelector("#chGuide"); if(g) g.onclick=()=>APP.close(); });
+      c=>{ c.querySelector("#chOk").onclick=()=>APP.close(); const g=c.querySelector("#chGuide"); if(g) g.onclick=()=>APP.close();
+        const mb=c.querySelector("#chMoreBtn"); if(mb) mb.onclick=()=>{ c.querySelector("#chMore").classList.remove("hidden"); mb.remove(); }; });
     try{ localStorage.setItem("ovbk.seenVersion", VER.VERSION); }catch(e){}
   },
 

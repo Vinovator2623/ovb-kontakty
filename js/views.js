@@ -126,6 +126,7 @@ function proces(role){
   return `<h1>Proces</h1>
   <div class="tabs">${ROLES.map(k=>`<a href="#/proces/${k}"><button class="${role===k?"on":""}">${h(S().pipelines[k].name)}</button></a>`).join("")}</div>
   <p class="small muted">Na počítači přetáhni kartu do jiného sloupce, na mobilu změň fázi v rozbalovacím seznamu na kartě.</p>
+  <div class="ktop"><button class="btn sm" data-kscroll="-1" title="Posunout doleva">◀</button><div class="kbar"><div></div></div><button class="btn sm" data-kscroll="1" title="Posunout doprava">▶</button></div>
   <div class="kanban" data-role="${role}">${(()=>{ const orph=people.filter(p=>!st.some(x=>x.id===p.roles[role].stage)); if(!orph.length) return "";
     return `<div class="col" data-stage="${st[0].id}" style="border-color:var(--danger)"><h3><span>⚠ Bez fáze</span><span class="muted">${orph.length}</span></h3><p class="small muted">Fáze se nenašla. Vyber ji v seznamu, nebo v Nastavení použij „Obnovit fáze“.</p>
       ${orph.map(p=>`<div class="kc" draggable="true" data-id="${p.id}"><span class="dot ${typeOf(p)}"></span><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
@@ -137,8 +138,23 @@ function proces(role){
         <select data-move="${p.id}">${st.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${h(x.name)}</option>`).join("")}</select></span></div>`).join("")}
     </div>`; }).join("")}</div>`;
 }
+let kResize=null;
 function procesBind(){
   const k=document.querySelector(".kanban"); if(!k) return; const role=k.dataset.role;
+  // Na počítači: nástěnka na výšku okna (sloupce se posouvají samy), posuvník do stran nahoře i dole, šipky
+  const bar=document.querySelector(".kbar"), inner=bar&&bar.firstElementChild;
+  const fit=()=>{ if(!document.body.contains(k)) { window.removeEventListener("resize",kResize); return; }
+    if(innerWidth>700){ k.style.height=Math.max(320, innerHeight-(k.getBoundingClientRect().top+window.scrollY)-16)+"px"; } else k.style.height="";
+    if(inner){ inner.style.width=k.scrollWidth+"px"; bar.parentElement.style.display=k.scrollWidth>k.clientWidth+4?"":"none"; } };
+  if(kResize) window.removeEventListener("resize",kResize); kResize=fit; window.addEventListener("resize",fit); fit();
+  if(bar){ let lock=false;
+    bar.onscroll=()=>{ if(lock){lock=false;return;} lock=true; k.scrollLeft=bar.scrollLeft; };
+    k.addEventListener("scroll",()=>{ if(lock){lock=false;return;} lock=true; bar.scrollLeft=k.scrollLeft; }); }
+  document.querySelectorAll("[data-kscroll]").forEach(b=>b.onclick=()=>k.scrollBy({left:+b.dataset.kscroll*Math.max(260,k.clientWidth*0.8), behavior:"smooth"}));
+  // při přetahování karty u okraje posouvat nástěnku
+  k.addEventListener("dragover",e=>{ const r=k.getBoundingClientRect(), z=70;
+    if(e.clientX<r.left+z) k.scrollLeft-=18; else if(e.clientX>r.right-z) k.scrollLeft+=18;
+    const col=e.target.closest&&e.target.closest(".col"); if(col){ const c=col.getBoundingClientRect(); if(e.clientY<c.top+50) col.scrollTop-=14; else if(e.clientY>c.bottom-50) col.scrollTop+=14; } });
   k.querySelectorAll("[data-move]").forEach(sel=>sel.onchange=()=>{ if(!sel.value) return; STORE.setStage(STORE.person(sel.dataset.move),role,sel.value); APP.render(); });
   k.querySelectorAll(".kc").forEach(c=>c.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain",c.dataset.id); }));
   k.querySelectorAll(".col").forEach(col=>{
