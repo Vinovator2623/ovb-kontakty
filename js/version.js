@@ -1,6 +1,10 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"2.1", date:"2026-11-29", items:[
+    "Myšlenková mapa (Lidé → Myšlenková mapa): větve jsou kategorie, odkud lidi znáš, a v nich tvoje kontakty. Nová jména připíšeš přímo do větve a založí se v databázi.",
+    "U každé větve nápovědy, na koho si vzpomenout. Přidáš i novou větev.",
+    "Na mobilu přehlednější spodní menu: Přehled, Lidé, Proces, Volání a Více (Cíle, Myšlenková mapa, Návod, Nastavení)."]},
   {v:"2.0", date:"2026-11-29", items:[
     "Hovor po rozkliknutí ukáže náhled se vším, co jsi zapsal (výsledek, poznámka, schůzka), a tlačítko Upravit. Upravit jde i domluvená schůzka.",
     "Přehled: počet dní do uzávěrky (úterý), BJ v aktuálním měsíci a kolik zbývá do cíle. Cíl BJ nastavíš v Nastavení → Měsíční cíle.",

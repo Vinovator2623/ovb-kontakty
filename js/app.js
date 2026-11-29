@@ -22,12 +22,13 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"?"lide":r)));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
     else if(r==="osoba"){ v.innerHTML=V.osoba(parts[1]); V.osobaBind(parts[1]); }
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
+    else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
@@ -447,6 +448,9 @@ async function start(){
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
   window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
   $("#fab").onclick=()=>APP.quickAdd();
+  $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
+    <a href="#/cile"><span>◎</span>Cíle</a><a href="#/mapa"><span>✺</span>Myšlenková mapa</a><a href="#/navod"><span>?</span>Návod</a><a href="#/nastaveni"><span>⚙</span>Nastavení</a>
+    <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") APP.close(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") APP.close(); });
   document.addEventListener("visibilitychange",()=>{

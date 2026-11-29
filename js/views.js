@@ -101,6 +101,7 @@ function lide(){
   list.sort(by[s.sort]);
   const stages= role==="vse"? [] : S().pipelines[role].stages;
   return `<h1>Lidé</h1>
+  <div class="tabs"><a href="#/lide"><button class="on">Seznam</button></a><a href="#/mapa"><button>Myšlenková mapa</button></a></div>
   <div class="tabs">${[["klient","Klienti"],["nabor","Nábor"],["vse","Všichni"]].map(([k,n])=>`<button data-role="${k}" class="${role===k?"on":""}">${n} (${k==="vse"?STORE.people().length:STORE.people().filter(p=>p.roles[k]).length})</button>`).join("")}</div>
   <div class="search"><input id="lq" type="search" placeholder="Hledat…" value="${h(s.q)}"></div>
   <div class="grid g3" style="margin-bottom:12px">

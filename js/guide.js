@@ -42,6 +42,12 @@ function navod(){
     <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li>
     <li>Kliknutím na hovor v historii otevřeš <b>náhled</b> se vším, co jsi zapsal. Tlačítkem <b>Upravit</b> ho opravíš.</li></ol>
     <p class="small muted">Aplikace nevidí do telefonu, konec hovoru pozná podle návratu do aplikace. Délka je proto odhad, můžeš ji opravit. Na počítači se zápis sám neotevře, použij tlačítko „Zapsat hovor“ v liště nahoře.</p>`)}
+  ${S("mapa","Myšlenková mapa – koho oslovit",`<ol>
+    <li>Otevři <b>Lidé → Myšlenková mapa</b> (na mobilu i přes <b>Více</b>). Uprostřed jsi ty, kolem větve podle kategorií, odkud lidi znáš. Číslo ukazuje, kolik kontaktů ve větvi máš.</li>
+    <li>Klikni na větev: uvidíš lidi v ní. Šedí jsou zatím jen kontakty, modří rozpracovaní, zelení klienti nebo spolupracovníci.</li>
+    <li>Do pole <b>Připsat do větve</b> napiš jméno (klidně i telefon) a Enter. Kontakt se založí v databázi s touto kategorií ve fázi Kontakt. Víc jmen najednou: každé na nový řádek.</li>
+    <li>Projdi nápovědy „Na koho si vzpomenout“ a připisuj, co tě napadne. Novou větev (např. Fotbal) přidáš na hlavní mapě.</li>
+    <li>Kontakt přesuneš do jiné větve výběrem „Přesunout do…“. Kategorie se změní i v databázi.</li></ol>`)}
   ${S("proces","5. Proces (kanban)",`<ul>
     <li>Klient: Kontakt → Osloven → Pozván na analýzu → Analýza proběhla → Doporučení / řešení → Klient (servis).</li>
     <li>Nábor: Kontakt → Osloven → Pozván na ÚR → ÚR proběhlo → Chce / Nechce / Možná → V kurzu → Spolupracovník.</li>
