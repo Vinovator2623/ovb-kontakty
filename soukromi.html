@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakty OVB – ochrana soukromí</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--navy:#0f2a4a;--text:#16212e;--muted:#5d6b7a;--bg:#f3f6fa;--card:#fff;--line:#dde4ec;--accent:#18a36b}
+@media (prefers-color-scheme:dark){:root{--text:#e7edf4;--muted:#9aabbd;--bg:#0d1520;--card:#152131;--line:#26374b}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px}
+header a{color:#cfe0f3}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px 12px;margin:14px 0}
+h1{margin:0;font-size:22px} h2{font-size:18px;margin:16px 0 6px}
+.muted{color:var(--muted);font-size:14px} a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><h1>Kontakty OVB – zásady ochrany soukromí</h1><div class="muted" style="color:#cfe0f3">Platné od 29. 11. 2026 · <a href="./">zpět do aplikace</a></div></header>
+<main>
+<section><h2>Shrnutí</h2>
+<p>Kontakty OVB je webová aplikace pro osobní evidenci kontaktů finančního poradce. Nemá žádný vlastní server. Data uložená v aplikaci vidí jen uživatel, který je zadal. Autor aplikace k nim nemá přístup.</p></section>
+
+<section><h2>Kde jsou data uložená</h2>
+<ul>
+<li><b>Ve vašem zařízení</b>: v úložišti prohlížeče, zašifrovaná vaším PINem (AES-256).</li>
+<li><b>Na vašem Google Disku</b>: po přihlášení Google účtem aplikace vytvoří složku „OVB kontakty (aplikace)“ se souborem dat. Volitelně ho můžete zašifrovat vlastním heslem.</li>
+<li><b>Ve vašich Google Tasks</b>: připomínky, které si v aplikaci nastavíte.</li>
+</ul>
+<p>Aplikace se načítá ze služby GitHub Pages. Ta jako každý web vidí technické údaje o návštěvě (např. IP adresu), ne vaše data v aplikaci.</p></section>
+
+<section><h2>K čemu aplikace používá váš Google účet</h2>
+<ul>
+<li><b>Google Disk (jen soubory vytvořené aplikací, oprávnění drive.file)</b>: ukládání a synchronizace vašich dat mezi zařízeními. Aplikace nevidí žádné jiné soubory na vašem Disku.</li>
+<li><b>Google Tasks</b>: vytváření, úprava a odškrtávání připomínek, které si v aplikaci nastavíte.</li>
+<li><b>E-mailová adresa</b>: jen pro zobrazení, kterým účtem jste přihlášeni.</li>
+</ul>
+<p>Údaje z Google účtu se nepředávají autorovi aplikace ani nikomu dalšímu, nepoužívají se k reklamě ani k trénování umělé inteligence. Aplikace není napojená na žádnou umělou inteligenci. Používání údajů získaných z Google API se řídí zásadami <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, včetně požadavků na omezené použití (Limited Use).</p></section>
+
+<section><h2>Jak data smazat a přístup zrušit</h2>
+<ul>
+<li>Přístup aplikace ke Google účtu zrušíte na <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a> nebo v aplikaci tlačítkem Odhlásit.</li>
+<li>Data na Disku smažete smazáním složky „OVB kontakty (aplikace)“, připomínky smazáním seznamu v Google Tasks.</li>
+<li>Data v zařízení smažete na obrazovce PINu volbou „Zapomněl jsem PIN“ nebo vymazáním dat webu v prohlížeči.</li>
+</ul></section>
+
+<section><h2>Kontakt</h2>
+<p>Dotazy k aplikaci a ochraně soukromí směřujte na kontaktní e-mail uvedený na přihlašovací obrazovce Google této aplikace.</p></section>
+</main>
+</body>
+</html>
