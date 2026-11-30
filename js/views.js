@@ -62,6 +62,7 @@ function home(){
     <div><span class="small muted">BJ v měsíci</span><b>${D.fmtBJ(bj)}${gbj?` <span class="muted small">/ ${D.fmtBJ(gbj)}</span>`:""}</b><span class="small muted">od ${D.fmtDate(per.start).replace(/ \d{4}$/,"")}</span></div>
     ${gbj?`<div><span class="small muted">Zbývá do cíle</span><b class="${bj>=gbj?"ok":""}">${bj>=gbj?"splněno ✓":D.fmtBJ(gbj-bj)+" BJ"}</b></div>`:`<div><span class="small muted">Cíl BJ</span><a class="small" href="#/nastaveni/cile">nastavit</a></div>`}</div>
     ${gbj?`<div class="progress" style="margin-top:8px"><i style="width:${Math.min(100,bj/gbj*100)}%"></i></div>`:""}</section>
+  ${EXTRA.todayCard()}
   <div class="search"><input id="homeSearch" type="search" placeholder="Hledat jméno, telefon, firmu, poznámku…" autocomplete="off"></div>
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <section class="card" style="margin-bottom:14px"><div class="row between"><h2>Odkazy</h2><a class="small" href="#/nastaveni/odkazy">upravit</a></div>
@@ -82,6 +83,7 @@ function home(){
 `;
 }
 function homeBind(){
+  EXTRA.bindToday();
   const vl=document.getElementById("verLink"); if(vl) vl.onclick=e=>{ e.preventDefault(); APP.showChanges(); };
   const i=document.getElementById("homeSearch"), r=document.getElementById("homeResults");
   i.addEventListener("input",()=>{ const res=searchPeople(i.value); r.classList.toggle("hidden",!i.value); r.innerHTML=res.length? `<div class="list">${res.slice(0,30).map(p=>personRow(p)).join("")}</div>` : `<p class="muted">Nic nenalezeno.</p>`; });
@@ -181,8 +183,9 @@ function osoba(id){
     <div class="grow"><h1 style="margin:0">${h(D.fullName(p))}</h1><div class="row" style="gap:4px;margin-top:4px">${chips(p)}</div></div>
     <button class="btn" data-act="edit">✎ Upravit</button></div>
   <div class="row" style="margin-bottom:12px">
-    ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">📞 Zavolat</a><a class="btn" href="https://wa.me/${h(intl)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="sms:${h(tel)}">SMS</a>`:""}
-    ${p.email?`<a class="btn" href="mailto:${h(p.email)}">E-mail</a>`:""}
+    ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">📞 Zavolat</a><a class="btn" href="#" data-msg="sms">💬 SMS / WhatsApp</a>`:""}
+    ${p.email?`<a class="btn" href="#" data-msg="email">✉ E-mail</a>`:""}
+    <a class="btn" href="#/plan/${p.id}">📊 Finanční plán</a>
   </div>
   <div class="tabs">${tabs.map(([k,n])=>`<button data-ptab="${k}" class="${personTab===k?"on":""}">${n}</button>`).join("")}</div>
   ${body}`;
@@ -209,7 +212,8 @@ function personOverview(p){
     <label>Zájem (chce / nechce)</label><select data-act-change="interest"><option value="">—</option>${S().decisions.map(d=>`<option ${p.interest===d?"selected":""}>${h(d)}</option>`).join("")}</select>
     <h3>Rychlá poznámka do historie</h3>
     <div class="row"><input id="histTxt" class="grow" placeholder="např. volal jsem, nezvedá"><button class="btn" data-act="histAdd">Přidat</button></div>
-  </section></div>`;
+  </section></div>
+  <div class="grid g2">${EXTRA.refBox(p)}${EXTRA.serviceBox(p)}</div>`;
 }
 function personPortfolio(p){
   const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
@@ -280,6 +284,7 @@ function osobaBind(id){
   document.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{ personTab=b.dataset.ptab; APP.render(); });
   const act=(name,fn)=>document.querySelectorAll(`[data-act="${name}"]`).forEach(b=>b.onclick=fn);
   act("edit",()=>APP.personForm(p));
+  EXTRA.bindPerson(p);
   document.querySelectorAll("[data-nc]").forEach(b=>b.onclick=()=>{ $("#ncDate").value=D.addDays(D.today(),+b.dataset.nc); });
   act("ncSave", async()=>{
     p.nextContact=$("#ncDate").value; p.nextContactNote=$("#ncNote").value; STORE.touch(p);
@@ -334,7 +339,8 @@ function cile(){
   return `<h1>Měsíční cíle</h1>
   <div class="row" style="margin-bottom:12px"><button class="btn small" data-gm="-1">◀</button><b>${monthLabel(goalMonth)}</b><button class="btn small" data-gm="1">▶</button><span class="grow"></span><a class="btn small" href="#/nastaveni/cile">Nastavit cíle</a></div>
   <div class="grid g2"><section class="card"><h2>Plnění</h2>${rows}<p class="small muted">Počítá se automaticky ze změn fází (např. přesun do „Osloven“) a z přidaných produktů. Ručně to upravíš v kartě osoby → Historie.</p></section>
-  <section class="card"><h2>Posledních 6 měsíců</h2>${tbl}</section></div>`;
+  <section class="card"><h2>Posledních 6 měsíců</h2>${tbl}</section></div>
+  ${goalMonth===ym()? EXTRA.statsCard(gbj, bjNow, Math.max(0,D.daysTo(pr.end))) : ""}`;
 }
 function cileBind(){ document.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{ goalMonth=shiftMonth(goalMonth,+b.dataset.gm); APP.render(); }); }
 

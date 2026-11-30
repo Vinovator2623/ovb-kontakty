@@ -22,13 +22,14 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
     else if(r==="osoba"){ v.innerHTML=V.osoba(parts[1]); V.osobaBind(parts[1]); }
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
     else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
+    else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
@@ -65,7 +66,9 @@ const APP = {
       <div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>
       <div><label>Město</label><input id="f_city" value="${h(p.city)}"></div><div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>
       <div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div><div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>
-      <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div><div><label>Odkud ho znám</label><input id="f_source" value="${h(p.source)}"></div></div>
+      <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div><div><label>Odkud ho znám</label><input id="f_source" value="${h(p.source)}"></div>
+      <div><label>Doporučil(a)</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div></div>
+      <datalist id="dl_ppl">${STORE.people().filter(x=>x.id!==p.id).map(x=>`<option value="${h(D.fullName(x))}">${h(x.phone||x.category||"")}</option>`).join("")}</datalist>
       ${dl("dl_st",S().statuses)}${dl("dl_cat",S().categories)}
       <label>Povaha (štítky)</label><div class="checks">${S().tags.map(t=>`<label class="${(p.tags||[]).includes(t)?"on":""}"><input type="checkbox" data-tag="${h(t)}" ${(p.tags||[]).includes(t)?"checked":""}>${h(t)}</label>`).join("")}</div>
       <label>Role</label><label class="toggle"><input type="checkbox" id="r_klient" ${p.roles.klient?"checked":""}> Potenciální klient</label><label class="toggle"><input type="checkbox" id="r_nabor" ${p.roles.nabor?"checked":""}> Nábor (spolupracovník)</label>
@@ -85,6 +88,9 @@ const APP = {
         if(data.status && !S().statuses.includes(data.status)){ S().statuses.push(data.status); STORE.settingsChanged(); }
         if(data.category && !S().categories.includes(data.category)){ S().categories.push(data.category); STORE.settingsChanged(); }
         data.tags=[...c.querySelectorAll("[data-tag]:checked")].map(i=>i.dataset.tag);
+        { const rn=D.norm(c.querySelector("#f_ref").value); const rp=rn? STORE.people().find(x=>x.id!==p.id && D.norm(D.fullName(x))===rn) : null;
+          if(rn && !rp){ APP.toast("Doporučitele „"+c.querySelector("#f_ref").value+"“ jsem v kontaktech nenašel"); return; }
+          data.referredBy= rp? rp.id : ""; }
         const custom=Object.assign({},p.custom); c.querySelectorAll("[data-cf]").forEach(i=>custom[i.dataset.cf]= i.type==="checkbox"? i.checked : i.value); data.custom=custom;
         let target;
         if(isNew){ target=STORE.addPerson(Object.assign({}, data, {roles:{}})); }
@@ -249,7 +255,17 @@ function settingsView(open){
     <div class="row" style="margin-top:12px"><button class="btn" id="expJson">Stáhnout zálohu (JSON)</button><label class="btn" style="margin:0">Obnovit ze zálohy<input type="file" id="impJson" accept=".json" class="hidden"></label><button class="btn" id="expCsv">Export do CSV (Excel)</button></div>
   </div></details>
 
+  ${SYNC.account()?`<details class="sec" ${open==="zalohy"?"open":""}><summary>Automatické zálohy na Google Disku</summary><div class="in">
+    <p class="small muted">Jednou týdně se na Disk uloží samostatná kopie všech dat (posledních 8 záloh). Když se něco pokazí, data z ní vrátíš.</p>
+    <div id="bkList" class="list small muted">Načítám…</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bkNow">Zálohovat teď</button></div></div></details>`:""}
+
   <h2 style="margin:20px 0 8px">✎ Režim úprav</h2>
+  ${EXTRA.settingsSection()}
+  <details class="sec"><summary>Koho dnes oslovit a servis</summary><div class="in">
+    <div class="grid g3"><div><label>„Bez kontaktu“ po (dnech)</label><input type="number" min="14" id="noCD" value="${s.noContactDays||90}"></div>
+    <div><label>Kolik takových lidí denně</label><input type="number" min="0" id="qPD" value="${s.quietPerDay??5}"></div>
+    <div><label>Servis po (měsících)</label><input type="number" min="1" id="svcM" value="${s.serviceMonths||12}"></div></div></div></details>
   <p class="small muted" style="margin-top:0">Tady si upravíš, co aplikace nabízí. Změny se uloží hned a propíšou se na všechna zařízení.</p>
   <details class="sec" ${open==="odkazy"?"open":""}><summary>Odkazy na úvodní stránce</summary><div class="in">
     <div class="editlist">${s.links.map((l,i)=>`<div class="er"><input data-lname="${i}" value="${h(l.name)}" style="max-width:220px"><input data-lurl="${i}" value="${h(l.url)}"><button class="btn small" data-lup="${i}">↑</button><button class="btn small danger" data-ldel="${i}">✕</button></div>`).join("")}</div>
@@ -282,6 +298,14 @@ function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
+  EXTRA.bindSettings(rerender);
+  [["noCD","noContactDays"],["qPD","quietPerDay"],["svcM","serviceMonths"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e) e.onchange=()=>{ s[k]=Math.max(0,+e.value||0); sv(); }; });
+  const bkL=document.getElementById("bkList");
+  if(bkL) SYNC.backups().then(l=>{ bkL.innerHTML= l.length? l.map(f=>`<div class="item"><span class="t"><b>${h(f.label)}</b></span><button class="btn small" data-bkrest="${f.id}">Obnovit</button></div>`).join("") : "Zatím žádná záloha. První vznikne při příští synchronizaci.";
+    bkL.querySelectorAll("[data-bkrest]").forEach(b=>b.onclick=async()=>{ const f=l.find(x=>x.id===b.dataset.bkrest);
+      if(!confirmBox(`Vrátit kontakty, fáze a nastavení do stavu ze zálohy ${f.label}?\n\nSoučasný stav se předtím sám uloží jako záloha. Kontakty přidané až po záloze zůstanou.`)) return;
+      APP.toast("Obnovuji…"); try{ const r=await SYNC.restoreBackup(f.id); APP.toast(`Obnoveno ze zálohy (${r} lidí)`); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); }); }).catch(e=>{ bkL.textContent="Zálohy nejde načíst: "+e.message; });
+  const bkN=document.getElementById("bkNow"); if(bkN) bkN.onclick=(async()=>{ APP.toast("Zálohuji…"); try{ await SYNC.backupNow(); APP.toast("Záloha uložena na Disk"); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   const b=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
   b("gIn",()=>SYNC.login().then(rerender).catch(e=>APP.toast(e.message)));
   b("gOut",()=>{ if(confirmBox("Odhlásit Google účet? Data v zařízení zůstanou.")){ SYNC.logout(); rerender(); } });

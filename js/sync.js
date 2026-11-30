@@ -231,6 +231,7 @@ const SYNC = {
       }
       STORE.state.sync.last=D.now(); await STORE.persist();
       lastError=""; setStatus("ok");
+      this.autoBackup().catch(()=>{ STORE.state.sync.backupCheck=""; });
       if(window.APP && APP.refresh) APP.refresh();
     }catch(e){ lastError=String(e.message||e); setStatus(e.needTap?"needtap":"error"); }
     finally{ syncing=false; if(pending){ pending=false; setTimeout(()=>this.sync(),500); } }
@@ -270,6 +271,44 @@ const SYNC = {
     const left=this.orphanCount();
     if(left!==before){ STORE.settingsChanged(); await this.sync(); }
     return {fixed:before-left, left};
+  },
+  // ---- Týdenní zálohy (samostatné soubory ve složce aplikace) ----
+  async backups(){
+    const q=encodeURIComponent(`appProperties has { key='ovbk' and value='backup' } and trashed=false`);
+    const l=await api(`${DRIVE}/files?q=${q}&fields=files(id,name,createdTime)&orderBy=createdTime desc&spaces=drive&pageSize=50`);
+    return (l.files||[]).map(f=>Object.assign(f,{label:new Date(f.createdTime).toLocaleString("cs-CZ",{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"})}));
+  },
+  async backupNow(){
+    const id=await findOrCreateFile(), sy=STORE.state.sync;
+    const parent=((await api(`${DRIVE}/files/${id}?fields=parents`)).parents||[])[0];
+    const obj={version:1, savedAt:D.now(), backup:true, settings:STORE.state.settings, people:STORE.state.people, events:STORE.state.events};
+    const body=JSON.stringify(sy.e2e && sy.e2e.enabled? await encryptPayload(obj, sy.e2e) : obj);
+    const nf=await api(`${DRIVE}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:`zaloha-${D.today()}.json`,mimeType:"application/json",parents:parent?[parent]:undefined,appProperties:{ovbk:"backup"}})});
+    await api(`${UPLOAD}/files/${nf.id}?uploadType=media&fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body});
+    sy.lastBackup=D.now(); STORE.changed();
+    const all=await this.backups(); for(const f of all.slice(8)){ try{ await api(`${DRIVE}/files/${f.id}`,{method:"DELETE"}); }catch(e){} }
+    return nf.id;
+  },
+  async autoBackup(){
+    const sy=STORE.state.sync; if(sy.backupCheck===D.today()) return; sy.backupCheck=D.today();
+    const l=await this.backups(); const last=l[0]? l[0].createdTime : "";
+    if(!last || Date.now()-new Date(last).getTime() > 7*864e5) await this.backupNow();
+  },
+  async restoreBackup(fileId){
+    const sy=STORE.state.sync;
+    let f=JSON.parse(await (await api(`${DRIVE}/files/${fileId}?alt=media`,null,true)).text());
+    if(f.ovbkEncrypted){ if(!sy.e2e || !sy.e2e.key || sy.e2e.salt!==f.salt) throw new Error("záloha je zašifrovaná jiným heslem"); f=await decryptPayload(f, sy.e2e.key); }
+    if(!f.people) throw new Error("soubor není záloha");
+    await this.backupNow(); // současný stav pro jistotu
+    const t=D.now(), byId=new Map(STORE.state.people.map(p=>[p.id,p]));
+    f.people.forEach(p=>byId.set(p.id, Object.assign({}, p, {updatedAt:t})));
+    const ev=new Map(STORE.state.events.map(e=>[e.id,e])); (f.events||[]).forEach(e=>ev.set(e.id, Object.assign({}, e, {updatedAt:t})));
+    const bs=Object.assign({}, f.settings||{}, {updatedAt:t});
+    STORE.state.settings=mergeSettings(STORE.state.settings, bs, new Set());
+    STORE.state.people=remapOrphans([...byId.values()], STORE.state.settings);
+    STORE.state.events=[...ev.values()];
+    STORE.changed(); await this.sync();
+    return f.people.filter(p=>!p.deleted).length;
   },
   e2eEnabled(){ const e=STORE.state.sync.e2e; return !!(e && e.enabled); },
   async e2eEnable(pass){

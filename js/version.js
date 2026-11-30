@@ -1,6 +1,14 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"2.3", date:"2026-11-30", items:[
+    "Finanční plán u každého kontaktu: rozpočtový domeček, cíle a spoření s výpočtem naspořené částky a renty, zajištění příjmů, důchod, časová osa a doporučení. Export do PDF.",
+    "Přehled: „Koho dnes oslovit“ – slíbené kontakty, narozeniny a svátky, výročí, servis a lidé dlouho bez kontaktu, s tlačítky Zavolat, Zpráva a E-mail.",
+    "Šablony zpráv pro SMS, WhatsApp a e-mail: doporučené i vlastní, s podpisem. Upravíš je v Nastavení.",
+    "Doporučení: kdo ti koho doporučil, kolik lidí ti kdo předal a kolik z nich je klientů.",
+    "Výroční servis: aplikace hlídá rok od podpisu nebo posledního servisu.",
+    "Cíle: úspěšnost (oslovení → analýza → produkt) a výpočet, kolik lidí oslovit na cíl BJ.",
+    "Automatická týdenní záloha na Google Disk s možností obnovy."]},
   {v:"2.2", date:"2026-11-29", items:[
     "Proces na počítači: nástěnka se vejde na výšku okna, každý sloupec se posouvá zvlášť a posuvník do stran je nahoře i dole, se šipkami ◀ ▶. Při přetahování karty k okraji se nástěnka sama posune.",
     "Historie verzí ukazuje poslední 3 verze, starší rozbalíš tlačítkem Více."]},

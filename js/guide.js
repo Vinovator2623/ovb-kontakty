@@ -26,6 +26,25 @@ function navod(){
     ${F("prehled_pc","Přehled na počítači: odkazy, koho kontaktovat, cíle měsíce",true)}
     ${F("prehled2","Přehled na mobilu: Dnes a tento týden, blížící se výročí")}
     ${F("pridat","Rychlé přidání kontaktu přes tlačítko +")}`)}
+  ${S("dnes","Koho dnes oslovit",`<ul>
+    <li>Na Přehledu je seznam lidí, kterým se máš dnes ozvat. Aplikace ho sestaví sama z: <b>slíbených kontaktů</b> (Další kontakt dnes nebo po termínu), <b>narozenin a svátků</b> (dnes a zítra), <b>výročí smluv</b> (do 14 dní), <b>výročního servisu</b> a lidí, se kterými jsi <b>dlouho nemluvil</b> (výchozí 90 dní, max. 5 denně).</li>
+    <li>📞 zavolá (po hovoru se otevře zápis), 💬 otevře SMS nebo WhatsApp s vhodnou šablonou, ✉ e-mail. ✓ položku pro dnešek schová.</li>
+    <li>Počet dní „bez kontaktu“, kolik lidí denně a po kolika měsících servis nastavíš v Nastavení → Koho dnes oslovit a servis.</li></ul>`)}
+  ${S("sablony","Zprávy a šablony (SMS, WhatsApp, e-mail)",`<ul>
+    <li>Na kartě člověka klikni <b>💬 SMS / WhatsApp</b> nebo <b>✉ E-mail</b>. Vybereš šablonu, text můžeš upravit a odeslat. Do historie se zapíše, co jsi poslal.</li>
+    <li>Šablony upravíš v <b>Nastavení → Šablony zpráv</b>: změnit, smazat, přidat vlastní. „Doplnit doporučené“ vrátí výchozí šablony.</li>
+    <li>V textu fungují proměnné {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Svůj podpis vyplň tamtéž.</li>
+    <li>Pozor: jméno se doplní v 1. pádě (Ahoj Jana). Před odesláním ho případně oprav na 5. pád.</li></ul>`)}
+  ${S("doporuceni","Doporučení a výroční servis",`<ul>
+    <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. U existujícího kontaktu to nastavíš v Upravit → Doporučil(a).</li>
+    <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů.</li>
+    <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
+  ${S("plan","Finanční plán a časová osa (export do PDF)",`<ol>
+    <li>Na kartě člověka klikni <b>📊 Finanční plán</b> → Nový plán.</li>
+    <li>Vlevo vyplňuješ: klienta, rozpočet, cíle a spoření (důchod, rizika, bydlení, rezerva, děti, investice…), zajištění rizik, důchod, události na časové ose a doporučení. Vpravo se hned ukazuje hotový plán.</li>
+    <li>U každého cíle se spočítá, kolik klient vloží, kolik naspoří a případně renta. U cílové částky i kolik by musel spořit měsíčně.</li>
+    <li><b>Export do PDF</b>: tlačítko nahoře, v okně tisku zvol <b>Uložit jako PDF</b>. Na iPhonu: Sdílet → Tisk → roztáhni náhled dvěma prsty → Sdílet → Uložit do Souborů.</li>
+    <li>Plán můžeš duplikovat (např. varianta A/B) a kdykoli upravit. Výpočty jsou orientační (bez inflace, daní a poplatků).</li></ol>`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
     <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
     <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze.</li>
@@ -87,6 +106,7 @@ function navod(){
     <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
     ${F("nastaveni","Nastavení a režim úprav")}`)}
   ${S("sync","10. Synchronizace, internet a Google",`<ul>
+    <li><b>Automatické zálohy</b>: jednou týdně se na Disk uloží samostatná kopie dat (8 posledních). Najdeš je v Nastavení → Automatické zálohy, tam je i „Zálohovat teď“ a „Obnovit“.</li>
     <li>Stav vidíš v menu (● Synchronizováno). Ukládá se samo pár vteřin po změně.</li>
     <li>Google dává přístup vždy na hodinu. Když uvidíš „Ťukni pro synchronizaci“, stačí ťuknout kamkoli.</li>
     <li>Bez internetu aplikace funguje dál a změny se nahrají, až se připojíš.</li>
