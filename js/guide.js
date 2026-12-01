@@ -39,12 +39,14 @@ function navod(){
     <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. U existujícího kontaktu to nastavíš v Upravit → Doporučil(a).</li>
     <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů.</li>
     <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
-  ${S("plan","Finanční plán a časová osa (export do PDF)",`<ol>
+  ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>📊 Finanční plán</b> → Nový plán.</li>
-    <li>Vlevo vyplňuješ: klienta, rozpočet, cíle a spoření (důchod, rizika, bydlení, rezerva, děti, investice…), zajištění rizik, důchod, události na časové ose a doporučení. Vpravo se hned ukazuje hotový plán.</li>
-    <li>U každého cíle se spočítá, kolik klient vloží, kolik naspoří a případně renta. U cílové částky i kolik by musel spořit měsíčně.</li>
-    <li><b>Export do PDF</b>: tlačítko nahoře, v okně tisku zvol <b>Uložit jako PDF</b>. Na iPhonu: Sdílet → Tisk → roztáhni náhled dvěma prsty → Sdílet → Uložit do Souborů.</li>
-    <li>Plán můžeš duplikovat (např. varianta A/B) a kdykoli upravit. Výpočty jsou orientační (bez inflace, daní a poplatků).</li></ol>`)}
+    <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
+    <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
+    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V sekci Produkty ji můžeš skrýt nebo přidat jiného partnera.</li>
+    <li><b>👁 Náhled</b> ukáže hotový plán. <b>⬇ Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
+    <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>↗ Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
+    <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
     <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
     <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze.</li>

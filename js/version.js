@@ -1,6 +1,13 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.0", date:"2026-12-01", items:[
+    "Nový generátor finančního plánu v designu ProfiFP: titulka, cíle, rozpočtový domeček, graf života, zajištění, dlouhodobá péče, důchod (základ i varianta Plus), plán v čase se šipkami, stránky partnerů a shrnutí.",
+    "Údaje vyplníš na jedné stránce po sekcích. Stránky se zobrazí podle toho, co je vyplněné.",
+    "Odhad státního důchodu pro každého dospělého podle vzorce ČSSZ (parametry 2026), s výchovným.",
+    "Stránky partnerů se přidají samy podle produktů, s parametry klienta. Ručně je můžeš přidat nebo skrýt.",
+    "Export do PDF: čísla smluv a QR platbu zadáš až při exportu. Nikam se neukládají.",
+    "Starší plány se po otevření převedou do nového tvaru."]},
   {v:"2.3", date:"2026-11-30", items:[
     "Finanční plán u každého kontaktu: rozpočtový domeček, cíle a spoření s výpočtem naspořené částky a renty, zajištění příjmů, důchod, časová osa a doporučení. Export do PDF.",
     "Přehled: „Koho dnes oslovit“ – slíbené kontakty, narozeniny a svátky, výročí, servis a lidé dlouho bez kontaktu, s tlačítky Zavolat, Zpráva a E-mail.",

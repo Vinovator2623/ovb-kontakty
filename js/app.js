@@ -6,8 +6,8 @@ let hiddenAt=0;
 
 const APP = {
   toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add("hidden"),2600); },
-  modal(html, bind){ $("#modalCard").innerHTML=html; $("#modal").classList.remove("hidden"); if(bind) bind($("#modalCard")); },
-  close(){ $("#modal").classList.add("hidden"); $("#modalCard").innerHTML=""; },
+  modal(html, bind){ $("#modal").classList.remove("wide"); $("#modalCard").innerHTML=html; $("#modal").classList.remove("hidden"); if(bind) bind($("#modalCard")); },
+  close(){ $("#modal").classList.add("hidden"); $("#modal").classList.remove("wide"); $("#modalCard").innerHTML=""; },
   // Překreslení po synchronizaci. Když právě něco píšeš, počká, až pole opustíš (jinak by zmizela klávesnice).
   refresh(){
     if(!STORE.isUnlocked() || !$("#modal").classList.contains("hidden")) return;

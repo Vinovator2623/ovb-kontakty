@@ -231,45 +231,11 @@ table.t td,table.t th{padding:6px;border-bottom:1px solid var(--line);text-align
 .todaycard .acts .btn{min-width:38px;padding:4px 8px}
 @media (max-width:700px){ .todaycard .item.todo{flex-wrap:wrap} .todaycard .acts{width:100%;justify-content:flex-start!important;margin-left:18px} }
 
-/* ---------- Finanční plán ---------- */
-#printArea{display:none}
-@media print{ body.print-plan #printArea{display:block} }
-.planwrap{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:16px;align-items:start;margin-top:10px}
-.planedit .sec .in .grid{gap:8px}
-.planprev{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;border-radius:var(--r);box-shadow:0 2px 14px rgba(0,0,0,.12)}
+/* ---------- Finanční plán (generátor v3) ---------- */
+.modal.wide .modal-card{max-width:min(1100px,96vw)}
+.modal.wide{padding:16px 8px}
+.fpform .sec .in .grid{gap:8px}
+.fpform h3{font-size:14px;margin:14px 0 6px}
 .plgoal{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
-@media (max-width:1000px){ .planwrap{grid-template-columns:1fr} .planprev{position:static;max-height:none} }
-.plandoc{background:#fff;color:#20354f;padding:28px 30px;font-size:13px;line-height:1.45}
-.plandoc h1{font-size:26px;margin:2px 0;color:#0f2a4a}
-.plandoc h2{font-size:15px;margin:0 0 10px;padding-bottom:4px;border-bottom:2px solid #18a36b;color:#0f2a4a;text-transform:uppercase;letter-spacing:.04em}
-.plandoc svg{width:100%;height:auto;display:block}
-.plandoc .muted{color:#7a8699}
-.pg-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;border-bottom:4px solid #0f2a4a;padding-bottom:12px;margin-bottom:18px}
-.pg-kicker{font-size:12px;color:#18a36b;font-weight:700;letter-spacing:.1em}
-.pg-sub{color:#5d6b7a}
-.pg-adv{text-align:right;font-size:12px;color:#5d6b7a}
-.pg-sec{margin-bottom:22px;break-inside:avoid;page-break-inside:avoid}
-.pg-2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center}
-.pg-t{width:100%;border-collapse:collapse;font-size:12.5px}
-.pg-t td,.pg-t th{padding:5px 6px;border-bottom:1px solid #e3e8ef;text-align:left}
-.pg-t td:last-child,.pg-t th:last-child{text-align:right;white-space:nowrap}
-.pg-t tr.neg td{color:#c03535} .pg-t tr.pos td{color:#18a36b}
-.pg-goal{margin-bottom:10px;break-inside:avoid}
-.pg-gh{color:var(--gc);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
-.pg-gb{display:flex;flex-wrap:wrap;gap:6px 22px;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 22%,#fff),#fff);border-left:5px solid var(--gc);border-radius:6px;padding:8px 12px}
-.pg-gn{font-size:11.5px;color:#5d6b7a;margin:3px 0 0 6px}
-.pg-tot{text-align:right;font-size:14px}
-.pg-small{font-size:12px;color:#5d6b7a}
-.pg-ret{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
-.pg-ret div{background:#f2f6fb;border-radius:8px;padding:10px;text-align:center} .pg-ret span{display:block;font-size:11.5px;color:#5d6b7a} .pg-ret b{font-size:18px}
-.pg-ret .neg{background:#fdecec;color:#c03535}
-.pg-foot{margin-top:18px;padding-top:8px;border-top:1px solid #e3e8ef;font-size:10.5px;color:#7a8699}
-@media (max-width:600px){ .plandoc{padding:16px} .pg-2{grid-template-columns:1fr} .pg-head{flex-direction:column;align-items:flex-start} .pg-adv{text-align:left} }
-@media print{
-  @page{size:A4;margin:12mm}
-  body{background:#fff!important}
-  body.print-plan>*:not(#printArea){display:none!important}
-  #printArea .plandoc{padding:0}
-  .pg-sec{break-inside:avoid}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
+.fpform table.t input{padding:6px 8px}
+
