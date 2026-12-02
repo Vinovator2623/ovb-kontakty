@@ -239,3 +239,23 @@ table.t td,table.t th{padding:6px;border-bottom:1px solid var(--line);text-align
 .plgoal{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
 .fpform table.t input{padding:6px 8px}
 
+
+/* ---------- Námitky, kalkulačky, dokumenty ---------- */
+details.obj>summary{font-weight:600;gap:10px}
+details.obj>summary>span{flex:1}
+.objans{margin:0;padding-left:20px}.objans li{margin:4px 0}
+.objsteps{margin:0;padding-left:20px}.objsteps li{margin:4px 0}
+.kres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.kres div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kres span{display:block;font-size:12px;color:var(--muted)} .kres b{font-size:16px}
+.kres .big{background:var(--accent2);border-color:transparent} .kres .big b{font-size:20px;color:var(--accent)}
+.kchart{width:100%;height:auto;margin-top:12px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:inherit;text-align:center;box-shadow:var(--shadow)}
+.pcard:hover{border-color:var(--accent)}
+.plogo{height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:4px 8px;color:#1B2A5C;font-weight:700}
+.plogo img{max-height:40px;max-width:130px}
+.plogo.big{height:72px}.plogo.big img{max-height:64px;max-width:200px}
+#lock input#teamCode{background:#fff;color:#111}
+.item.drow{flex-wrap:nowrap!important}.item.drow .t{flex:1 1 auto!important}
+.item.drow .t b{white-space:normal}

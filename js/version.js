@@ -1,6 +1,13 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.1", date:"2026-12-02", items:[
+    "Přihlášení Google se obnoví samo při běžném ťuknutí ještě před vypršením, takže výzva „ťukni kamkoli“ se objeví jen výjimečně.",
+    "Nová karta Námitky: tvoje odpovědi z podkladů, doplněné návrhy, co se za námitkou skrývá a otázka zpět. Můžeš přidat vlastní.",
+    "Nová karta Kalkulačky: investice, kolik spořit na cíl, důchodová mezera, DPS a DIP, státní a invalidní důchod, nemocenská, nezaměstnanost, hypotéka a stavební spoření (parametry 2026).",
+    "Nová karta Dokumenty: podklady ke schůzkám podle typu schůzky, s náhledem a stažením.",
+    "Nová karta Partneři: loga, informace a dokumenty jednotlivých partnerů.",
+    "Aplikace je jen pro schválené členy týmu: při prvním spuštění na zařízení se zadá přístupový kód. Dokumenty, partnerské materiály a námitky jsou zašifrované."]},
   {v:"3.0", date:"2026-12-01", items:[
     "Nový generátor finančního plánu v designu ProfiFP: titulka, cíle, rozpočtový domeček, graf života, zajištění, dlouhodobá péče, důchod (základ i varianta Plus), plán v čase se šipkami, stránky partnerů a shrnutí.",
     "Údaje vyplníš na jedné stránce po sekcích. Stránky se zobrazí podle toho, co je vyplněné.",

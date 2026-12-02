@@ -39,6 +39,18 @@ function navod(){
     <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. U existujícího kontaktu to nastavíš v Upravit → Doporučil(a).</li>
     <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů.</li>
     <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
+  ${S("namitky","Námitky",`<ul>
+    <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
+    <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>
+    <li><b>+ Vlastní námitka</b> přidá tvoji. Námitky, které nepoužíváš, můžeš skrýt.</li></ul>`)}
+  ${S("kalkulacky","Kalkulačky",`<ul>
+    <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
+    <li>Dávky (nemocenská, nezaměstnanost, důchod) mají parametry pro rok 2026 a každý rok v lednu se aktualizují. Výsledky jsou orientační.</li></ul>`)}
+  ${S("dokumenty","Dokumenty, Partneři a přístupový kód",`<ul>
+    <li>Při prvním spuštění na novém zařízení aplikace chce <b>přístupový kód</b> týmu. Dá ti ho vedoucí. Zadáváš ho jen jednou, pak už jen PIN.</li>
+    <li>V menu <b>Dokumenty</b> jsou podklady ke schůzkám podle typu schůzky. Klikni pro náhled, ⬇ stáhne originál (Word, PowerPoint, PDF).</li>
+    <li>V menu <b>Partneři</b> jsou loga, informace o společnostech a jejich dokumenty (produktové listy, podmínky, školení).</li>
+    <li><b>+ Vlastní odkaz</b> přidá odkaz na tvůj soubor (třeba na Google Disku sdílený odkazem). Ten vidíš jen ty.</li></ul>`)}
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>📊 Finanční plán</b> → Nový plán.</li>
     <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>

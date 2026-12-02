@@ -36,12 +36,14 @@ const G = {
   everSignedIn(){ return !!localStorage.getItem(LS_OK); },
   email(){ return localStorage.getItem(LS_EMAIL)||""; },
   valid(){ try{ const t=JSON.parse(localStorage.getItem(LS_TOK)||"null"); return t && Date.now()<t.exp ? t.t : null; }catch(e){ return null; } },
+  // Přihlášení brzy vyprší (do 15 min) → obnoví se při nejbližším ťuknutí, dřív než synchronizace narazí
+  soon(){ try{ const t=JSON.parse(localStorage.getItem(LS_TOK)||"null"); return !t || t.exp-Date.now() < 15*60000; }catch(e){ return true; } },
   // Musí se volat z kliknutí (prohlížeč jinak okno Google zablokuje)
   request(){
     return new Promise((res,rej)=>{
       if(!client) return rej(new Error("Google se ještě načítá, zkus to za chvilku"));
       waiting.push(err=>err?rej(err):res(G.valid()));
-      client.requestAccessToken({prompt: G.everSignedIn()? "" : "consent", scope: SCOPES+(wantCal()?" "+CAL_SCOPES:""), include_granted_scopes:true});
+      const o={prompt: G.everSignedIn()? "" : "consent", scope: SCOPES+(wantCal()?" "+CAL_SCOPES:""), include_granted_scopes:true}; if(G.email()) o.login_hint=G.email(); client.requestAccessToken(o);
     });
   },
   async token(){ return G.valid() || G.request(); },

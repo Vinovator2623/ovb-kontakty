@@ -22,7 +22,7 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -30,6 +30,10 @@ const APP = {
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
     else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
     else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
+    else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
+    else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
+    else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(); }
+    else if(r==="dokumenty"){ v.innerHTML=DOCS.view(parts[1]); DOCS.bind(parts[1]); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
@@ -456,7 +460,12 @@ function pinScreen(mode, onDone){
 }
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
 function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
-function afterUnlock(){
+let lastRefresh=0;
+function autoRefresh(){
+  if(!STORE.isUnlocked() || !GAUTH.everSignedIn() || !GAUTH.soon() || Date.now()-lastRefresh<10000) return;
+  lastRefresh=Date.now(); SYNC.tapRefresh();
+}
+function afterUnlock(){ setTimeout(autoRefresh,0);
   $("#shell").classList.remove("hidden"); if(BDAY.cfg().enabled) GAUTH.setWantCal(true); APP.render(); SYNC.sync(); setTimeout(()=>CALLS.onVisible(),500);
   let seen=null; try{ seen=localStorage.getItem("ovbk.seenVersion"); }catch(e){}
   if(seen!==VER.VERSION){
@@ -472,12 +481,13 @@ async function start(){
   SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení",needtap:"◌ Ťukni pro synchronizaci",needkey:"🔒 Zadej šifrovací heslo"}[s]||""; });
   $("#syncState").onclick=()=>{ location.hash= SYNC.status==="needkey"? "#/nastaveni/sifrovani" : "#/nastaveni"; };
   // Přihlášení Google vypršelo → první ťuknutí kamkoli ho obnoví
-  document.addEventListener("click",()=>{ if(SYNC.status==="needtap" && STORE.isUnlocked() && GAUTH.everSignedIn() && !GAUTH.valid()) SYNC.tapRefresh(); }, true);
+  // a když vyprší do 15 minut, obnoví se předem při běžném ťuknutí, takže synchronizace nemusí čekat
+  document.addEventListener("click",()=>autoRefresh(), true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
   window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
   $("#fab").onclick=()=>APP.quickAdd();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
-    <a href="#/cile"><span>◎</span>Cíle</a><a href="#/mapa"><span>✺</span>Myšlenková mapa</a><a href="#/navod"><span>?</span>Návod</a><a href="#/nastaveni"><span>⚙</span>Nastavení</a>
+    <a href="#/dokumenty"><span>▤</span>Dokumenty</a><a href="#/partneri"><span>◈</span>Partneři</a><a href="#/namitky"><span>❝</span>Námitky</a><a href="#/kalkulacky"><span>∑</span>Kalkulačky</a><a href="#/cile"><span>◎</span>Cíle</a><a href="#/mapa"><span>✺</span>Myšlenková mapa</a><a href="#/navod"><span>?</span>Návod</a><a href="#/nastaveni"><span>⚙</span>Nastavení</a>
     <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") APP.close(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") APP.close(); });
@@ -490,8 +500,8 @@ async function start(){
   SYNC.onStatus(async st=>{ if(st==="ok" && !repairTried && STORE.isUnlocked() && SYNC.orphanCount()>0){ repairTried=true;
     try{ const r=await SYNC.repairStages(); if(r.fixed) APP.toast(`Obnovil jsem fáze u ${r.fixed} přiřazení`); APP.refresh(); }catch(e){ repairTried=false; } } });
   setInterval(()=>{ if(STORE.isUnlocked() && !document.hidden) SYNC.sync(); }, 90000);
-  if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
-  else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); });
+  TEAM.ensure(()=>{ if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
+  else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); }); });
 }
 window.APP=APP;
 start();
