@@ -1,6 +1,8 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.4", date:"2026-12-03", items:[
+    "Hypotéka + investice: po splacení hypotéky se dál investuje jen částka navíc. Uvolněná splátka se nikam neinvestuje, jen se ukáže jako ušetřené peníze."]},
   {v:"3.3", date:"2026-12-03", items:[
     "Hypotéka má tři podkarty. Rozjetá hypotéka: kolik zbývá dluh, kdy ho splatíš, splátka po refixaci a co udělá mimořádná splátka (kratší doba, nebo nižší splátka).",
     "Hypotéka + investice porovná tři cesty se stejnou měsíční částkou: mimořádné splátky, investovat a splatit hypotéku najednou, nebo investovat a splácet dál. Ukáže, kdy bude hypotéka splacená, kolik zaplatíš na úrocích a kolik budeš mít na konci."]},

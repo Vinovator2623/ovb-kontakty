@@ -184,26 +184,26 @@ const C={
   // Hypotéka + investice: mimořádné splátky, nebo investovat a splatit najednou?
   hypo3(){ const B=num(V("h3_b",3000000)), r=num(V("h3_r",4.9)), yl=num(V("h3_y",20)), X=num(V("h3_x",3000)), R=num(V("h3_i",8)), fee=num(V("h3_f",0));
     const n=Math.round(yl*12), pay=FIN.annuity(B,r,n), i=r/100/12, rm=FIN.prate(R,12), net=v=>v/(1+fee/100);
-    const sim=kind=>{ let b=B, inv=0, intT=0, off=null; const rows=[{y:0,b:B,inv:0}];
+    const sim=kind=>{ let b=B, inv=0, intT=0, off=null, free=0; const rows=[{y:0,b:B,inv:0}];
       for(let m=1;m<=n;m++){
         let dep=0;
         if(b>0){ const it=b*i; intT+=it; const p= kind==="extra"? pay+X : pay; if(p-it>=b){ dep+=p-it-b; b=0; off=m; } else b-=p-it; if(kind!=="extra") dep+=X; }
-        else dep=pay+X;
+        else { dep=X; free+=pay; }
         inv=(inv+net(dep))*(1+rm);
         if(kind==="invest"&&b>0&&inv>=b){ inv-=b; b=0; off=m; }
         if(m%12===0||m===n) rows.push({y:Math.ceil(m/12), b, inv});
-      } return {off:off||n, interest:intT, end:inv, rows}; };
+      } return {off:off||n, interest:intT, end:inv, free, total:inv+free, rows}; };
     const A=sim("normal"), Bx=sim("extra"), Cx=sim("invest");
-    const vars=[["Mimořádné splátky",Bx],["Investovat a splatit najednou",Cx],["Investovat, hypotéku splácet dál",A]].sort((a,b)=>b[1].end-a[1].end);
+    const vars=[["Mimořádné splátky",Bx],["Investovat a splatit najednou",Cx],["Investovat, hypotéku splácet dál",A]].sort((a,b)=>b[1].total-a[1].total);
     const rows=A.rows.map((z,j)=>({y:z.y, bE:Bx.rows[j].b, bI:Cx.rows[j].b, inv:Cx.rows[j].inv}));
-    const line=(nm,x)=>`<tr><td><b>${nm}</b></td><td>${mlab(x.off)}<br><span class="small muted">${whenM(x.off)}</span></td><td>${kc(x.interest)}</td><td><b>${kc(x.end)}</b></td></tr>`;
+    const line=(nm,x)=>`<tr><td><b>${nm}</b></td><td>${mlab(x.off)}<br><span class="small muted">${whenM(x.off)}</span></td><td>${kc(x.interest)}</td><td>${kc(x.end)}</td><td>${kc(x.free)}</td><td><b>${kc(x.total)}</b></td></tr>`;
     return `<div class="grid g3">${inp("h3_b","Zbývá dluh (Kč)",3000000)}${inp("h3_r","Úrok hypotéky (%)",4.9)}${inp("h3_y","Zbývá splácet (let)",20)}${inp("h3_x","Navíc měsíčně (Kč)",3000)}${inp("h3_i","Výnos investice (% ročně)",8)}${inp("h3_f","Vstupní poplatek investice (%)",0)}</div>
-      ${res([["Měsíční splátka hypotéky",kc(pay)],["Celkem platíš měsíčně",kc(pay+X)],["Nejvíc majetku na konci",vars[0][0],1],["Náskok proti nejslabší variantě",kc(vars[0][1].end-vars[2][1].end)]])}
-      <div style="overflow-x:auto"><table class="t" style="margin-top:12px"><tr><th>Varianta</th><th>Hypotéka splacena za</th><th>Zaplacené úroky</th><th>Majetek za ${nf(yl)} let</th></tr>
+      ${res([["Měsíční splátka hypotéky",kc(pay)],["Investuješ / splácíš navíc",kc(X)+" / měs."],["Nejlépe vychází",vars[0][0],1],["Náskok proti nejslabší variantě",kc(vars[0][1].total-vars[2][1].total)]])}
+      <div style="overflow-x:auto"><table class="t" style="margin-top:12px"><tr><th>Varianta</th><th>Hypotéka splacena za</th><th>Zaplacené úroky</th><th>Investice za ${nf(yl)} let</th><th>Ušetřené splátky</th><th>Celkem</th></tr>
       ${line("Mimořádné splátky",Bx)}${line("Investovat a splatit najednou",Cx)}${line("Investovat, hypotéku splácet dál",A)}</table></div>
-      <ul class="small" style="margin:8px 0 0;padding-left:18px"><li><b>Mimořádné splátky:</b> ${kc(X)} měsíčně navíc do hypotéky. Po splacení se celých ${kc(pay+X)} investuje.</li><li><b>Investovat a splatit najednou:</b> ${kc(X)} měsíčně do investice. Jakmile investice dorovná dluh, hypotéka se jednorázově splatí a pak se investuje ${kc(pay+X)}.</li><li><b>Investovat, hypotéku splácet dál:</b> Hypotéka běží do konce, ${kc(X)} měsíčně se investuje.</li></ul>
+      <ul class="small" style="margin:8px 0 0;padding-left:18px"><li><b>Mimořádné splátky:</b> ${kc(X)} měsíčně navíc do hypotéky. Po splacení se dál investuje jen ${kc(X)} měsíčně, splátka ${kc(pay)} zůstane tobě.</li><li><b>Investovat a splatit najednou:</b> ${kc(X)} měsíčně do investice. Jakmile investice dorovná dluh, hypotéka se jednorázově splatí a dál se investuje jen ${kc(X)} měsíčně, splátka ${kc(pay)} zůstane tobě.</li><li><b>Investovat, hypotéku splácet dál:</b> Hypotéka běží do konce, ${kc(X)} měsíčně se investuje.</li></ul>
       ${chart(rows,[{k:"bE",n:"dluh při mimořádných splátkách",c:"var(--danger)",w:2.5},{k:"bI",n:"dluh při investování",c:"var(--navy2)",dash:1},{k:"inv",n:"investice (splatit najednou)",c:"var(--accent)",fill:1,w:3}])}
-      ${note(`Všechny tři varianty stojí stejně: ${kc(pay+X)} měsíčně po dobu ${nf(yl)} let. Porovnává se majetek na konci, kdy už žádná varianta nemá dluh. Investice vychází lépe, když je její výnos po poplatcích vyšší než úrok hypotéky. Výnos ale není zaručený a hodnota investice kolísá. Mimořádná splátka má jistý „výnos“ ve výši úroku hypotéky.`)}
+      ${note(`Po splacení hypotéky se investuje jen ${kc(X)} měsíčně. Ušetřené splátky (${kc(pay)} za každý měsíc po splacení) se nikam neinvestují, jen se sečtou. Celkem = hodnota investice + ušetřené splátky na konci původní doby, kdy už žádná varianta nemá dluh. Investice vychází lépe, když je její výnos po poplatcích vyšší než úrok hypotéky. Výnos ale není zaručený a hodnota investice kolísá. Mimořádná splátka má jistý „výnos“ ve výši úroku hypotéky.`)}
       ${note("Pozor: jednorázové splacení a mimořádné splátky jdou bez poplatku hlavně ke konci fixace, jinak podle smlouvy (banka smí účtovat jen skutečné náklady). Zisk z podílových fondů je při držbě nad 3 roky osvobozený od daně (časový test). Výpočet nezahrnuje daně, inflaci ani změnu úroku při refixaci.")}`; }
 };
 
