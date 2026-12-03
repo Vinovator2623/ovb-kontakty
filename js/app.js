@@ -32,7 +32,7 @@ const APP = {
     else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
-    else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(); }
+    else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }
     else if(r==="dokumenty"){ v.innerHTML=DOCS.view(parts[1]); DOCS.bind(parts[1]); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }

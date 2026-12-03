@@ -75,14 +75,12 @@ const blankProduct=kind=>({id:D.uid(), kind, partner:"", partnerName:"", title:"
 const adults=P=>P.people.filter(x=>x.kind==="adult");
 const ageOf=x=>num(x.birthYear)? yearNow()-num(x.birthYear) : "";
 const personName=(P,id)=>{ if(id==="rodina") return "rodina"; if(id==="rodice") return "rodiče"; const x=P.people.find(y=>y.id===id); return x? (x.name||"?") : (id||"rodina"); };
-function fvCalc(monthly, lump, years, rate){
-  const n=Math.round(num(years)*12), r=Math.pow(1+num(rate)/100,1/12)-1, f=Math.pow(1+r,n), m=num(monthly), L=num(lump);
-  return r? L*f + m*(f-1)/r : L+m*n;
-}
+// Stejné vzorce jako Kalkulačky a Excel „Investiční kalkulačka na vše“ (js/fin.js): poplatek placená ÷ (1 + poplatek), vklad na začátku měsíce
+function fvCalc(monthly, lump, years, rate, fee){ return FIN.invest({pay:monthly, lump, years, rate, fee, feeL:fee}).end; }
 const stateDps=own=>{ own=num(own); return own<500? 0 : Math.min(340, Math.round(own*0.2)); };
 function prodCalc(pr, plus){
   const own=num(plus && num(pr.monthlyPlus)? pr.monthlyPlus : pr.monthly), emp=num(pr.employer), st= pr.kind==="dps"? stateDps(own) : 0;
-  const fv= num(pr.years)>0 && !["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(pr.kind)? fvCalc(own+emp+st, pr.lump, pr.years, pr.rate) : 0;
+  const fv= num(pr.years)>0 && !["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(pr.kind)? fvCalc(own+emp+st, pr.lump, pr.years, pr.rate, pr.fee) : 0;
   return {own, emp, st, fv, total:own+emp+st};
 }
 // Odpočet ze základu daně (DPS nad 1 700 Kč + DIP), max. 48 000 Kč ročně na osobu, daň 15 %
@@ -413,7 +411,7 @@ function editor(p,P){
       ${SEL(`products.${i}.kind`,"Druh",x.kind,Object.entries(KINDS).map(([k,v])=>[k,v.n]))}${SEL(`products.${i}.partner`,"Partner",x.partner||(x.partnerName?"x":""),partnerOpts)}${x.partner===""&&x.partnerName!==undefined&&(x.partnerName||x._other)?F(`products.${i}.partnerName`,"Název partnera",x.partnerName,{txt:1}):""}
       ${SEL(`products.${i}.who`,"Pro koho",x.who,who)}${F(`products.${i}.title`,"Název (nepovinné)",x.title,{txt:1,ph:KINDS[x.kind].n})}${SEL(`products.${i}.goal`,"Cíl / šipka",x.goal,Object.entries(GOALS).map(([k,v])=>[k,v.n]))}
       ${F(`products.${i}.monthly`,"Měsíčně (Kč)",x.monthly)}${["dps","dip","invest","rezerva"].includes(x.kind)?F(`products.${i}.monthlyPlus`,"Varianta Plus (Kč/měs.)",x.monthlyPlus):""}${["dps","dip"].includes(x.kind)?F(`products.${i}.employer`,"Zaměstnavatel (Kč/měs.)",x.employer):""}
-      ${["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(x.kind)?"":`${F(`products.${i}.lump`,"Jednorázově (Kč)",x.lump)}${F(`products.${i}.years`,"Doba (let)",x.years)}${F(`products.${i}.rate`,"Výnos (% ročně)",x.rate)}${F(`products.${i}.strategy`,"Strategie",x.strategy,{txt:1})}`}
+      ${["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(x.kind)?"":`${F(`products.${i}.lump`,"Jednorázově (Kč)",x.lump)}${F(`products.${i}.years`,"Doba (let)",x.years)}${F(`products.${i}.rate`,"Výnos (% ročně)",x.rate)}${x.kind==="dps"?"":F(`products.${i}.fee`,"Vstupní poplatek (%)",x.fee)}${F(`products.${i}.strategy`,"Strategie",x.strategy,{txt:1})}`}
       ${F(`products.${i}.wish`,"Splněné přání (text na šipce)",x.wish,{txt:1,ph:"např. nová koupelna a kuchyň"})}
       ${F(`products.${i}.params`,"Další parametry na stránku partnera (řádek: Název: hodnota)",x.params,{ta:3,wide:1,ph:"Povinné ručení: 100 / 100 mil. Kč"})}
       ${F(`products.${i}.why`,"Proč právě tohle (každý bod na řádek, prázdné = výchozí)",x.why,{ta:3,wide:1,ph:KINDS[x.kind].why.join("\n")})}</div>

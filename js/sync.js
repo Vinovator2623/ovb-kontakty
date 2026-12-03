@@ -87,6 +87,31 @@ async function findOrCreateFile(){
   return id;
 }
 
+/* Vlastní dokumenty: soubory na tvém Google Disku ve složce aplikace (podsložka Dokumenty) */
+async function appFolder(){
+  const fq=encodeURIComponent(`appProperties has { key='ovbk' and value='folder' } and trashed=false`);
+  const fl=await api(`${DRIVE}/files?q=${fq}&fields=files(id)&spaces=drive`);
+  return (fl.files&&fl.files[0]&&fl.files[0].id) || (await api(`${DRIVE}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:C.folderName||"OVB kontakty (aplikace)",mimeType:"application/vnd.google-apps.folder",appProperties:{ovbk:"folder"}})})).id;
+}
+async function docsFolder(){
+  const fq=encodeURIComponent(`appProperties has { key='ovbk' and value='docs' } and trashed=false`);
+  const fl=await api(`${DRIVE}/files?q=${fq}&fields=files(id)&spaces=drive`);
+  if(fl.files&&fl.files[0]) return fl.files[0].id;
+  const parent=await appFolder();
+  return (await api(`${DRIVE}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"Dokumenty",mimeType:"application/vnd.google-apps.folder",parents:[parent],appProperties:{ovbk:"docs"}})})).id;
+}
+const FILES_API={
+  // Musí začít kliknutím (kvůli případnému přihlášení Google)
+  async upload(file){
+    await G.token(); const folder=await docsFolder();
+    const meta={name:file.name, parents:[folder], appProperties:{ovbk:"doc"}}, b="ovbk"+Math.random().toString(36).slice(2);
+    const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${file.type||"application/octet-stream"}\r\n\r\n`, file, `\r\n--${b}--`]);
+    return api(`${UPLOAD}/files?uploadType=multipart&fields=id,size,webViewLink`,{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
+  },
+  async get(id){ await G.token(); const r=await api(`${DRIVE}/files/${encodeURIComponent(id)}?alt=media`,{},true); return r.arrayBuffer(); },
+  async trash(id){ await G.token(); try{ await api(`${DRIVE}/files/${encodeURIComponent(id)}?fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})}); }catch(e){ if(e.needTap) throw e; } }
+};
+
 function mergeById(a, b){
   const m=new Map(); (a||[]).forEach(x=>m.set(x.id,x));
   (b||[]).forEach(x=>{ const y=m.get(x.id); if(!y || (x.updatedAt||"")>(y.updatedAt||"")) m.set(x.id,x); });
@@ -190,6 +215,7 @@ async function decryptPayload(file, keyB64){
 }
 
 const SYNC = {
+  files:FILES_API,
   status:"off",
   configured(){ return G.configured(); },
   onStatus(f){ statusListeners.push(f); },

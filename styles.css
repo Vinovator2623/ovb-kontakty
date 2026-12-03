@@ -249,7 +249,7 @@ details.obj>summary>span{flex:1}
 .kres div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .kres span{display:block;font-size:12px;color:var(--muted)} .kres b{font-size:16px}
 .kres .big{background:var(--accent2);border-color:transparent} .kres .big b{font-size:20px;color:var(--accent)}
-.kchart{width:100%;height:auto;margin-top:12px;color:var(--muted)}
+.kchart{width:100%;max-width:760px;height:auto;margin-top:12px;color:var(--muted);display:block}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:inherit;text-align:center;box-shadow:var(--shadow)}
 .pcard:hover{border-color:var(--accent)}
@@ -259,3 +259,9 @@ details.obj>summary>span{flex:1}
 #lock input#teamCode{background:#fff;color:#111}
 .item.drow{flex-wrap:nowrap!important}.item.drow .t{flex:1 1 auto!important}
 .item.drow .t b{white-space:normal}
+.ksub{font-size:14px;margin:14px 0 4px}
+.kchart text{font-family:inherit}
+.klegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:2px} .klegend i{display:inline-block;width:18px;margin-right:5px;vertical-align:middle}
+.ktable{margin-top:12px} table.t.num td:not(:first-child),table.t.num th:not(:first-child){text-align:right;white-space:nowrap}
+tr.kpause td{color:var(--muted)}
+.pinfo dt{font-size:12px;color:var(--muted);margin-top:8px} .pinfo dd{margin:2px 0 0}

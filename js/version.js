@@ -1,6 +1,15 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.2", date:"2026-12-03", items:[
+    "Kalkulačky počítají stejně jako Excel Investiční kalkulačka: vstupní poplatek (placená částka ÷ (1 + poplatek)), vklad na začátku měsíce, periodicita, jednorázový vklad s vlastním poplatkem, DIP s vrácenou daní, období bez vkladů a pravidelné výběry.",
+    "Grafy mají osu s roky a hodnotami a pod nimi je tabulka po letech: vloženo, výnos a hodnota. Každou kalkulačku uložíš do PDF.",
+    "Důchodová mezera, Kolik spořit na cíl a DPS a DIP: nové pole Kolik mám naspořeno. DPS a DIP ukazuje i vrácenou daň celkem a období bez vkladů.",
+    "Státní důchod vysvětluje dobu pojištění a ukazuje, s kolika roky počítá. Hypotéka ukazuje úroky po letech a proč jsou tak vysoké.",
+    "Kalkulačka stavebního spoření je pryč.",
+    "Finanční plán počítá produkty stejnými vzorci jako kalkulačky a má pole Vstupní poplatek.",
+    "Dokumenty: každý si může nahrát vlastní soubory (uloží se na jeho Google Disk) a skrýt společné dokumenty, které nepoužívá. Kategorie Poradek se jmenuje Poradenství.",
+    "Partneři: typ společnosti, skupina a web, úprava popisu, vlastní poznámky a přidávání vlastních dokumentů."]},
   {v:"3.1", date:"2026-12-02", items:[
     "Přihlášení Google se obnoví samo při běžném ťuknutí ještě před vypršením, takže výzva „ťukni kamkoli“ se objeví jen výjimečně.",
     "Nová karta Námitky: tvoje odpovědi z podkladů, doplněné návrhy, co se za námitkou skrývá a otázka zpět. Můžeš přidat vlastní.",

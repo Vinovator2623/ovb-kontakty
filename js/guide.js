@@ -45,12 +45,16 @@ function navod(){
     <li><b>+ Vlastní námitka</b> přidá tvoji. Námitky, které nepoužíváš, můžeš skrýt.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
+    <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
+    <li><b>⬇ PDF</b> u každé kalkulačky otevře tisk. Zvol <b>Uložit jako PDF</b> a pošli výpočet klientovi.</li>
     <li>Dávky (nemocenská, nezaměstnanost, důchod) mají parametry pro rok 2026 a každý rok v lednu se aktualizují. Výsledky jsou orientační.</li></ul>`)}
   ${S("dokumenty","Dokumenty, Partneři a přístupový kód",`<ul>
     <li>Při prvním spuštění na novém zařízení aplikace chce <b>přístupový kód</b> týmu. Dá ti ho vedoucí. Zadáváš ho jen jednou, pak už jen PIN.</li>
     <li>V menu <b>Dokumenty</b> jsou podklady ke schůzkám podle typu schůzky. Klikni pro náhled, ⬇ stáhne originál (Word, PowerPoint, PDF).</li>
     <li>V menu <b>Partneři</b> jsou loga, informace o společnostech a jejich dokumenty (produktové listy, podmínky, školení).</li>
-    <li><b>+ Vlastní odkaz</b> přidá odkaz na tvůj soubor (třeba na Google Disku sdílený odkazem). Ten vidíš jen ty.</li></ul>`)}
+    <li><b>+ Přidat dokument</b> nahraje tvůj soubor na tvůj Google Disk (složka aplikace / Dokumenty), nebo uloží odkaz. Vidíš ho jen ty, na všech svých zařízeních. Jde to i u partnera.</li>
+    <li>Společný dokument, který nepotřebuješ, skryješ křížkem ✕. Vrátíš ho přes <b>Zobrazit skryté</b> dole.</li>
+    <li>U partnera <b>✎ Upravit popis</b> změní informace o společnosti a přidá tvoje poznámky (jen u tebe).</li></ul>`)}
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>📊 Finanční plán</b> → Nový plán.</li>
     <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
