@@ -50,5 +50,18 @@ function loan(P, ratePct, years){
     if(i%12===0||i===n){ rows.push({y:Math.ceil(i/12), interest:intY, principal:prinY, balance:Math.max(0,bal), intTotal:intT}); intY=0; prinY=0; } }
   return {pay, total:pay*n, interest:intT, rows};
 }
-window.FIN={num, per, prate, fvDue, pmt, invest, effRate, payout, needPay, loan};
+// Úvěr se zadanou splátkou (pevná splátka, případně navíc měsíčně): průběh po letech od dneška
+function loanRun(B, ratePct, pay, extra){
+  B=num(B); const r=num(ratePct)/100/12, P=num(pay)+num(extra||0), rows=[]; let m=0, intY=0, prinY=0, intT=0;
+  if(B<=0) return {months:0, interest:0, rows, ok:true};
+  if(P<=B*r) return {months:Infinity, interest:Infinity, rows, ok:false};
+  while(B>0.005 && m<1200){ m++; const it=B*r, pr=Math.min(B,P-it); B-=pr; intY+=it; prinY+=pr; intT+=it;
+    if(m%12===0||B<=0.005){ rows.push({y:Math.ceil(m/12), interest:intY, principal:prinY, balance:Math.max(0,B), intTotal:intT}); intY=0; prinY=0; } }
+  return {months:m, interest:intT, rows, ok:true};
+}
+// Zůstatek anuitního úvěru po k měsících (při stejném úroku celou dobu)
+function loanBalance(P, ratePct, years, k){ P=num(P); const r=num(ratePct)/100/12, n=Math.round(num(years)*12), pay=n<=0?0: r? P*r/(1-Math.pow(1+r,-n)) : P/n; let B=P, it=0;
+  for(let i=0;i<Math.min(k,n);i++){ const x=B*r; it+=x; B-=pay-x; } return {pay, balance:Math.max(0,B), interest:it}; }
+const annuity=(P, ratePct, months)=>{ const r=num(ratePct)/100/12; return months<=0? 0 : r? num(P)*r/(1-Math.pow(1+r,-months)) : num(P)/months; };
+window.FIN={num, per, prate, fvDue, pmt, invest, effRate, payout, needPay, loan, loanRun, loanBalance, annuity};
 })();

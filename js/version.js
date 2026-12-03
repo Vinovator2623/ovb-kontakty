@@ -1,6 +1,9 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.3", date:"2026-12-03", items:[
+    "Hypotéka má tři podkarty. Rozjetá hypotéka: kolik zbývá dluh, kdy ho splatíš, splátka po refixaci a co udělá mimořádná splátka (kratší doba, nebo nižší splátka).",
+    "Hypotéka + investice porovná tři cesty se stejnou měsíční částkou: mimořádné splátky, investovat a splatit hypotéku najednou, nebo investovat a splácet dál. Ukáže, kdy bude hypotéka splacená, kolik zaplatíš na úrocích a kolik budeš mít na konci."]},
   {v:"3.2", date:"2026-12-03", items:[
     "Kalkulačky počítají stejně jako Excel Investiční kalkulačka: vstupní poplatek (placená částka ÷ (1 + poplatek)), vklad na začátku měsíce, periodicita, jednorázový vklad s vlastním poplatkem, DIP s vrácenou daní, období bez vkladů a pravidelné výběry.",
     "Grafy mají osu s roky a hodnotami a pod nimi je tabulka po letech: vloženo, výnos a hodnota. Každou kalkulačku uložíš do PDF.",

@@ -265,3 +265,4 @@ details.obj>summary>span{flex:1}
 .ktable{margin-top:12px} table.t.num td:not(:first-child),table.t.num th:not(:first-child){text-align:right;white-space:nowrap}
 tr.kpause td{color:var(--muted)}
 .pinfo dt{font-size:12px;color:var(--muted);margin-top:8px} .pinfo dd{margin:2px 0 0}
+.ksubtabs{margin:10px 0 0} .ksubtabs button{font-size:13px;padding:5px 10px}

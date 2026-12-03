@@ -20,8 +20,12 @@ const PAR={ year:2026,
 const CALCS=[
   ["invest","Investice","📈"],["cil","Kolik spořit na cíl","🎯"],["renta","Důchodová mezera","🪑"],["dps","DPS a DIP","🏦"],
   ["duchod","Státní důchod","👴"],["invalid","Invalidní důchod","♿"],["nemoc","Nemocenská","🤒"],["nezam","Nezaměstnanost","💼"],
-  ["hypo","Hypotéka","🏠"]
+  ["hypo","Hypotéka","🏠"],["hypo2","Rozjetá hypotéka","🏠",1],["hypo3","Hypotéka + investice","🏠",1]
 ];
+const HSUB=[["hypo","Nová hypotéka"],["hypo2","Rozjetá hypotéka"],["hypo3","Hypotéka + investice"]];
+const mlab=m=>{ if(!isFinite(m)) return "nikdy"; m=Math.round(m); const y=Math.floor(m/12), r=m%12; return ((y?y+" "+(y===1?"rok":y<5?"roky":"let"):"")+(y&&r?" a ":"")+(r?r+" měs.":""))||"0 měs."; };
+const whenM=m=>{ const d=new Date(); d.setMonth(d.getMonth()+Math.round(m)); return (d.getMonth()+1)+"/"+d.getFullYear(); };
+const pr=v=>String(v).replace(".",",");
 const PERS=[["m","měsíčně"],["q","čtvrtletně"],["y","ročně"]];
 const LS="ovbk.kalk";
 let vals={}; try{ vals=JSON.parse(localStorage.getItem(LS)||"{}"); }catch(e){}
@@ -161,7 +165,46 @@ const C={
       ${chart(rows, [{k:"balance",n:"zbývá splatit",c:"var(--navy2)",fill:1,w:3},{k:"intTotal",n:"zaplacené úroky celkem",c:"var(--danger)",dash:1}])}
       ${yearTable(L.rows, [["interest","Úroky za rok"],["principal","Splaceno z jistiny"],["balance","Zbývá dluh"]], {closed:1})}
       ${note(`Proč jsou úroky tak vysoké: úrok ${String(r).replace(".",",")} % ročně se platí z dluhu, který ještě zbývá. Na začátku dlužíš skoro celou částku, a tak jde většina splátky na úrok (v 1. roce ${Math.round(first.interest/(L.pay*12||1)*100)} %). Za ${nf(y)} let tak úroky dají dohromady ${kc(L.interest)}. Výpočet je správně, stejně počítá banka. Úroky sníží kratší splatnost, mimořádné splátky (obvykle bez poplatku při konci fixace) nebo nižší úrok.`)}
-      ${note("Anuitní splátka, úrok po celou dobu stejný (ve skutečnosti se mění s každou fixací). Banka chce, aby splátky všech úvěrů nepřesáhly zhruba 45–50 % čistého příjmu domácnosti (podle doporučení ČNB a interních pravidel bank).")}`; }
+      ${note("Anuitní splátka, úrok po celou dobu stejný (ve skutečnosti se mění s každou fixací). Banka chce, aby splátky všech úvěrů nepřesáhly zhruba 45–50 % čistého příjmu domácnosti (podle doporučení ČNB a interních pravidel bank).")}`; },
+  // Rozjetá hypotéka: kolik zbývá, kdy splatím, refixace, mimořádná splátka
+  hypo2(){ const P=num(V("h2_p",4000000)), r=num(V("h2_r",4.9)), y=num(V("h2_y",30)), done=num(V("h2_d",10)), bal=V("h2_b",""), r2s=V("h2_r2",""), E=num(V("h2_e",0)), mode=V("h2_m","doba");
+    const k=Math.round(done*12), n=Math.round(y*12), left=Math.max(0,n-k), S=FIN.loanBalance(P,r,y,k), B=num(bal)||S.balance, r2=r2s===""? r : num(r2s);
+    const pay=left? FIN.annuity(B,r2,left) : 0, base=FIN.loanRun(B,r2,pay);
+    const B2=Math.max(0,B-E), pay2= E? (mode==="doba"? pay : FIN.annuity(B2,r2,left)) : pay, after=E? FIN.loanRun(B2,r2,pay2) : null;
+    const cur=after||base, past=FIN.loan(P,r,y).rows.filter(z=>z.y<done);
+    const rows=[{y:0,balance:P}].concat(past.map(z=>({y:z.y,balance:z.balance}))).concat([{y:done,balance:B2}]).concat(cur.rows.map(z=>({y:done+z.y,balance:z.balance})));
+    return `${sub("Původní hypotéka")}<div class="grid g3">${inp("h2_p","Původní výše úvěru (Kč)",4000000)}${inp("h2_r","Úrok (% ročně)",4.9)}${inp("h2_y","Původní splatnost (let)",30)}${inp("h2_d","Splácím už (let)",10)}${inp("h2_b","Zůstatek podle banky (Kč)","",{ph:"dopočítám: "+nf(S.balance)})}</div>
+      ${sub("Co dál (nepovinné)")}<div class="grid g3">${inp("h2_r2","Nový úrok po refixaci (%)","",{ph:"stejný: "+pr(r)})}${inp("h2_e","Mimořádná splátka teď (Kč)",0)}${inp("h2_m","Po mimořádné splátce","doba",{sel:[["doba","zkrátit dobu splácení"],["splatka","snížit splátku"]]})}</div>
+      ${res([["Zbývá dluh",kc(B),1],["Splaceno z jistiny",kc(Math.max(0,P-B))],num(bal)? null : ["Zaplacené úroky dosud",kc(S.interest)],["Měsíční splátka"+(r2s===""?"":" po refixaci"),kc(pay)+(Math.abs(pay-S.pay)>1?` (dosud ${kc(S.pay)})`:"")],
+        ["Splatíš za",mlab(base.months)+" ("+whenM(base.months)+")",1],["Zbývající úroky",kc(base.interest)]]
+        .concat(E?[["Po mimořádné splátce dluh",kc(B2)],mode==="doba"?["Splatíš za",mlab(after.months)+" ("+whenM(after.months)+")",1]:["Nová splátka",kc(pay2),1],["Ušetříš na úrocích",kc(base.interest-after.interest),1],mode==="doba"?["Dřív o",mlab(base.months-after.months)]:["Splátka nižší o",kc(pay-pay2)+" / měs."]]:[]))}
+      ${chart(rows,[{k:"balance",n:"zbývá splatit",c:"var(--navy2)",fill:1,w:3}],{mark:done,markLabel:"dnes",xlabel:"roky od začátku hypotéky"})}
+      ${yearTable(cur.rows, [["interest","Úroky za rok"],["principal","Splaceno z jistiny"],["balance","Zbývá dluh"]], {title:"Splácení od dneška po letech"})}
+      ${note("Zůstatek dopočítám z původního úvěru, jako by byl úrok celou dobu stejný. Po refixacích se liší, proto je přesnější zadat zůstatek z výpisu nebo internetového bankovnictví. Při refixaci banka obvykle nechá zbývající dobu a přepočítá splátku. Mimořádnou splátku bez poplatku jde udělat hlavně ke konci fixace, jinak podle smlouvy a zákona o spotřebitelském úvěru (banka smí účtovat jen skutečné náklady).")}`; },
+  // Hypotéka + investice: mimořádné splátky, nebo investovat a splatit najednou?
+  hypo3(){ const B=num(V("h3_b",3000000)), r=num(V("h3_r",4.9)), yl=num(V("h3_y",20)), X=num(V("h3_x",3000)), R=num(V("h3_i",8)), fee=num(V("h3_f",0));
+    const n=Math.round(yl*12), pay=FIN.annuity(B,r,n), i=r/100/12, rm=FIN.prate(R,12), net=v=>v/(1+fee/100);
+    const sim=kind=>{ let b=B, inv=0, intT=0, off=null; const rows=[{y:0,b:B,inv:0}];
+      for(let m=1;m<=n;m++){
+        let dep=0;
+        if(b>0){ const it=b*i; intT+=it; const p= kind==="extra"? pay+X : pay; if(p-it>=b){ dep+=p-it-b; b=0; off=m; } else b-=p-it; if(kind!=="extra") dep+=X; }
+        else dep=pay+X;
+        inv=(inv+net(dep))*(1+rm);
+        if(kind==="invest"&&b>0&&inv>=b){ inv-=b; b=0; off=m; }
+        if(m%12===0||m===n) rows.push({y:Math.ceil(m/12), b, inv});
+      } return {off:off||n, interest:intT, end:inv, rows}; };
+    const A=sim("normal"), Bx=sim("extra"), Cx=sim("invest");
+    const vars=[["Mimořádné splátky",Bx],["Investovat a splatit najednou",Cx],["Investovat, hypotéku splácet dál",A]].sort((a,b)=>b[1].end-a[1].end);
+    const rows=A.rows.map((z,j)=>({y:z.y, bE:Bx.rows[j].b, bI:Cx.rows[j].b, inv:Cx.rows[j].inv}));
+    const line=(nm,x)=>`<tr><td><b>${nm}</b></td><td>${mlab(x.off)}<br><span class="small muted">${whenM(x.off)}</span></td><td>${kc(x.interest)}</td><td><b>${kc(x.end)}</b></td></tr>`;
+    return `<div class="grid g3">${inp("h3_b","Zbývá dluh (Kč)",3000000)}${inp("h3_r","Úrok hypotéky (%)",4.9)}${inp("h3_y","Zbývá splácet (let)",20)}${inp("h3_x","Navíc měsíčně (Kč)",3000)}${inp("h3_i","Výnos investice (% ročně)",8)}${inp("h3_f","Vstupní poplatek investice (%)",0)}</div>
+      ${res([["Měsíční splátka hypotéky",kc(pay)],["Celkem platíš měsíčně",kc(pay+X)],["Nejvíc majetku na konci",vars[0][0],1],["Náskok proti nejslabší variantě",kc(vars[0][1].end-vars[2][1].end)]])}
+      <div style="overflow-x:auto"><table class="t" style="margin-top:12px"><tr><th>Varianta</th><th>Hypotéka splacena za</th><th>Zaplacené úroky</th><th>Majetek za ${nf(yl)} let</th></tr>
+      ${line("Mimořádné splátky",Bx)}${line("Investovat a splatit najednou",Cx)}${line("Investovat, hypotéku splácet dál",A)}</table></div>
+      <ul class="small" style="margin:8px 0 0;padding-left:18px"><li><b>Mimořádné splátky:</b> ${kc(X)} měsíčně navíc do hypotéky. Po splacení se celých ${kc(pay+X)} investuje.</li><li><b>Investovat a splatit najednou:</b> ${kc(X)} měsíčně do investice. Jakmile investice dorovná dluh, hypotéka se jednorázově splatí a pak se investuje ${kc(pay+X)}.</li><li><b>Investovat, hypotéku splácet dál:</b> Hypotéka běží do konce, ${kc(X)} měsíčně se investuje.</li></ul>
+      ${chart(rows,[{k:"bE",n:"dluh při mimořádných splátkách",c:"var(--danger)",w:2.5},{k:"bI",n:"dluh při investování",c:"var(--navy2)",dash:1},{k:"inv",n:"investice (splatit najednou)",c:"var(--accent)",fill:1,w:3}])}
+      ${note(`Všechny tři varianty stojí stejně: ${kc(pay+X)} měsíčně po dobu ${nf(yl)} let. Porovnává se majetek na konci, kdy už žádná varianta nemá dluh. Investice vychází lépe, když je její výnos po poplatcích vyšší než úrok hypotéky. Výnos ale není zaručený a hodnota investice kolísá. Mimořádná splátka má jistý „výnos“ ve výši úroku hypotéky.`)}
+      ${note("Pozor: jednorázové splacení a mimořádné splátky jdou bez poplatku hlavně ke konci fixace, jinak podle smlouvy (banka smí účtovat jen skutečné náklady). Zisk z podílových fondů je při držbě nad 3 roky osvobozený od daně (časový test). Výpočet nezahrnuje daně, inflaci ani změnu úroku při refixaci.")}`; }
 };
 
 /* ---------- export do PDF (tisk) ---------- */
@@ -201,8 +244,8 @@ function pdf(id){
 
 function view(id){
   id=id && C[id]? id : "invest"; const c=CALCS.find(x=>x[0]===id);
-  return `<h1>Kalkulačky</h1><div class="tabs">${CALCS.map(([k,n,i])=>`<button data-kc="${k}" class="${k===id?"on":""}">${i} ${n}</button>`).join("")}</div>
-    <div class="card"><div class="row between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">${c[2]} ${c[1]}</h2><button class="btn" id="kPdf" title="Uložit výpočet jako PDF">⬇ PDF</button></div><div id="kBody">${C[id]()}</div></div>
+  return `<h1>Kalkulačky</h1><div class="tabs">${CALCS.filter(x=>!x[3]).map(([k,n,i])=>`<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}">${i} ${n}</button>`).join("")}</div>
+    <div class="card"><div class="row between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">${c[2]} ${c[1]}</h2><button class="btn" id="kPdf" title="Uložit výpočet jako PDF">⬇ PDF</button></div>${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div>
     <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p>`;
 }
 function bind(id){
