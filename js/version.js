@@ -1,6 +1,12 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.6", date:"2026-12-04", items:[
+    "Na Přehledu je na počítači vpravo nový panel. Na mobilu nebo v užším okně je pod Přehledem.",
+    "Kurzy: EUR, USD, bitcoin, zlato a sazba ČNB se změnou. Načítají se samy každou hodinu.",
+    "Náměty k oslovení podle ročního období (konec roku a daňové odpočty, Vánoce, nový rok, daňové přiznání, jaro, dovolená, škola, podzimní servis). U každého vidíš, koho se týká, a hotovou SMS ke zkopírování nebo uložení do šablon.",
+    "Novinky ze světa financí: titulky z Měšce, Peníze.cz a ekonomických zpráv s odkazem na článek.",
+    "Pořadí bloků v panelu upravíš přes Upravit rozložení."]},
   {v:"3.5", date:"2026-12-04", items:[
     "Profil poradce: při prvním spuštění a v Nastavení → Můj profil vyplníš jméno, příjmení, telefon a e-mail. Propíšou se do finančního plánu a šablon zpráv.",
     "Přehled si uspořádáš sám (Upravit rozložení): bloky posuneš nebo skryješ. Odkazy a Dnes a tento týden jsou nově nahoře.",

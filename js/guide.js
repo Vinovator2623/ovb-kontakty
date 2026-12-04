@@ -22,7 +22,8 @@ function navod(){
     <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes 🖼 nahrát logo, pak se ukáže logo a pod ním název.</li>
     <li><b>Dnes a tento týden</b>: koho máš kontaktovat. <b>Výročí</b>: blížící se výročí smluv.</li>
     <li><b>Cíle měsíce</b> a <b>trychtýře</b> klientů a náboru. Kliknutím na fázi se dostaneš do Procesu.</li>
-    <li><b>Upravit rozložení</b> (dole na Přehledu): bloky posuneš šipkami nahoru a dolů nebo skryješ.</li>
+    <li><b>Upravit rozložení</b> (na Přehledu): bloky posuneš šipkami nahoru a dolů nebo skryješ. Platí to i pro panel vpravo.</li>
+    <li><b>Panel vpravo</b> (na mobilu pod Přehledem): <b>Kurzy</b> (EUR, USD, bitcoin, zlato, sazba ČNB), <b>Náměty k oslovení</b> podle ročního období s hotovou SMS a <b>Novinky</b> ze světa financí. Tlačítko ↻ načte kurzy znovu.</li>
     <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>
     ${F("prehled_pc","Přehled na počítači: odkazy, koho kontaktovat, cíle měsíce",true)}
     ${F("prehled2","Přehled na mobilu: Dnes a tento týden, blížící se výročí")}

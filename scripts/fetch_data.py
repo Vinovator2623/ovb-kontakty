@@ -5,16 +5,15 @@ from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 
+# (zdroj, adresa, jen titulky o osobních financích?)
 FEEDS = [
-    ("ČNB", "https://www.cnb.cz/cs/.content/rss/rss_tiskove_zpravy.xml"),
-    ("ČNB", "https://www.cnb.cz/cs/rss/tiskove_zpravy.xml"),
-    ("Měšec.cz", "https://www.mesec.cz/rss/clanky/"),
-    ("Peníze.cz", "https://www.penize.cz/rss"),
-    ("Peníze.cz", "https://www.penize.cz/rss/clanky"),
-    ("E15", "https://www.e15.cz/rss"),
-    ("ČT24", "https://ct24.ceskatelevize.cz/rss/ekonomika"),
-    ("iDNES Finance", "https://servis.idnes.cz/rss.aspx?c=ekonomikah"),
+    ("Měšec.cz", "https://www.mesec.cz/rss/clanky/", False),
+    ("Peníze.cz", "https://www.penize.cz/rss", False),
+    ("E15", "https://www.e15.cz/rss", True),
+    ("ČT24", "https://ct24.ceskatelevize.cz/rss/ekonomika", True),
+    ("iDNES", "https://servis.idnes.cz/rss.aspx?c=ekonomikah", True),
 ]
+KEY = re.compile(r"sazb|inflac|hypot|úrok|čnb|penz|důchod|invest|akci|burz|kurz|korun|eur[ao ]|daň|danov|pojišt|spoř|mzd|bank|ceny|zdraž|nemovit|byt|úvěr|půjč|dluh|fond|zlat|bitcoin|ekonomik|hdp|rozpoč|dávk|příspěv", re.I)
 REPO = ["https://www.cnb.cz/cs/casto-kladene-dotazy/.galleries/vyvoj_repo_historie.txt",
         "https://www.cnb.cz/cs/faq/.galleries/vyvoj_repo_historie.txt"]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ovb-kontakty-data/1.0)"}
@@ -42,7 +41,7 @@ def parse_date(s):
 
 os.makedirs("data", exist_ok=True)
 items, ok = [], set()
-for src, url in FEEDS:
+for src, url, filt in FEEDS:
     if src in ok:
         continue
     try:
@@ -63,6 +62,8 @@ for src, url in FEEDS:
         if not t or not link.startswith("http"):
             continue
         t = html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
+        if filt and not KEY.search(t):
+            continue
         items.append({"t": t[:200], "src": src, "url": link, "d": d.strftime("%Y-%m-%d") if d else "", "ts": d.timestamp() if d else 0})
         n += 1
     print("FEED OK", url, n)
@@ -70,11 +71,12 @@ for src, url in FEEDS:
         ok.add(src)
 
 items.sort(key=lambda x: -x["ts"])
-seen, out = set(), []
+seen, out, per = set(), [], {}
 for x in items:
     k = x["t"].lower()
-    if k in seen:
+    if k in seen or per.get(x["src"], 0) >= 8:
         continue
+    per[x["src"]] = per.get(x["src"], 0) + 1
     seen.add(k)
     x.pop("ts")
     out.append(x)
