@@ -272,3 +272,4 @@ tr.kpause td{color:var(--muted)}
 .hlblock>section.card{margin-bottom:14px} .hgrid{align-items:start} .hgrid .hlblock>section.card{margin-bottom:0}
 .hltools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin-bottom:6px;border:1px dashed var(--accent);border-radius:10px;background:var(--accent2)}
 .hlhidden>section{opacity:.6}
+.link.haslogo .ico{width:40px;height:40px;font-size:18px}
