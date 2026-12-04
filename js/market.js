@@ -26,7 +26,7 @@ const SAMPLE={
 /* ---------- Kurzy ---------- */
 async function loadRates(){
   const now=Date.now(), c=lsGet();
-  if(c.rates && now-c.rates.at<TTL) return c.rates;
+  if(c.rates && now-c.rates.at<(c.rates.full?TTL:10*60*1000)) return c.rates;
   const d0=D.addDays(D.today(),-10);
   const [fx,btc]=await Promise.all([
     fetch(`https://api.frankfurter.app/${d0}..?from=EUR&to=CZK,USD`).then(r=>r.ok?r.json():null).catch(()=>null),
@@ -42,7 +42,7 @@ async function loadRates(){
     list.push({id:"gold", name:"Zlato", sub:"1 trojská unce", v:x.czk, prev:x.czk/(1+ch/100), unit:"Kč", dec:0, usd:x.usd}); }
   if(cnb && cnb.repo!=null) list.push({id:"cnb", name:"Sazba ČNB", sub:"2T repo od "+D.fmtDate(cnb.since), v:cnb.repo, prev:cnb.prev, unit:"%", dec:2, pp:true});
   if(!list.length) return c.rates||null;
-  const r={at:now, list}; c.rates=r; lsSet(c); return r;
+  const r={at:now, list, full:!!(fx&&fx.rates&&btc&&btc.bitcoin)}; c.rates=r; lsSet(c); return r;
 }
 const fmt=(v,dec)=>Number(v).toLocaleString("cs-CZ",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 const time=t=>new Date(t).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
