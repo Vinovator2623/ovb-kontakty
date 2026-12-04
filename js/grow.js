@@ -4,7 +4,7 @@
 (function(){
 const h=D.esc, S=()=>STORE.settings();
 const DEF_RATIOS={k:{osl:20, an:12, por:8, kl:5, bj:150}, n:{osl:20, ur:12, kurz:7, sp:3}};
-const DEF_ONBOARD=["Smlouva a registrace","Úvodní školení","Odborná zkouška (ČNB)","Seznam jmen (aspoň 100)","První 3 analýzy s mentorem","První vlastní klient","Prvních 1 000 BJ","První pozvaný na ÚR"];
+const DEF_ONBOARD=["Smlouva a registrace","Úvodní školení","Odborná zkouška (ČNB)","Seznam jmen (aspoň 100)","První 3 analýzy s mentorem","První vlastní klient","První sjednané BJ","První pozvaný na ÚR"];
 const pl=(n,a,b,c)=>n===1?a:(n>1&&n<5?b:c);
 const isoDay=iso=>new Date(iso+"T12:00:00Z").getUTCDay(); // 0 = neděle
 const startOfWeek=t=>{ const d=isoDay(t); return D.addDays(t, d===0? -6 : 1-d); };
@@ -171,8 +171,8 @@ function unlinkFamily(a, b){ a.family=(a.family||[]).filter(f=>f.id!==b.id); b.f
 function familyBox(p){
   const F=family(p), all=[p,...F.map(o=>o.x)], prods=all.reduce((a,x)=>a+(x.products||[]).filter(D.prodActive).length,0), gp=all.reduce((a,x)=>a+gaps(x).length,0);
   return `<section class="card" style="margin-top:14px"><div class="row between"><h2>Domácnost</h2><button class="btn small" data-act="famAdd">+ Propojit člena rodiny</button></div>
-    ${F.length? `<div class="list">${F.map(o=>`<div class="item"><a class="t" href="#/osoba/${o.x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(o.x))}</b><span class="small muted">${h((REL[o.f.rel]||[o.f.rel])[0])} · ${(o.x.products||[]).filter(D.prodActive).length} produktů${gaps(o.x).length?` · ${gaps(o.x).length} mezer`:""}</span></a><button class="btn small ghost" data-famun="${o.x.id}" title="Odpojit">✕</button></div>`).join("")}</div>
-      <p class="small">Celá domácnost: <b>${all.length}</b> ${pl(all.length,"člověk","lidé","lidí")}, <b>${prods}</b> aktivních produktů, <b>${gp}</b> mezer v zajištění.</p>`
+    ${F.length? `<div class="list">${F.map(o=>`<div class="item"><a class="t" href="#/osoba/${o.x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(o.x))}</b><span class="small muted">${h((REL[o.f.rel]||[o.f.rel])[0])} · ${(n=>n+" "+pl(n,"produkt","produkty","produktů"))((o.x.products||[]).filter(D.prodActive).length)}${(g=>g?` · ${g} ${pl(g,"mezera","mezery","mezer")}`:"")(gaps(o.x).length)}</span></a><button class="btn small ghost" data-famun="${o.x.id}" title="Odpojit">✕</button></div>`).join("")}</div>
+      <p class="small">Celá domácnost: <b>${all.length}</b> ${pl(all.length,"člověk","lidé","lidí")}, <b>${prods}</b> ${pl(prods,"aktivní produkt","aktivní produkty","aktivních produktů")}, <b>${gp}</b> ${pl(gp,"mezera","mezery","mezer")} v zajištění.</p>`
       : `<p class="small muted">Propoj partnera, děti nebo rodiče. Uvidíš zajištění celé domácnosti.</p>`}</section>`;
 }
 function pickRel(onPick){
