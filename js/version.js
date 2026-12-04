@@ -1,6 +1,15 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.5", date:"2026-12-04", items:[
+    "Profil poradce: při prvním spuštění a v Nastavení → Můj profil vyplníš jméno, příjmení, telefon a e-mail. Propíšou se do finančního plánu a šablon zpráv.",
+    "Přehled si uspořádáš sám (Upravit rozložení): bloky posuneš nebo skryješ. Odkazy a Dnes a tento týden jsou nově nahoře.",
+    "Odkazy mají loga. U každého odkazu můžeš nahrát vlastní logo, pak se ukáže logo a pod ním název.",
+    "Cíle měsíce: místo Nových kontaktů a Sjednaných produktů je Osloven znovu.",
+    "Doporučení: na kartě vidíš, kdo ho doporučil (vybereš i změníš přímo tam) a koho doporučil on, včetně propojení existujícího kontaktu. Počítá se, kolik z nich je klientů a spolupracovníků.",
+    "Zájem (CHCE / ZATÍM NE / NECHCE) se nastavuje zvlášť pro klienta a pro nábor.",
+    "Proces: sloupec Kontakt je rozdělený na Neoslovené a na lidi, které už jsi oslovil v druhé roli (štítek ukáže jejich fázi).",
+    "Pole Odkud ho znám je skryté, uložené údaje zůstávají."]},
   {v:"3.4", date:"2026-12-03", items:[
     "Hypotéka + investice: po splacení hypotéky se dál investuje jen částka navíc. Uvolněná splátka se nikam neinvestuje, jen se ukáže jako ušetřené peníze."]},
   {v:"3.3", date:"2026-12-03", items:[

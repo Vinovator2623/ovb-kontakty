@@ -19,9 +19,10 @@ function navod(){
     <li>Stejné lidi aplikace spojí do jedné karty (podle telefonu, jinak podle jména). Import stačí udělat jen na jednom zařízení.</li></ol>`)}
   ${S("prehled","3. Přehled – denní start",`<ul>
     <li><b>Hledání</b> nahoře najde jméno, telefon, firmu i poznámku.</li>
-    <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“.</li>
+    <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes 🖼 nahrát logo, pak se ukáže logo a pod ním název.</li>
     <li><b>Dnes a tento týden</b>: koho máš kontaktovat. <b>Výročí</b>: blížící se výročí smluv.</li>
     <li><b>Cíle měsíce</b> a <b>trychtýře</b> klientů a náboru. Kliknutím na fázi se dostaneš do Procesu.</li>
+    <li><b>Upravit rozložení</b> (dole na Přehledu): bloky posuneš šipkami nahoru a dolů nebo skryješ.</li>
     <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>
     ${F("prehled_pc","Přehled na počítači: odkazy, koho kontaktovat, cíle měsíce",true)}
     ${F("prehled2","Přehled na mobilu: Dnes a tento týden, blížící se výročí")}
@@ -33,11 +34,11 @@ function navod(){
   ${S("sablony","Zprávy a šablony (SMS, WhatsApp, e-mail)",`<ul>
     <li>Na kartě člověka klikni <b>💬 SMS / WhatsApp</b> nebo <b>✉ E-mail</b>. Vybereš šablonu, text můžeš upravit a odeslat. Do historie se zapíše, co jsi poslal.</li>
     <li>Šablony upravíš v <b>Nastavení → Šablony zpráv</b>: změnit, smazat, přidat vlastní. „Doplnit doporučené“ vrátí výchozí šablony.</li>
-    <li>V textu fungují proměnné {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Svůj podpis vyplň tamtéž.</li>
+    <li>V textu fungují proměnné {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Své jméno, telefon a e-mail vyplň v <b>Nastavení → Můj profil</b>. Propíšou se i do finančního plánu.</li>
     <li>Pozor: jméno se doplní v 1. pádě (Ahoj Jana). Před odesláním ho případně oprav na 5. pád.</li></ul>`)}
   ${S("doporuceni","Doporučení a výroční servis",`<ul>
-    <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. U existujícího kontaktu to nastavíš v Upravit → Doporučil(a).</li>
-    <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů.</li>
+    <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. Existující kontakt propojíš přes „+ Propojit existující kontakt“. U „Doporučil ho“ vybereš nebo změníš, kdo doporučil jeho.</li>
+    <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů a spolupracovníků (poslední fáze procesu, u klienta stačí i produkt sjednaný tebou).</li>
     <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
   ${S("namitky","Námitky",`<ul>
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
@@ -66,7 +67,7 @@ function navod(){
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
     <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
-    <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze.</li>
+    <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze a <b>zájem zvlášť</b> pro klienta a pro nábor.</li>
     <li>Karta má záložky <b>Přehled</b> (údaje, fáze, další kontakt), <b>Portfolio</b>, <b>Osobnost</b> a <b>Historie</b>.</li>
     <li><b>Další kontakt</b>: klikni „Zítra / Za týden…“, napiš co (např. „zavolat“) a ulož. Úkol se zapíše i do Google Tasks a uvidíš ho v Google Kalendáři. Když je hotovo, klikni <b>✓ Hotovo</b> a úkol se odškrtne i v Google.</li>
     <li>Do <b>Historie</b> si zapisuj, co jste řešili. Změny fáze se zapisují samy.</li></ul>
