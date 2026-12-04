@@ -14,6 +14,7 @@ function lastContact(p){
 }
 const isMyClient=p=>(p.products||[]).some(x=>x.origin==="moje" && D.prodActive(x));
 // Klient pro počítání doporučení: je v poslední fázi procesu Klienti, nebo má aktivní produkt sjednaný mnou
+const isCollabNow=p=>{ const st=S().pipelines.nabor.stages, n=p.roles&&p.roles.nabor; return !!(n&&st.length&&n.stage===st[st.length-1].id); };
 const isClientNow=p=>{ const st=S().pipelines.klient.stages, k=p.roles&&p.roles.klient; return isMyClient(p) || !!(k&&st.length&&k.stage===st[st.length-1].id); };
 
 /* ---------- Výroční servis ---------- */
@@ -29,12 +30,12 @@ function serviceDue(p){
 /* ---------- Doporučení ---------- */
 const referrals=p=>STORE.people().filter(x=>x.referredBy===p.id);
 function refBox(p){
-  const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isClientNow).length;
+  const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isClientNow).length, co=list.filter(isCollabNow).length;
   return `<section class="card" style="margin-top:14px"><h2>Doporučení</h2>
     <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">Doporučil ho:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
       <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">✕</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
     <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:14px"><b>Koho doporučil on</b><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="refLink">+ Propojit existující kontakt</button><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></span></div>
-    ${list.length?`<p class="small"><b>${list.length}</b> ${list.length===1?"doporučený kontakt":list.length<5?"doporučené kontakty":"doporučených kontaktů"}, z toho <b>${cl}</b> ${cl===1?"klient":cl>1&&cl<5?"klienti":"klientů"}.</p>
+    ${list.length?`<p class="small"><b>${list.length}</b> ${list.length===1?"doporučený kontakt":list.length<5?"doporučené kontakty":"doporučených kontaktů"}, z toho <b>${cl}</b> ${cl===1?"klient":cl>1&&cl<5?"klienti":"klientů"} a <b>${co}</b> ${co===1?"spolupracovník":co>1&&co<5?"spolupracovníci":"spolupracovníků"}.</p>
       <div class="list">${list.map(x=>`<div class="item"><a class="t" href="#/osoba/${x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></a>${isMyClient(x)?`<span class="chip">klient</span>`:""}<button class="btn small ghost" data-refunlink="${x.id}" title="Odpojit">✕</button></div>`).join("")}</div>`
       :`<p class="small muted">Zatím ti nikoho nedoporučil.</p>`}</section>`;
 }
