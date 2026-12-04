@@ -97,6 +97,7 @@ const store = {
     else if(p.roles[role].interest===undefined) p.roles[role].interest=D.interestOf(p,role); // zafixovat starší společný zájem před změnou fáze
     const old=p.roles[role].stage; p.roles[role].stage=stageId;
     if(old!==stageId){
+      p.roles[role].since=D.today();
       const sts=this.state.settings.pipelines[role].stages, st=this.stage(role,stageId);
       const oi=sts.findIndex(s=>s.id===old), ni=sts.findIndex(s=>s.id===stageId);
       p.history.unshift({id:D.uid(), date:D.today(), text:`${this.state.settings.pipelines[role].name}: ${st?st.name:"?"}`});
@@ -114,7 +115,10 @@ const store = {
     if(this.state.events.some(e=>e.key===key && !e.deleted)) return;
     this.state.events.push({id:D.uid(), key, personId, metric, date, updatedAt:D.now()});
   },
-  monthCount(metric, ym){ return this.state.events.filter(e=>!e.deleted && e.metric===metric && e.date.slice(0,7)===ym).length; },
+  // Vynulované cíle: ID událostí, které se v daném měsíci nepočítají (karta osoby a historie se nemění)
+  monthCount(metric, ym){ const ex=new Set(((this.state.settings.goalReset||{})[ym])||[]); return this.state.events.filter(e=>!e.deleted && e.metric===metric && e.date.slice(0,7)===ym && !ex.has(e.id)).length; },
+  resetMonth(ym){ const R=this.state.settings.goalReset=this.state.settings.goalReset||{}; R[ym]=[...new Set([...(R[ym]||[]), ...this.state.events.filter(e=>!e.deleted && e.date.slice(0,7)===ym).map(e=>e.id)])]; this.settingsChanged(); },
+  undoResetMonth(ym){ const R=this.state.settings.goalReset||{}; delete R[ym]; this.settingsChanged(); },
   settings(){ return this.state.settings; },
   settingsChanged(){ this.state.settings.updatedAt=D.now(); D.archiveStages(this.state.settings); this.changed(); }
 };

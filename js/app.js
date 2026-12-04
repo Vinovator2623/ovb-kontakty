@@ -148,12 +148,14 @@ const APP = {
       <div id="p_endW" class="${(pr.status||"aktivni")==="aktivni"?"hidden":""}"><label>Datum vypovězení / zrušení</label><input type="date" id="p_end" value="${h(pr.endDate||"")}"></div>
       <div class="grid g2"><div><label>Datum sjednání / výročí</label><input type="date" id="p_ann" value="${h(pr.anniversary)}"></div>
       <div><label>Připomenout dní předem</label><input type="number" id="p_rd" min="0" value="${h(pr.remindDays??S().remindDays)}"></div></div>
+      <div id="p_fixW" class="${/^hypot/i.test(pr.type||"")?"":"hidden"}"><label>Konec fixace hypotéky</label><input type="date" id="p_fix" value="${h(pr.fixEnd||"")}"><p class="small muted" style="margin:4px 0 0">Půl roku předem ti klienta připomenu v „Koho dnes oslovit“.</p></div>
       <label class="toggle"><input type="checkbox" id="p_rem" ${pr.remind?"checked":""}> Připomenout výročí${GT.configured()?" (Google Tasks)":""}</label>
       <label>Poznámka (bez čísla smlouvy)</label><input id="p_note" value="${h(pr.note)}">
       <div class="row between" style="margin-top:14px">${isNew?"<span></span>":`<button class="btn danger" id="prDel">Smazat</button>`}<div class="row"><button class="btn" id="prCancel">Zrušit</button><button class="btn primary" id="prSave">Uložit</button></div></div>`,
     c=>{
       c.querySelectorAll(".checks").forEach(g=>g.querySelectorAll("input").forEach(i=>i.onchange=()=>g.querySelectorAll("label").forEach(l=>l.classList.toggle("on", l.querySelector("input").checked))));
       c.querySelector("#prCancel").onclick=APP.close;
+      c.querySelectorAll('input[name="pt"]').forEach(i=>i.addEventListener("change",()=>c.querySelector("#p_fixW").classList.toggle("hidden",!/^hypot/i.test(i.value))));
       const stSel=c.querySelector("#p_st"); stSel.onchange=()=>{ const inact=stSel.value!=="aktivni"; c.querySelector("#p_endW").classList.toggle("hidden",!inact); if(inact && !c.querySelector("#p_end").value) c.querySelector("#p_end").value=D.today(); };
       const del=c.querySelector("#prDel"); if(del) del.onclick=()=>{ if(!confirmBox("Smazat produkt?")) return; p.products=p.products.filter(x=>x.id!==pr.id); if(pr.taskId&&GT.configured()) GT.remove(pr.taskId); STORE.touch(p); APP.close(); APP.render(); };
       c.querySelector("#prSave").onclick=async()=>{
@@ -161,6 +163,7 @@ const APP = {
         pr.type=v("pt"); pr.institution=v("pi"); pr.origin=v("po")||"moje";
         if(!pr.type){ APP.toast("Vyber typ produktu"); return; }
         pr.anniversary=c.querySelector("#p_ann").value; pr.remindDays=+c.querySelector("#p_rd").value||0; pr.remind=c.querySelector("#p_rem").checked; pr.note=c.querySelector("#p_note").value.trim();
+        pr.fixEnd=/^hypot/i.test(pr.type)? c.querySelector("#p_fix").value : "";
         const bjv=c.querySelector("#p_bj").value.replace(",","."); pr.bj= bjv===""? "" : Math.max(0,+bjv||0);
         const wasActive=D.prodActive(pr); pr.status=stSel.value; pr.endDate= pr.status==="aktivni"? "" : (c.querySelector("#p_end").value||D.today());
         if(!isNew && wasActive && !D.prodActive(pr)) p.history.unshift({id:D.uid(),date:pr.endDate,text:`Produkt ${D.PROD_STATUS[pr.status].toLowerCase()}: ${pr.type}${pr.institution?" ("+pr.institution+")":""}`});
@@ -283,7 +286,7 @@ function settingsView(open){
     <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
     <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${s.closeRule==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${(s.closeRule||"firstNext")==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
     ${D.GOAL_METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
-    <p class="small muted">0 = nezobrazovat na Přehledu.</p></div></details>
+    <p class="small muted">0 = nezobrazovat na Přehledu.</p>${GROW.settingsHtml()}</div></details>
   ${listEditor("products","Typy produktů")}
   ${listEditor("institutions","Instituce")}
   ${listEditor("categories","Kategorie (odkud lidi znáš)")}
@@ -306,7 +309,7 @@ function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
-  EXTRA.bindSettings(rerender);
+  EXTRA.bindSettings(rerender); GROW.bindSettings();
   [["noCD","noContactDays"],["qPD","quietPerDay"],["svcM","serviceMonths"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e) e.onchange=()=>{ s[k]=Math.max(0,+e.value||0); sv(); }; });
   const bkL=document.getElementById("bkList");
   if(bkL) SYNC.backups().then(l=>{ bkL.innerHTML= l.length? l.map(f=>`<div class="item"><span class="t"><b>${h(f.label)}</b></span><button class="btn small" data-bkrest="${f.id}">Obnovit</button></div>`).join("") : "Zatím žádná záloha. První vznikne při příští synchronizaci.";

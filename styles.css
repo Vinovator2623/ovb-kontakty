@@ -295,3 +295,9 @@ tr.kpause td{color:var(--muted)}
 .nitem{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .nitem:last-child{border-bottom:0}
 .nitem:hover b{text-decoration:underline}
+/* 3.7: plán, konverze, zapracování */
+.t.plan td:nth-child(n+2),.t.plan th:nth-child(n+2){text-align:right;white-space:nowrap}
+.t.plan b.ok,.weekcard b.ok{color:var(--accent)}
+.kconv{display:flex;gap:8px;font-size:11px;color:var(--muted);margin:-4px 0 8px;font-weight:400}
+.onb{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--text)}
+.item.gap{cursor:default}

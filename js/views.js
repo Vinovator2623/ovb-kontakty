@@ -45,11 +45,11 @@ function shiftMonth(ymv, n){ const [y,m]=ymv.split("-").map(Number); const d=new
 const LINK_LOGOS=[[/(^|\.)ovb(portal)?\.cz$/,"img/odkazy/ovb.svg"],[/(^|\.)(profiplanportal|profifp)\.cz$/,"img/odkazy/profifp.svg"]];
 function linkLogo(l){ if(l.logo) return l.logo; if(l.noLogo) return ""; let host=""; try{ host=new URL(l.url).hostname.replace(/^www\./,""); }catch(e){} const m=LINK_LOGOS.find(([re])=>re.test(host)); return m? m[1] : ""; }
 /* Přehled: vlastní pořadí a skrytí karet (settings.homeLayout = {order:[], hidden:[]}) */
-const HOME_BLOCKS=[["links","Odkazy",1],["week","Dnes a tento týden",1],["close","Uzávěrka a BJ",1],["today","Koho dnes oslovit",1],["goals","Cíle měsíce",0],["funK","Proces – klienti",0],["funN","Proces – nábor",0]];
+const HOME_BLOCKS=[["weekrev","Týden v číslech (pá–ne)",1],["links","Odkazy",1],["week","Dnes a tento týden",1],["close","Uzávěrka a BJ",1],["plan","Plán na dnes",1],["today","Koho dnes oslovit",1],["goals","Cíle měsíce",0],["funK","Proces – klienti",0],["funN","Proces – nábor",0]];
 const SIDE_BLOCKS=[["rates","Kurzy",1],["ideas","Náměty k oslovení",1],["news","Novinky ze světa financí",1]];
 const LAYOUTS={main:[HOME_BLOCKS,"homeLayout"], side:[SIDE_BLOCKS,"sideLayout"]};
 let homeEdit=false;
-function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach(x=>{ if(!o.includes(x)) o.push(x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
+function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach((x,i)=>{ if(o.includes(x)) return; const prev=ids.slice(0,i).reverse().find(y=>o.includes(y)); o.splice(prev? o.indexOf(prev)+1 : 0, 0, x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
 function homeLayoutHtml(BL, kind){
   kind=kind||"main"; const BB=LAYOUTS[kind][0], {order,hidden}=homeOrder(kind), full=id=>(BB.find(b=>b[0]===id)||[])[2];
   let out="", half=[];
@@ -94,6 +94,8 @@ function home(){
     ${gbj?`<div><span class="small muted">Zbývá do cíle</span><b class="${bj>=gbj?"ok":""}">${bj>=gbj?"splněno ✓":D.fmtBJ(gbj-bj)+" BJ"}</b></div>`:`<div><span class="small muted">Cíl BJ</span><a class="small" href="#/nastaveni/cile">nastavit</a></div>`}</div>
     ${gbj?`<div class="progress" style="margin-top:8px"><i style="width:${Math.min(100,bj/gbj*100)}%"></i></div>`:""}</section>`,
     today:EXTRA.todayCard(),
+    plan:GROW.planCard(),
+    weekrev:GROW.weekCard(),
     goals:`    <section class="card"><div class="row between"><h2>Cíle – ${monthLabel(m)}</h2><a class="small" href="#/cile">detail</a></div>${goals}</section>`,
     funK:`    <section class="card"><h2>Proces – klienti</h2>${funnel("klient")}</section>`,
     funN:`    <section class="card"><h2>Proces – nábor</h2>${funnel("nabor")}</section>`
@@ -155,7 +157,7 @@ function lideBind(){
 /* ---------- PROCES (kanban) ---------- */
 function proces(role){
   role=role||"klient";
-  const st=S().pipelines[role].stages, people=STORE.people().filter(p=>p.roles[role]);
+  const st=S().pipelines[role].stages, people=STORE.people().filter(p=>p.roles[role]), conv=GROW.conversion(role);
   return `<h1>Proces</h1>
   <div class="tabs">${ROLES.map(k=>`<a href="#/proces/${k}"><button class="${role===k?"on":""}">${h(S().pipelines[k].name)}</button></a>`).join("")}</div>
   <p class="small muted">Na počítači přetáhni kartu do jiného sloupce, na mobilu změň fázi v rozbalovacím seznamu na kartě.</p>
@@ -171,9 +173,11 @@ function proces(role){
     const isFirst=s.id===st[0].id, grpA=isFirst? ps.filter(p=>!elsewhere(p)) : ps, grpB=isFirst? ps.filter(elsewhere) : [];
     const card=p=>`<div class="kc" draggable="true" data-id="${p.id}"><span class="dot ${typeOf(p)}"></span><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
         ${(i=>i?`<span class="chip ${i==="NECHCE"?"warn":"grey"}">${h(i)}</span>`:"")(D.interestOf(p,role))}
+        ${(d=>d?`<span class="chip warn" title="Ve fázi déle než ${+S().stuckDays||14} dní">⏳ ${d} d</span>`:"")(GROW.stuckDays(p,role))}
+        ${role==="nabor"&&GROW.inOnboarding(p)?(o=>`<span class="chip grey" title="Zapracování">✓ ${o.done}/${o.all}</span>`)(GROW.onboardProgress(p)):""}
         ${isFirst&&elsewhere(p)?`<span class="chip ${other==="klient"?"k":"n"}">${other==="klient"?"K":"N"}: ${h(stageName(other,p.roles[other].stage))}</span>`:""}
         <select data-move="${p.id}">${st.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${h(x.name)}</option>`).join("")}</select></span></div>`;
-    return `<div class="col" data-stage="${s.id}"><h3><span>${h(s.name)}</span><span class="muted">${ps.length}</span></h3>
+    return `<div class="col" data-stage="${s.id}"><h3><span>${h(s.name)}</span><span class="muted">${ps.length}</span></h3>${GROW.convLine(conv[st.indexOf(s)])}
       ${isFirst&&grpB.length?`<div class="kgrp">Neoslovení (${grpA.length})</div>`:""}${grpA.map(card).join("")}
       ${grpB.length?`<div class="kgrp">Oslovení ${other==="nabor"?"na spolupráci":"jako klient"} (${grpB.length})</div>${grpB.map(card).join("")}`:""}
     </div>`; }).join("")}</div>`;
@@ -224,6 +228,7 @@ function osoba(id){
     ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">📞 Zavolat</a><a class="btn" href="#" data-msg="sms">💬 SMS / WhatsApp</a>`:""}
     ${p.email?`<a class="btn" href="#" data-msg="email">✉ E-mail</a>`:""}
     <a class="btn" href="#/plan/${p.id}">📊 Finanční plán</a>
+    <button class="btn" data-act="prep">🗒 Před schůzkou</button>
   </div>
   <div class="tabs">${tabs.map(([k,n])=>`<button data-ptab="${k}" class="${personTab===k?"on":""}">${n}</button>`).join("")}</div>
   ${body}`;
@@ -251,14 +256,15 @@ function personOverview(p){
     <h3>Rychlá poznámka do historie</h3>
     <div class="row"><input id="histTxt" class="grow" placeholder="např. volal jsem, nezvedá"><button class="btn" data-act="histAdd">Přidat</button></div>
   </section></div>
-  <div class="grid g2">${EXTRA.refBox(p)}${EXTRA.serviceBox(p)}</div>`;
+  <div class="grid g2">${EXTRA.refBox(p)}${EXTRA.serviceBox(p)}</div>
+  <div class="grid g2 hgrid">${GROW.personBoxes(p)}</div>`;
 }
 function personPortfolio(p){
   const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
     return `<div class="prod ${act?"":"inactive"}"><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
       <div class="row" style="gap:4px;margin-top:4px"><span class="chip ${pr.origin==="moje"?"":"grey"}">${pr.origin==="moje"?"Sjednáno mnou":"Stávající (jinde)"}</span>
       ${act? "" : `<span class="chip warn">${h(D.PROD_STATUS[pr.status]||pr.status)}${pr.endDate?" "+D.fmtDate(pr.endDate):""}</span>`}
-      ${n?`<span class="chip k">výročí ${D.fmtDate(n)}</span>`:""}${pr.remind&&n?`<span class="small muted">připomenout ${pr.remindDays??S().remindDays} dní předem</span>`:""}</div>
+      ${n?`<span class="chip k">výročí ${D.fmtDate(n)}</span>`:""}${act&&pr.fixEnd?`<span class="chip ${D.daysTo(pr.fixEnd)<=183?"warn":"grey"}">konec fixace ${D.fmtDate(pr.fixEnd)}</span>`:""}${pr.remind&&n?`<span class="small muted">připomenout ${pr.remindDays??S().remindDays} dní předem</span>`:""}</div>
       ${pr.note?`<div class="small muted">${h(pr.note)}</div>`:""}</div>
       <button class="btn small" data-prod="${pr.id}">Upravit</button></div>`; };
   const all=p.products||[], act=all.filter(D.prodActive), ina=all.filter(x=>!D.prodActive(x)), bj=D.bjSum(p);
@@ -320,6 +326,7 @@ function osobaBind(id){
   const p=STORE.person(id); if(!p) return;
   const $=s=>document.querySelector(s);
   document.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{ personTab=b.dataset.ptab; APP.render(); });
+  GROW.bindPerson(p);
   const act=(name,fn)=>document.querySelectorAll(`[data-act="${name}"]`).forEach(b=>b.onclick=fn);
   act("edit",()=>APP.personForm(p));
   EXTRA.bindPerson(p);
@@ -376,11 +383,15 @@ function cile(){
     ${D.GOAL_METRICS.map(m=>`<tr><td>${h(m.name)}</td>${months.map(x=>{ const c=STORE.monthCount(m.id,x), g=G[m.id]||0; return `<td style="${g&&c>=g?"color:var(--accent);font-weight:700":""}">${c}</td>`; }).join("")}</tr>`).join("")}</table>`;
   return `<h1>Měsíční cíle</h1>
   <div class="row" style="margin-bottom:12px"><button class="btn small" data-gm="-1">◀</button><b>${monthLabel(goalMonth)}</b><button class="btn small" data-gm="1">▶</button><span class="grow"></span><a class="btn small" href="#/nastaveni/cile">Nastavit cíle</a></div>
-  <div class="grid g2"><section class="card"><h2>Plnění</h2>${rows}<p class="small muted">Počítá se automaticky ze změn fází (např. přesun do „Osloven“) a z přidaných produktů. Ručně to upravíš v kartě osoby → Historie.</p></section>
+  <div class="grid g2"><section class="card"><h2>Plnění</h2>${rows}<p class="small muted">Počítá se automaticky ze změn fází (např. přesun do „Osloven“) a z přidaných produktů. Ručně to upravíš v kartě osoby → Historie.</p>
+    ${goalMonth===ym()? `<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small ghost" id="goalReset">Vynulovat plnění za tento měsíc</button>${(S().goalReset||{})[goalMonth]?`<button class="btn small ghost" id="goalUndo">Vrátit vynulování</button>`:""}</div>`:""}</section>
   <section class="card"><h2>Posledních 6 měsíců</h2>${tbl}</section></div>
-  ${goalMonth===ym()? EXTRA.statsCard(gbj, bjNow, Math.max(0,D.daysTo(pr.end))) : ""}`;
+  ${goalMonth===ym()? `<div class="grid g2" style="margin-top:14px">${GROW.weekCard(true)}${GROW.planCard()}</div>`+EXTRA.statsCard(gbj, bjNow, Math.max(0,D.daysTo(pr.end))) : ""}`;
 }
-function cileBind(){ document.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{ goalMonth=shiftMonth(goalMonth,+b.dataset.gm); APP.render(); }); }
+function cileBind(){ document.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{ goalMonth=shiftMonth(goalMonth,+b.dataset.gm); APP.render(); });
+  const gr=document.getElementById("goalReset"); if(gr) gr.onclick=()=>APP.modal(`<h2>Vynulovat plnění cílů?</h2><p>Počty za ${h(monthLabel(goalMonth))} (oslovení, analýzy, ÚR…) začnou znovu od nuly. Fáze, historie a karty kontaktů zůstanou beze změny. BJ se počítají z produktů a vynulováním se nemění.</p><p class="small muted">Vynulování můžeš vrátit tlačítkem „Vrátit vynulování“.</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" id="grNo">Zrušit</button><button class="btn primary" id="grYes">Vynulovat</button></div>`, m=>{ m.querySelector("#grNo").onclick=()=>APP.close(); m.querySelector("#grYes").onclick=()=>{ STORE.resetMonth(goalMonth); APP.close(); APP.toast("Plnění cílů vynulováno"); APP.render(); }; });
+  const gu=document.getElementById("goalUndo"); if(gu) gu.onclick=()=>{ STORE.undoResetMonth(goalMonth); APP.toast("Vynulování vráceno"); APP.render(); };
+}
 
 window.V={ home, homeBind, linkLogo, lide, lideBind, proces, procesBind, osoba, osobaBind, cile, cileBind, nextAnniv, chips, resetPersonTab(){ personTab="prehled"; quizDraft=null; } };
 })();
