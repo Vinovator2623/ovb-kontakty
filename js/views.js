@@ -46,16 +46,18 @@ const LINK_LOGOS=[[/(^|\.)ovb(portal)?\.cz$/,"img/odkazy/ovb.svg"],[/(^|\.)(prof
 function linkLogo(l){ if(l.logo) return l.logo; if(l.noLogo) return ""; let host=""; try{ host=new URL(l.url).hostname.replace(/^www\./,""); }catch(e){} const m=LINK_LOGOS.find(([re])=>re.test(host)); return m? m[1] : ""; }
 /* Přehled: vlastní pořadí a skrytí karet (settings.homeLayout = {order:[], hidden:[]}) */
 const HOME_BLOCKS=[["links","Odkazy",1],["week","Dnes a tento týden",1],["close","Uzávěrka a BJ",1],["today","Koho dnes oslovit",1],["goals","Cíle měsíce",0],["funK","Proces – klienti",0],["funN","Proces – nábor",0]];
+const SIDE_BLOCKS=[["rates","Kurzy",1],["ideas","Náměty k oslovení",1],["news","Novinky ze světa financí",1]];
+const LAYOUTS={main:[HOME_BLOCKS,"homeLayout"], side:[SIDE_BLOCKS,"sideLayout"]};
 let homeEdit=false;
-function homeOrder(){ const L=S().homeLayout||{}, ids=HOME_BLOCKS.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach(x=>{ if(!o.includes(x)) o.push(x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
-function homeLayoutHtml(BL){
-  const {order,hidden}=homeOrder(), full=id=>(HOME_BLOCKS.find(b=>b[0]===id)||[])[2];
+function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach(x=>{ if(!o.includes(x)) o.push(x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
+function homeLayoutHtml(BL, kind){
+  kind=kind||"main"; const BB=LAYOUTS[kind][0], {order,hidden}=homeOrder(kind), full=id=>(BB.find(b=>b[0]===id)||[])[2];
   let out="", half=[];
   const flush=()=>{ if(half.length){ out+=`<div class="grid g2 hgrid">${half.join("")}</div>`; half=[]; } };
   order.forEach((id,i)=>{
     const hid=hidden.has(id); if(hid && !homeEdit) return;
-    const name=(HOME_BLOCKS.find(b=>b[0]===id)||[])[1];
-    const tools=homeEdit? `<div class="hltools"><b>${h(name)}</b><span class="row" style="gap:4px"><button class="btn small" data-hlmove="${id}|-1" ${i===0?"disabled":""} title="Nahoru">↑</button><button class="btn small" data-hlmove="${id}|1" ${i===order.length-1?"disabled":""} title="Dolů">↓</button><button class="btn small ${hid?"":"ghost"}" data-hlhide="${id}">${hid?"Zobrazit":"Skrýt"}</button></span></div>` : "";
+    const name=(BB.find(b=>b[0]===id)||[])[1];
+    const tools=homeEdit? `<div class="hltools"><b>${h(name)}</b><span class="row" style="gap:4px"><button class="btn small" data-hlmove="${kind}|${id}|-1" ${i===0?"disabled":""} title="Nahoru">↑</button><button class="btn small" data-hlmove="${kind}|${id}|1" ${i===order.length-1?"disabled":""} title="Dolů">↓</button><button class="btn small ${hid?"":"ghost"}" data-hlhide="${kind}|${id}">${hid?"Zobrazit":"Skrýt"}</button></span></div>` : "";
     const body=hid? `<section class="card muted small">Skryto</section>` : (BL[id]||"");
     const html=homeEdit? `<div class="hlblock${hid?" hlhidden":""}">${tools}${body}</div>` : `<div class="hlblock">${body}</div>`;
     if(full(id)){ flush(); out+=html; } else half.push(html);
@@ -102,15 +104,17 @@ function home(){
   <div class="search"><input id="homeSearch" type="search" placeholder="Hledat jméno, telefon, firmu, poznámku…" autocomplete="off"></div>
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <div class="row" style="justify-content:flex-end;margin:-6px 0 8px"><button class="btn small ghost" id="hlEdit">${homeEdit?"✓ Hotovo":"⚙ Upravit rozložení"}</button></div>
-  ${homeLayoutHtml(BL)}
+  <div class="homegrid"><div class="hmain">${homeLayoutHtml(BL,"main")}</div>
+  <aside class="hside">${homeLayoutHtml(MARKET.blocks(),"side")}</aside></div>
 `;
 }
 function homeBind(){
   EXTRA.bindToday();
   const he=document.getElementById("hlEdit"); if(he) he.onclick=()=>{ homeEdit=!homeEdit; APP.render(); };
-  const save=(order,hidden)=>{ S().homeLayout={order, hidden:[...hidden]}; STORE.settingsChanged(); APP.render(); };
-  document.querySelectorAll("[data-hlmove]").forEach(b=>b.onclick=()=>{ const [id,d]=b.dataset.hlmove.split("|"), {order,hidden}=homeOrder(), i=order.indexOf(id), j=i+(+d); if(j<0||j>=order.length) return; [order[i],order[j]]=[order[j],order[i]]; save(order,hidden); });
-  document.querySelectorAll("[data-hlhide]").forEach(b=>b.onclick=()=>{ const id=b.dataset.hlhide, {order,hidden}=homeOrder(); hidden.has(id)? hidden.delete(id) : hidden.add(id); save(order,hidden); });
+  const save=(kind,order,hidden)=>{ S()[LAYOUTS[kind][1]]={order, hidden:[...hidden]}; STORE.settingsChanged(); APP.render(); };
+  document.querySelectorAll("[data-hlmove]").forEach(b=>b.onclick=()=>{ const [kind,id,d]=b.dataset.hlmove.split("|"), {order,hidden}=homeOrder(kind), i=order.indexOf(id), j=i+(+d); if(j<0||j>=order.length) return; [order[i],order[j]]=[order[j],order[i]]; save(kind,order,hidden); });
+  document.querySelectorAll("[data-hlhide]").forEach(b=>b.onclick=()=>{ const [kind,id]=b.dataset.hlhide.split("|"), {order,hidden}=homeOrder(kind); hidden.has(id)? hidden.delete(id) : hidden.add(id); save(kind,order,hidden); });
+  MARKET.bind();
   const vl=document.getElementById("verLink"); if(vl) vl.onclick=e=>{ e.preventDefault(); APP.showChanges(); };
   const i=document.getElementById("homeSearch"), r=document.getElementById("homeResults");
   i.addEventListener("input",()=>{ const res=searchPeople(i.value); r.classList.toggle("hidden",!i.value); r.innerHTML=res.length? `<div class="list">${res.slice(0,30).map(p=>personRow(p)).join("")}</div>` : `<p class="muted">Nic nenalezeno.</p>`; });
