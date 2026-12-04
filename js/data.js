@@ -12,16 +12,29 @@ const phoneKey = s => String(s||"").replace(/\D/g,"").slice(-9);
 
 // Metriky, ze kterých se počítají měsíční cíle
 const METRICS = [
-  {id:"novy_kontakt", name:"Nové kontakty"},
+  {id:"novy_kontakt", name:"Nové kontakty", goal:false},
   {id:"osloveni", name:"Oslovení"},
+  {id:"osloveni_znovu", name:"Osloven znovu"},
   {id:"pozvani_analyza", name:"Pozvání na analýzu"},
   {id:"analyza", name:"Analýzy"},
   {id:"pozvani_ur", name:"Pozvání na ÚR"},
   {id:"ur", name:"ÚR"},
   {id:"kurz", name:"Noví v kurzu"},
   {id:"spolupracovnik", name:"Noví spolupracovníci"},
-  {id:"produkt", name:"Sjednané produkty"}
+  {id:"produkt", name:"Sjednané produkty", goal:false}
 ];
+// Zájem (CHCE / NECHCE / …) zvlášť pro roli klient a nábor: p.roles[role].interest.
+// Starší kontakty mají jen společné p.interest: u náboru platí vždy, u klienta jen když už je dál než v první fázi (Kontakt).
+function interestOf(p, role){
+  const r=p&&p.roles&&p.roles[role]; if(!r) return "";
+  if(r.interest!==undefined) return r.interest||"";
+  if(!p.interest) return "";
+  if(role==="nabor") return p.interest;
+  const P=(window.STORE&&STORE.state&&STORE.state.settings.pipelines[role])||null, first=P&&P.stages[0]&&P.stages[0].id;
+  return r.stage && r.stage!==first ? p.interest : "";
+}
+// Metriky, které se zobrazují v měsíčních cílech (Nové kontakty a Sjednané produkty se dál zapisují, jen se nezobrazují)
+const GOAL_METRICS=METRICS.filter(m=>m.goal!==false);
 
 function defaultSettings(){
   // Pevná ID výchozích fází – všechna nová zařízení mají stejná
@@ -70,8 +83,13 @@ function migrateSettings(S){
     [["klient","oslZnK"],["nabor","oslZnN"]].forEach(([role,id])=>{ const P=S.pipelines&&S.pipelines[role]; if(!P) return;
       if(P.stages.some(s=>s.id===id || norm(s.name)===norm("Osloven znovu"))) return;
       const i=P.stages.findIndex(s=>norm(s.name)===norm("Osloven"));
-      P.stages.splice(i>=0?i+1:1, 0, {id, name:"Osloven znovu", metric:""}); });
+      P.stages.splice(i>=0?i+1:1, 0, {id, name:"Osloven znovu", metric:"osloveni_znovu"}); });
     S.migrations.push("oslZn"); ch=true;
+  }
+  // Fáze „Osloven znovu“ se počítá do vlastní metriky (jen tam, ne do Oslovení)
+  if(!S.migrations.includes("oslZnM")){
+    ["klient","nabor"].forEach(role=>{ const P=S.pipelines&&S.pipelines[role]; if(!P) return; P.stages.forEach(s=>{ if(norm(s.name)===norm("Osloven znovu") && (!s.metric||s.metric==="osloveni")) s.metric="osloveni_znovu"; }); });
+    S.migrations.push("oslZnM"); ch=true;
   }
   if(!S.migrations.includes("closeFN")){ S.closeRule="firstNext"; S.migrations.push("closeFN"); ch=true; }
   archiveStages(S);
@@ -83,6 +101,8 @@ function archiveStages(S){
   S.stageArchive=S.stageArchive||{};
   ["klient","nabor"].forEach(r=>{ const P=S.pipelines&&S.pipelines[r]; if(!P) return; P.stages.forEach(st=>{ S.stageArchive[st.id]={role:r, name:st.name}; }); });
   S.deletedStages=S.deletedStages||[];
+// Metriky, které se zobrazují v měsíčních cílech (Nové kontakty a Sjednané produkty se dál zapisují, jen se nezobrazují)
+const GOAL_METRICS=METRICS.filter(m=>m.goal!==false);
 }
 
 // Uzávěrka: "last" = poslední úterý v měsíci, "firstNext" = první úterý následujícího měsíce
@@ -124,5 +144,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, defaultSettings, newPerson, fullName, initials };
+window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, GOAL_METRICS, interestOf, defaultSettings, newPerson, fullName, initials };
 })();

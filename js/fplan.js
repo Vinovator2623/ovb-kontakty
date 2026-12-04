@@ -142,7 +142,7 @@ const FIT=`(function(){ function fit(){ var mm=document.createElement("div"); mm
 function docHtml(P, ex){
   ex=ex||{}; const t=totals(P), A=adults(P), kids=P.people.filter(x=>x.kind==="child");
   const mm=+P.date.slice(5,7), yy=P.date.slice(0,4), foottxt=`${h(P.names)} · ${String(mm).padStart(2,"0")}/${yy}`;
-  const adv=P.adviser||{}; let pg=0, ch=0;
+  const me=(window.EXTRA&&EXTRA.meOf())||{}, a0=P.adviser||{}, adv={name:a0.name||me.name||"", phone:a0.phone||me.phone||"", email:a0.email||me.email||""}; let pg=0, ch=0;
   const foot=()=>`<div class="foot"><img src="${IMG}logo_profifp.svg" alt=""><span>${foottxt}</span><span class="pg">${++pg}</span></div>`;
   const head=(title,sub,icon,numTxt)=>`<div class="head"><span class="num">${numTxt||String(++ch).padStart(2,"0")}</span><h2>${title}</h2><p>${sub}</p>${icon?`<svg class="ill" viewBox="0 0 64 64"><use href="#i-${icon}"/></svg>`:""}</div>`;
   const page=(col,inner)=>`<section class="page" style="--c:var(--${col});--cs:var(--${col}s)">${inner}${foot()}</section>`;

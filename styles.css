@@ -266,3 +266,9 @@ details.obj>summary>span{flex:1}
 tr.kpause td{color:var(--muted)}
 .pinfo dt{font-size:12px;color:var(--muted);margin-top:8px} .pinfo dd{margin:2px 0 0}
 .ksubtabs{margin:10px 0 0} .ksubtabs button{font-size:13px;padding:5px 10px}
+.kgrp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:10px 2px 6px}
+.link.haslogo{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:10px} .link.haslogo img{height:40px;max-width:100%;object-fit:contain}
+.er .lthumb{width:36px;height:36px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none}
+.hlblock>section.card{margin-bottom:14px} .hgrid{align-items:start} .hgrid .hlblock>section.card{margin-bottom:0}
+.hltools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin-bottom:6px;border:1px dashed var(--accent);border-radius:10px;background:var(--accent2)}
+.hlhidden>section{opacity:.6}

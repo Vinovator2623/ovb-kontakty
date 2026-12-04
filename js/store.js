@@ -94,6 +94,7 @@ const store = {
   stage(role, id){ return this.state.settings.pipelines[role].stages.find(s=>s.id===id); },
   setStage(p, role, stageId){
     if(!p.roles[role]) p.roles[role]={stage:stageId};
+    else if(p.roles[role].interest===undefined) p.roles[role].interest=D.interestOf(p,role); // zafixovat starší společný zájem před změnou fáze
     const old=p.roles[role].stage; p.roles[role].stage=stageId;
     if(old!==stageId){
       const sts=this.state.settings.pipelines[role].stages, st=this.stage(role,stageId);

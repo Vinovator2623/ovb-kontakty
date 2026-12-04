@@ -28,12 +28,29 @@ function serviceDue(p){
 const referrals=p=>STORE.people().filter(x=>x.referredBy===p.id);
 function refBox(p){
   const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isMyClient).length;
-  return `<section class="card" style="margin-top:14px"><div class="row between"><h2>Doporučení</h2><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></div>
-    ${by?`<p>Doporučil(a): <a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a></p>`:`<p class="small muted">Kdo ti ho doporučil, nastavíš v Upravit → Doporučil(a).</p>`}
+  return `<section class="card" style="margin-top:14px"><h2>Doporučení</h2>
+    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">Doporučil ho:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
+      <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">✕</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
+    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:14px"><b>Koho doporučil on</b><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="refLink">+ Propojit existující kontakt</button><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></span></div>
     ${list.length?`<p class="small"><b>${list.length}</b> ${list.length===1?"doporučený kontakt":list.length<5?"doporučené kontakty":"doporučených kontaktů"}, z toho <b>${cl}</b> ${cl===1?"klient":cl>1&&cl<5?"klienti":"klientů"}.</p>
-      <div class="list">${list.map(x=>`<a class="item" href="#/osoba/${x.id}"><span class="t"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></span>${isMyClient(x)?`<span class="chip">klient</span>`:""}</a>`).join("")}</div>`
-      :`<p class="small muted">Zatím ti nikoho nedoporučil(a).</p>`}</section>`;
+      <div class="list">${list.map(x=>`<div class="item"><a class="t" href="#/osoba/${x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></a>${isMyClient(x)?`<span class="chip">klient</span>`:""}<button class="btn small ghost" data-refunlink="${x.id}" title="Odpojit">✕</button></div>`).join("")}</div>`
+      :`<p class="small muted">Zatím ti nikoho nedoporučil.</p>`}</section>`;
 }
+// Výběr kontaktu ze seznamu (hledání podle jména, telefonu, města)
+function pickPerson(title, exclude, onPick){
+  const all=STORE.people().filter(x=>!x.deleted && !exclude.has(x.id)).sort((a,b)=>D.fullName(a).localeCompare(D.fullName(b),"cs"));
+  APP.modal(`<h2>${h(title)}</h2><input id="pkQ" placeholder="Hledat jméno, telefon, město…" autocomplete="off"><div id="pkL" class="list" style="max-height:55vh;overflow:auto;margin-top:8px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="pkX">Zavřít</button></div>`, c=>{
+    const q=c.querySelector("#pkQ"), L=c.querySelector("#pkL");
+    const draw=()=>{ const n=D.norm(q.value), xs=all.filter(x=>!n||D.norm(D.fullName(x)+" "+(x.phone||"")+" "+(x.city||"")).includes(n)).slice(0,60);
+      L.innerHTML=xs.map(x=>`<a class="item" href="#" data-pk="${x.id}"><span class="t"><b>${h(D.fullName(x))}</b><span class="small muted">${h([x.phone,x.city,x.category].filter(Boolean).join(" · "))}</span></span></a>`).join("")||`<p class="muted small">Nic nenalezeno.</p>`;
+      L.querySelectorAll("[data-pk]").forEach(a=>a.onclick=e=>{ e.preventDefault(); onPick(STORE.person(a.dataset.pk)); APP.close(); APP.render(); }); };
+    q.oninput=draw; draw(); setTimeout(()=>q.focus(),50); c.querySelector("#pkX").onclick=APP.close;
+  });
+}
+// Kdo je nad p v řetězu doporučení (aby nevznikl kruh)
+const upline=p=>{ const s=new Set(); let x=p; while(x&&x.referredBy&&!s.has(x.referredBy)){ s.add(x.referredBy); x=STORE.person(x.referredBy); } return s; };
+const downline=p=>{ const s=new Set(), st=[p.id]; while(st.length){ const id=st.pop(); STORE.people().forEach(x=>{ if(x.referredBy===id&&!s.has(x.id)){ s.add(x.id); st.push(x.id); } }); } return s; };
 function serviceBox(p){
   const due=serviceDue(p); if(!due && !p.lastService) return "";
   const dd=due? D.daysTo(due) : null;
@@ -45,6 +62,12 @@ function serviceBox(p){
 function bindPerson(p){
   const b=(n,f)=>document.querySelectorAll(`[data-act="${n}"]`).forEach(x=>x.onclick=f);
   b("refAdd",()=>APP.personForm(null,{referredBy:p.id, category:"Doporučení", source:"Doporučení: "+D.fullName(p), roles:{klient:{stage:S().pipelines.klient.stages[0].id}}}));
+  b("refBySet",()=>pickPerson("Kdo ho doporučil?", new Set([p.id,...downline(p)]), x=>{ p.referredBy=x.id; p.history.unshift({id:D.uid(),date:D.today(),text:"Doporučil ho: "+D.fullName(x)}); STORE.touch(p); }));
+  b("refByClear",()=>{ p.referredBy=""; STORE.touch(p); APP.render(); });
+  b("refLink",()=>pickPerson("Koho doporučil "+D.fullName(p)+"?", new Set([p.id,...upline(p),...referrals(p).map(x=>x.id)]), x=>{
+    if(x.referredBy && x.referredBy!==p.id){ const o=STORE.person(x.referredBy); if(!confirm(`${D.fullName(x)} má jako doporučitele ${o?D.fullName(o):"někoho jiného"}. Přepsat?`)) return; }
+    x.referredBy=p.id; x.history=x.history||[]; x.history.unshift({id:D.uid(),date:D.today(),text:"Doporučil ho: "+D.fullName(p)}); STORE.touch(x); }));
+  document.querySelectorAll("[data-refunlink]").forEach(x=>x.onclick=()=>{ const o=STORE.person(x.dataset.refunlink); if(!o||!confirm(`Odpojit ${D.fullName(o)} od doporučitele?`)) return; o.referredBy=""; STORE.touch(o); APP.render(); });
   b("svcDone",()=>{ p.lastService=D.today(); p.history.unshift({id:D.uid(),date:D.today(),text:"Servisní schůzka"}); STORE.touch(p); APP.toast("Zapsáno, další servis za "+(+S().serviceMonths||12)+" měsíců"); APP.render(); });
   document.querySelectorAll("[data-msg]").forEach(x=>x.onclick=e=>{ e.preventDefault(); compose(p, x.dataset.msg, x.dataset.tpl||""); });
 }
@@ -63,7 +86,7 @@ function todayItems(){
   });
   BDAY.upcoming(1).forEach(e=>add(e.p,{k:e.kind, txt:(e.kind==="bday"?"🎂 Narozeniny":"🌸 Svátek")+(e.inDays===0?" dnes":" zítra")},e.kind==="bday"?"narozeniny":"svatek",2));
   // Dlouho bez kontaktu (jen lidé v procesu, kteří nemají „NECHCE“ a nemají naplánovaný kontakt)
-  const quiet=people.filter(p=>(p.roles.klient||p.roles.nabor) && p.interest!=="NECHCE" && !(p.nextContact && p.nextContact>t) && !out.has(p.id))
+  const quiet=people.filter(p=>(p.roles.klient||p.roles.nabor) && ["klient","nabor"].some(r=>p.roles[r]&&D.interestOf(p,r)!=="NECHCE") && !(p.nextContact && p.nextContact>t) && !out.has(p.id))
     .map(p=>({p, d:-D.daysTo(lastContact(p))})).filter(x=>x.d>=noDays).sort((a,b)=>b.d-a.d);
   quiet.slice(0,+S().quietPerDay||5).forEach(x=>add(x.p,{k:"quiet", txt:`Bez kontaktu ${x.d} dní`},"",5));
   return {items:[...out.values()].sort((a,b)=>a.prio-b.prio), quietTotal:quiet.length};
@@ -107,7 +130,7 @@ function compose(p, ch, tplId){
     <label>Šablona</label><select id="mTpl">${list.map(t=>`<option value="${t.id}" ${t===tpl?"selected":""}>${h(t.name)}${t.ch==="email"?" (e-mail)":""}</option>`).join("")}<option value="">— bez šablony —</option></select>
     <div id="mSubjW"><label>Předmět e-mailu</label><input id="mSubj"></div>
     <label>Text (můžeš upravit)</label><textarea id="mBody" rows="9"></textarea>
-    ${!me.name?`<p class="small muted">Tip: své jméno, telefon a e-mail do podpisu nastavíš v Nastavení → Šablony zpráv.</p>`:""}
+    ${!me.name?`<p class="small muted">Tip: své jméno, telefon a e-mail do podpisu nastavíš v Nastavení → Můj profil.</p>`:""}
     <div class="row" style="margin-top:12px;flex-wrap:wrap">${telOf(p)?`<button class="btn primary" data-send="sms">SMS</button><button class="btn" data-send="wa">WhatsApp</button>`:""}${p.email?`<button class="btn primary" data-send="email">✉ E-mail</button>`:`<span class="small muted">E-mail u kontaktu chybí.</span>`}<button class="btn" data-send="copy">Kopírovat</button><span class="grow"></span><button class="btn ghost" id="mClose">Zavřít</button></div>`,
   c=>{
     const sel=c.querySelector("#mTpl"), sub=c.querySelector("#mSubj"), body=c.querySelector("#mBody");
@@ -128,12 +151,33 @@ function compose(p, ch, tplId){
     });
   });
 }
-// Nastavení: šablony + podpis
+/* ---------- Můj profil (poradce) ---------- */
+// settings.me = {firstName, lastName, name (celé jméno, kvůli starším částem), phone, email}
+function meOf(){ const m=Object.assign({}, S().me||{}); if(!m.firstName && !m.lastName && m.name){ const p=m.name.trim().split(/\s+/); m.firstName=p.slice(0,-1).join(" ")||p[0]||""; m.lastName=p.length>1?p[p.length-1]:""; } return m; }
+function meFields(){ const m=meOf();
+  return `<div class="grid g2"><div><label>Jméno</label><input data-me="firstName" value="${h(m.firstName||"")}" autocomplete="given-name"></div><div><label>Příjmení</label><input data-me="lastName" value="${h(m.lastName||"")}" autocomplete="family-name"></div>
+    <div><label>Telefon</label><input data-me="phone" type="tel" value="${h(m.phone||"")}" autocomplete="tel"></div><div><label>E-mail</label><input data-me="email" type="email" value="${h(m.email||"")}" autocomplete="email"></div></div>`; }
+function saveMe(root){ const s=S(), m=meOf(); root.querySelectorAll("[data-me]").forEach(e=>m[e.dataset.me]=e.value.trim()); m.name=[m.firstName,m.lastName].filter(Boolean).join(" "); s.me=m; }
+function bindMe(root, sv){ root.querySelectorAll("[data-me]").forEach(e=>e.onchange=()=>{ saveMe(root); sv(); }); }
+// Při prvním spuštění: zeptat se na údaje poradce (jen jednou na zařízení, a jen když nejsou nastavené)
+function askProfile(force){
+  const m=meOf(); if(!force){ let asked=null; try{ asked=localStorage.getItem("ovbk.profileAsked"); }catch(e){} if(asked || m.name || m.firstName) return; }
+  try{ localStorage.setItem("ovbk.profileAsked","1"); }catch(e){}
+  APP.modal(`<h2>Tvoje údaje</h2><p class="small muted">Jako poradce. Propíšou se do finančních plánů a podpisu zpráv. Změníš je kdykoli v Nastavení → Můj profil.</p>${meFields()}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="meLater">Později</button><button class="btn primary" id="meOk">Uložit</button></div>`, c=>{
+    c.querySelector("#meLater").onclick=APP.close;
+    c.querySelector("#meOk").onclick=()=>{ saveMe(c); STORE.settingsChanged(); APP.close(); APP.toast("Uloženo"); APP.render(); };
+  });
+}
+// Nastavení: profil + šablony
 function settingsSection(){
   const me=S().me||{}, list=templates();
-  return `<details class="sec" id="sec-sablony"><summary>Šablony zpráv (SMS, WhatsApp, e-mail)</summary><div class="in">
+  return `<details class="sec" id="sec-profil"><summary>Můj profil (poradce)</summary><div class="in">
+    <p class="small muted">Tyto údaje se propíšou do finančních plánů a do šablon zpráv ({moje_jmeno}, {muj_telefon}, {muj_email}).</p>
+    ${meFields()}</div></details>
+  <details class="sec" id="sec-sablony"><summary>Šablony zpráv (SMS, WhatsApp, e-mail)</summary><div class="in">
     <p class="small muted">V textu můžeš použít: {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Doplní se samy.</p>
-    <h3>Můj podpis</h3><div class="grid g3"><div><label>Jméno</label><input id="me_name" value="${h(me.name||"")}" placeholder="Jan Novák"></div><div><label>Telefon</label><input id="me_phone" value="${h(me.phone||"")}"></div><div><label>E-mail</label><input id="me_email" value="${h(me.email||"")}"></div></div>
+    <p class="small muted">Tvoje jméno, telefon a e-mail do podpisu se berou z části Můj profil (poradce) výše.</p>
     <h3>Šablony</h3>
     <div class="list">${list.map((t,i)=>`<div class="item"><span class="t"><b>${h(t.name)}</b><span class="small muted">${t.ch==="email"?"E-mail":"SMS / WhatsApp"} · ${h(t.body.slice(0,70))}…</span></span><span class="row" style="gap:4px"><button class="btn small" data-tpledit="${i}">Upravit</button><button class="btn small ghost" data-tpldel="${i}">✕</button></span></div>`).join("")}</div>
     <div class="row" style="margin-top:8px"><button class="btn small primary" id="tplNew">+ Nová šablona</button><button class="btn small" id="tplDef">Doplnit doporučené</button></div>
@@ -155,7 +199,7 @@ function tplForm(i){
 }
 function bindSettings(rerender){
   const s=S(), sv=()=>STORE.settingsChanged();
-  ["name","phone","email"].forEach(k=>{ const e=document.getElementById("me_"+k); if(e) e.onchange=()=>{ s.me=Object.assign({},s.me||{},{[k]:e.value.trim()}); sv(); }; });
+  bindMe(document, sv);
   document.querySelectorAll("[data-tpledit]").forEach(b=>b.onclick=()=>tplForm(+b.dataset.tpledit));
   document.querySelectorAll("[data-tpldel]").forEach(b=>b.onclick=()=>{ const l=templates(), t=l[+b.dataset.tpldel]; if(!confirm(`Smazat šablonu „${t.name}“?`)) return; l.splice(+b.dataset.tpldel,1); sv(); rerender(); });
   const n=document.getElementById("tplNew"); if(n) n.onclick=()=>tplForm(null);
@@ -191,5 +235,5 @@ function statsCard(gbj, bjNow, daysLeft){
     <h3 style="margin-top:14px">Kolik oslovit na cíl BJ</h3>${plan}</section>`;
 }
 
-window.EXTRA={ todayCard, bindToday, todayItems, refBox, serviceBox, bindPerson, serviceDue, compose, templates, settingsSection, bindSettings, statsCard, lastContact, DEFAULT_TPL, addMonths };
+window.EXTRA={ askProfile, meOf, todayCard, bindToday, todayItems, refBox, serviceBox, bindPerson, serviceDue, compose, templates, settingsSection, bindSettings, statsCard, lastContact, DEFAULT_TPL, addMonths };
 })();

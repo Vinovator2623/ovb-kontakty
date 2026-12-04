@@ -70,8 +70,8 @@ const APP = {
       <div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>
       <div><label>Město</label><input id="f_city" value="${h(p.city)}"></div><div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>
       <div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div><div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>
-      <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div><div><label>Odkud ho znám</label><input id="f_source" value="${h(p.source)}"></div>
-      <div><label>Doporučil(a)</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div></div>
+      <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div>
+      <div><label>Doporučil ho</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div></div>
       <datalist id="dl_ppl">${STORE.people().filter(x=>x.id!==p.id).map(x=>`<option value="${h(D.fullName(x))}">${h(x.phone||x.category||"")}</option>`).join("")}</datalist>
       ${dl("dl_st",S().statuses)}${dl("dl_cat",S().categories)}
       <label>Povaha (štítky)</label><div class="checks">${S().tags.map(t=>`<label class="${(p.tags||[]).includes(t)?"on":""}"><input type="checkbox" data-tag="${h(t)}" ${(p.tags||[]).includes(t)?"checked":""}>${h(t)}</label>`).join("")}</div>
@@ -85,7 +85,7 @@ const APP = {
       const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
       c.querySelector("#pSave").onclick=()=>{
         const g=id=>c.querySelector("#f_"+id).value.trim();
-        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","category","source","notes"].forEach(k=>data[k]=g(k));
+        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","category","notes"].forEach(k=>data[k]=g(k));
         if(!data.firstName && !data.lastName && !data.phone){ APP.toast("Vyplň aspoň jméno nebo telefon"); return; }
         if(!isNew){ const dup=IMP.findMatch(STORE.people().filter(x=>x.id!==p.id), data); if(dup && !confirmBox(`Pozor, podobný kontakt už existuje: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto uložit?`)) return; }
         else { const dup=IMP.findMatch(STORE.people(), data); if(dup && !confirmBox(`Tento kontakt už asi máš: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto vytvořit nový?`)) return; }
@@ -192,6 +192,10 @@ function listEditor(key, title, hint){
     <div class="editlist">${arr.map((x,i)=>`<div class="er"><input data-le="${key}" data-i="${i}" value="${h(x)}"><button class="btn small" data-up="${key}" data-i="${i}">↑</button><button class="btn small danger" data-ledel="${key}" data-i="${i}">✕</button></div>`).join("")}</div>
     <div class="row"><input id="new_${key}" class="grow" placeholder="Přidat…"><button class="btn" data-leadd="${key}">+ Přidat</button></div></div></details>`;
 }
+// Zmenší obrázek na max. rozměr a vrátí data URL (PNG, kvůli průhlednosti)
+function imgToData(file, max){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k)); c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/png")); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("obrázek")); }; im.src=u; }); }
 function settingsView(open){
   const s=S(), acc=SYNC.account();
   const syncTxt={ok:"Synchronizováno", syncing:"Synchronizuji…", error:"Chyba synchronizace", offline:"Offline – uloží se později", signedout:"Nepřihlášeno", off:"Není nastaveno", needtap:"Přihlášení vypršelo – ťukni kamkoli", needkey:"Čeká na šifrovací heslo"}[SYNC.status]||"";
@@ -272,13 +276,13 @@ function settingsView(open){
     <div><label>Servis po (měsících)</label><input type="number" min="1" id="svcM" value="${s.serviceMonths||12}"></div></div></div></details>
   <p class="small muted" style="margin-top:0">Tady si upravíš, co aplikace nabízí. Změny se uloží hned a propíšou se na všechna zařízení.</p>
   <details class="sec" ${open==="odkazy"?"open":""}><summary>Odkazy na úvodní stránce</summary><div class="in">
-    <div class="editlist">${s.links.map((l,i)=>`<div class="er"><input data-lname="${i}" value="${h(l.name)}" style="max-width:220px"><input data-lurl="${i}" value="${h(l.url)}"><button class="btn small" data-lup="${i}">↑</button><button class="btn small danger" data-ldel="${i}">✕</button></div>`).join("")}</div>
+    <div class="editlist">${s.links.map((l,i)=>`<div class="er"><input data-lname="${i}" value="${h(l.name)}" style="max-width:220px"><input data-lurl="${i}" value="${h(l.url)}">${V.linkLogo(l)?`<img class="lthumb" src="${h(V.linkLogo(l))}" alt="">`:""}<label class="btn small" style="margin:0" title="Nahrát logo">🖼<input type="file" accept="image/*" data-llogo="${i}" class="hidden"></label>${V.linkLogo(l)?`<button class="btn small ghost" data-lnologo="${i}" title="Bez loga">⌫</button>`:""}<button class="btn small" data-lup="${i}">↑</button><button class="btn small danger" data-ldel="${i}">✕</button></div>`).join("")}</div>
     <div class="row"><input id="nl_name" placeholder="Název" style="max-width:220px"><input id="nl_url" class="grow" placeholder="https://…"><button class="btn" id="lAdd">+ Přidat</button></div></div></details>
   ${pipe("klient")}${pipe("nabor")}
   <details class="sec" ${open==="cile"?"open":""}><summary>Měsíční cíle</summary><div class="in">
     <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
     <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${s.closeRule==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${(s.closeRule||"firstNext")==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
-    ${D.METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
+    ${D.GOAL_METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
     <p class="small muted">0 = nezobrazovat na Přehledu.</p></div></details>
   ${listEditor("products","Typy produktů")}
   ${listEditor("institutions","Instituce")}
@@ -376,8 +380,8 @@ function settingsBind(){
   const ij=document.getElementById("impJson");
   if(ij) ij.onchange=async()=>{ try{ const j=JSON.parse(await ij.files[0].text()); if(!j.people) throw new Error("není to záloha"); if(!confirmBox(`Sloučit zálohu (${j.people.length} lidí) s daty v aplikaci?`)) return; const m=SYNC_MERGE(STORE.state,j); Object.assign(STORE.state,{people:m.people,events:m.events,settings:m.settings}); STORE.changed(); APP.toast("Záloha načtena"); rerender(); }catch(e){ APP.toast("Chyba: "+e.message); } };
   b("expCsv",()=>{
-    const cols=["Jméno","Příjmení","Telefon","E-mail","Město","Firma/škola","Status","Kategorie","Klient – fáze","Nábor – fáze","Zájem","Typ osobnosti","Další kontakt","Produkty","Poznámky"];
-    const rows=STORE.people().map(p=>[p.firstName,p.lastName,p.phone,p.email,p.city,p.company,p.status,p.category,p.roles.klient?(STORE.stage("klient",p.roles.klient.stage)||{}).name:"",p.roles.nabor?(STORE.stage("nabor",p.roles.nabor.stage)||{}).name:"",p.interest||"",p.personality&&p.personality.type||"",p.nextContact,(p.products||[]).map(x=>x.type+(x.institution?" ("+x.institution+")":"")).join(", "),p.notes]);
+    const cols=["Jméno","Příjmení","Telefon","E-mail","Město","Firma/škola","Status","Kategorie","Klient – fáze","Nábor – fáze","Zájem – klient","Zájem – nábor","Typ osobnosti","Další kontakt","Produkty","Poznámky"];
+    const rows=STORE.people().map(p=>[p.firstName,p.lastName,p.phone,p.email,p.city,p.company,p.status,p.category,p.roles.klient?(STORE.stage("klient",p.roles.klient.stage)||{}).name:"",p.roles.nabor?(STORE.stage("nabor",p.roles.nabor.stage)||{}).name:"",D.interestOf(p,"klient"),D.interestOf(p,"nabor"),p.personality&&p.personality.type||"",p.nextContact,(p.products||[]).map(x=>x.type+(x.institution?" ("+x.institution+")":"")).join(", "),p.notes]);
     const csv="﻿"+[cols,...rows].map(r=>r.map(x=>`"${String(x||"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
     download(`kontakty-${D.today()}.csv`, csv, "text/csv");
   });
@@ -385,6 +389,8 @@ function settingsBind(){
   // odkazy
   on("[data-lname]","change",e=>{ s.links[+e.dataset.lname].name=e.value; sv(); });
   on("[data-lurl]","change",e=>{ s.links[+e.dataset.lurl].url=e.value; sv(); });
+  on("[data-llogo]","change",async e=>{ const f=e.files&&e.files[0]; if(!f) return; try{ const l=s.links[+e.dataset.llogo]; l.logo=await imgToData(f,160); delete l.noLogo; sv(); rerender(); }catch(x){ APP.toast("Obrázek se nepodařilo načíst"); } });
+  on("[data-lnologo]","click",e=>{ const l=s.links[+e.dataset.lnologo]; delete l.logo; l.noLogo=true; sv(); rerender(); });
   on("[data-ldel]","click",e=>{ s.links.splice(+e.dataset.ldel,1); sv(); rerender(); });
   on("[data-lup]","click",e=>{ const i=+e.dataset.lup; if(i>0){ [s.links[i-1],s.links[i]]=[s.links[i],s.links[i-1]]; sv(); rerender(); } });
   b("lAdd",()=>{ let n=document.getElementById("nl_name").value.trim(), u=document.getElementById("nl_url").value.trim(); if(!u) return; if(!/^https?:\/\//.test(u)) u="https://"+u; s.links.push({id:D.uid(),name:n||u,url:u}); sv(); rerender(); });
@@ -472,6 +478,8 @@ function afterUnlock(){ setTimeout(autoRefresh,0);
     if(seen===null && !STORE.people().length){ try{ localStorage.setItem("ovbk.seenVersion",VER.VERSION); }catch(e){} } // úplně nová instalace: novinky neukazovat
     else setTimeout(()=>APP.showChanges(true),400);
   }
+  // údaje poradce: zeptat se, až doběhne první synchronizace (na novém zařízení přijdou z Disku)
+  setTimeout(()=>{ if(!document.querySelector(".modal:not(.hidden)")) EXTRA.askProfile(); }, 5000);
 }
 
 /* ---------- START ---------- */
