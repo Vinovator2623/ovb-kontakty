@@ -15,11 +15,15 @@ const PAR={ year:2026,
   // podpora v nezaměstnanosti od 1. 1. 2026 (MPSV): max 38 537 Kč, 80/50/40 %
   unemp:{max:38537, tiers:{a:[80,80,50,50,40], b:[80,80,80,50,50,50,40,40], c:[80,80,80,50,50,50,40,40,40,40,40]}},
   inv:{pct:{1:0.5,2:0.75,3:1.5}},
-  dip:{limit:48000, tax:15}
+  dip:{limit:48000, tax:15},
+  // předčasný důchod (§ 31, § 36 z. 155/1995 Sb.): max 3 roky dříve, 40 let pojištění, krácení 1,5 % VZ (0,75 % při 45 letech) za každých započatých 90 dní
+  early:{maxM:36, minY:40, halfY:45, pct:1.5, half:0.75},
+  // předdůchod z DPS: max 5 let dříve, min. 2 roky výplaty, min. splátka 30 % průměrné mzdy (2026 orientačně 14 452 Kč), min. 5 let spoření
+  pre:{maxY:5, minY:2, min:14452}
 };
 const CALCS=[
   ["invest","Investice","📈"],["cil","Kolik spořit na cíl","🎯"],["renta","Důchodová mezera","🪑"],["dps","DPS a DIP","🏦"],
-  ["duchod","Státní důchod","👴"],["invalid","Invalidní důchod","♿"],["nemoc","Nemocenská","🤒"],["nezam","Nezaměstnanost","💼"],
+  ["duchod","Státní důchod","👴"],["predcasny","Předčasný důchod","⏩"],["predduchod","Předdůchod","🌅"],["invalid","Invalidní důchod","♿"],["nemoc","Nemocenská","🤒"],["nezam","Nezaměstnanost","💼"],
   ["hypo","Hypotéka","🏠"],["hypo2","Rozjetá hypotéka","🏠",1],["hypo3","Hypotéka + investice","🏠",1]
 ];
 const HSUB=[["hypo","Nová hypotéka"],["hypo2","Rozjetá hypotéka"],["hypo3","Hypotéka + investice"]];
@@ -130,6 +134,32 @@ const C={
       ${p?res([["Důchodový věk (orientačně)",`${ra.y} let${ra.m?" a "+ra.m+" měs.":""}`],["Odchod v roce",String(p.R)],["Doba pojištění ve výpočtu",nf(p.yrs)+" let"+(empty?" (odhad)":"")],["Základní výměra",kc(p.zv)],["Procentní výměra",kc(p.pv)],["Výchovné",kc(p.vy)],["Odhad důchodu (dnešní ceny)",kc(p.total),1],["Proti hrubé mzdě",Math.round(p.total/g*100)+" %"]]):"<p class='muted'>Vyplň hrubou mzdu.</p>"}
       ${note(`<b>Doba pojištění</b> jsou všechny roky, kdy se platí důchodové pojištění: zaměstnání, podnikání, ale i mateřská a rodičovská, evidence na úřadu práce nebo péče o blízkého. Studium po 18. roce se nepočítá. Když pole necháš prázdné, počítám s prací od 20 let až do důchodového věku (${ra.y} − 20 = ${auto} let). Přesný údaj ukáže Informativní osobní list důchodového pojištění na ePortálu ČSSZ.`)}
       ${note(`Vzorec ČSSZ s parametry ${PLAN.PENSION.year}: redukční hranice ${nf(PLAN.PENSION.rh1)} a ${nf(PLAN.PENSION.rh2)} Kč, 1. pásmo ${p?p.b1:99} %, 2. pásmo 26 %, ${p?String(p.pct).replace(".",","):"1,495"} % za rok pojištění. Důchodový věk podle reformy 2024 orientačně (ročníky do 1965 se mohou lišit, hlavně ženy s dětmi).`)}`; },
+  predcasny(){ const by=num(V("e_b",1964)), g=num(V("e_g",45000)), yrs=num(V("e_y",42)), mo=Math.min(PAR.early.maxM,Math.max(1,Math.round(num(V("e_m",24))))), kids=num(V("e_k",0));
+    const ra=retireAge(by), cont=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs+mo/12, kids}), early=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs, kids});
+    if(!cont) return "<p class='muted'>Vyplň hrubou mzdu.</p>";
+    const days=Math.round(mo*365.25/12), cyc=Math.ceil(days/90), half=yrs>=PAR.early.halfY, rate=half? PAR.early.half : PAR.early.pct;
+    const cut=Math.round(early.vz*rate*cyc/100), pvE=Math.max(0,early.pv-cut), totE=early.zv+pvE+early.vy, loss=cont.total-totE, got=totE*mo, be=loss>0? got/loss : Infinity;
+    const ok=yrs>=PAR.early.minY;
+    return `<div class="grid g3">${inp("e_b","Rok narození",1964)}${inp("e_g","Průměrná hrubá mzda (Kč/měs.)",45000)}${inp("e_y","Doba pojištění v den odchodu (let)",42)}${inp("e_m","O kolik měsíců dřív (max. 36)",24)}${inp("e_k","Vychované děti",0)}</div>
+      ${ok?"":`<p class="warnbox">Na předčasný důchod je potřeba aspoň <b>${PAR.early.minY} let</b> pojištění. S ${nf(yrs)} lety nárok nevzniká.</p>`}
+      ${res([["Řádný důchodový věk",`${ra.y} let${ra.m?" a "+ra.m+" měs.":""}`],["Krácení",`${cyc} × ${pr(rate)} % výpočtového základu = ${pr(Math.round(rate*cyc*100)/100)} %`+(half?" (45+ let, poloviční)":"")],
+        ["Důchod při práci do řádného věku",kc(cont.total)],["Předčasný důchod",kc(totE),1],["Méně každý měsíc",kc(loss),1],
+        [`Dostaneš navíc za ${mo} měs. dřív`,kc(got)],["Kdy se to vyrovná",isFinite(be)?`po ${mlab(be)} od řádného věku (asi v ${ra.y+Math.floor((ra.m+be)/12)} letech)`:"–"]])}
+      ${note(`Výpočet: ${mo} měsíců je asi ${days} dní, tedy ${cyc} započatých 90denních období. Každé krátí procentní výměru o ${pr(rate)} % výpočtového základu (${kc(early.vz)}). Krácení je <b>trvalé</b>. Řádný důchod počítá s tím, že bys ty měsíce pracoval a získal ${nf(mo/12)} roku pojištění navíc.`)}
+      ${note(`<b>Na co upozornit:</b> do řádného věku se procentní výměra nevalorizuje, roste jen základní výměra, takže rozdíl je ve skutečnosti ještě větší. Do řádného věku se důchod nevyplácí v měsících, kdy pracuješ na smlouvu zakládající pojištění, a nejde ho pobírat s podporou v nezaměstnanosti. Pravidla ${PAR.year}: nejvýš 3 roky dříve, aspoň 40 let pojištění, při 45 letech poloviční krácení. Důchodový věk ročníků do 1965 počítám orientačně jako 65 let, skutečný může být o pár měsíců nižší (hlavně u žen s dětmi), ověř ho na ePortálu ČSSZ. Orientační odhad, přesně spočítá ČSSZ.`)}`; },
+  predduchod(){ const by=num(V("q_b",1970)), g=num(V("q_g",45000)), L=Math.min(PAR.pre.maxY,Math.max(PAR.pre.minY,num(V("q_l",3)))), have=num(V("q_h",150000)), pay=num(V("q_p",1700)), r=num(V("q_r",4)), rp=num(V("q_rp",2));
+    const ra=retireAge(by), startAge=ra.y+ra.m/12-L, yNow=new Date().getFullYear(), toStart=Math.max(0, by+startAge-yNow);
+    const st=stateDps(pay), cap=FIN.invest({pay:pay+st, per:"m", years:toStart, rate:r, have}).end, n=Math.round(L*12);
+    const mPay=FIN.payout(cap, L, rp), need=PAR.pre.min*n, ok=mPay>=PAR.pre.min;
+    const gap=Math.max(0, need-cap), extra=gap>0 && toStart>0? FIN.needPay(gap, toStart, r) : 0;
+    const p=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:Math.max(0,ra.y-20), kids:0}), lostPv=p? Math.round(p.vz*p.pct/100*L) : 0;
+    return `<div class="grid g3">${inp("q_b","Rok narození",1970)}${inp("q_l","Kolik let před důchodem (2–5)",3)}${inp("q_h","V DPS mám dnes (Kč)",150000)}${inp("q_p","Měsíční vklad do DPS (Kč)",1700)}${inp("q_r","Výnos do předdůchodu (% ročně)",4)}${inp("q_rp","Výnos během výplaty (% ročně)",2)}${inp("q_g","Hrubá mzda (Kč/měs.)",45000)}</div>
+      ${res([["Řádný důchodový věk",`${ra.y} let${ra.m?" a "+ra.m+" měs.":""}`],["Předdůchod od",`${Math.floor(startAge)} let${Math.round((startAge%1)*12)?" a "+Math.round((startAge%1)*12)+" měs.":""} (za ${nf(Math.round(toStart*10)/10)} let)`],
+        [`Naspoříš (vč. státního příspěvku ${kc(st)}/měs.)`,kc(cap)],["Předdůchod měsíčně",kc(mPay),1],["Minimum zákona",kc(PAR.pre.min)+" / měs."],
+        ["Potřeba na "+L+" "+(L<5?"roky":"let")+" minima",kc(need)],ok? ["Splníš minimum","ano ✓",1] : ["Chybí",kc(gap),1], !ok&&extra? ["Na minimum přidej k vkladu",kc(extra)+" / měs."] : null,
+        lostPv? ["Pokud v předdůchodu nepracuješ, důchod nižší asi o",kc(lostPv)+" / měs."] : null])}
+      ${note(`<b>Výhody:</b> starobní důchod se nekrátí, za předdůchodce platí zdravotní pojištění stát, můžeš si přivydělat bez omezení. Doba předdůchodu se ve výpočtu důchodu vyloučí, ale <b>nepřibývají roky pojištění</b>: pokud nepracuješ, přijdeš asi o ${pr(p?Math.round(p.pct*1000)/1000:1.495)} % výpočtového základu za každý rok, tady ${kc(lostPv)} měsíčně.`)}
+      ${note(`Pravidla ${PAR.year}: výplata nejdřív 5 let před důchodovým věkem, nejméně 2 roky, měsíční splátka aspoň 30 % průměrné mzdy (orientačně ${kc(PAR.pre.min)}), smlouva aspoň 5 let (u novějších smluv možná 10 let, ověř u penzijní společnosti). Jen z DPS, transformovaný fond je potřeba převést. Výplata se počítá jako rovnoměrné čerpání s výnosem ${pr(rp)} %. Orientační odhad.`)}`; },
   invalid(){ const age=num(V("v_a",35)), g=num(V("v_g",45000)), yrs=num(V("v_y",13)), deg=num(V("v_d",3)), by=new Date().getFullYear()-age;
     const ra=retireAge(by), dop=Math.max(0, ra.y+ra.m/12-age), total=yrs+dop;
     const vz=Math.min(g,PLAN.PENSION.rh1)*0.99 + Math.max(0,Math.min(g,PLAN.PENSION.rh2)-PLAN.PENSION.rh1)*0.26;
