@@ -1,6 +1,30 @@
 {
-"updated": "2026-12-04T13:28:59+00:00",
+"updated": "2026-12-04T22:03:43+00:00",
 "items": [
+{
+"t": "Cena bitcoinu spadla pod 49 tisíc dolarů. Trh reaguje na obavy z prolomení šifrování",
+"src": "E15",
+"url": "https://www.e15.cz/kryptomeny/cena-bitcoinu-spadla-pod-49-tisic-dolaru-trh-reaguje-na-obavy-z-prolomeni-sifrovani-1437837",
+"d": "2026-12-04"
+},
+{
+"t": "Meteorický pád z kryptoměnového nebe: bitcoin ztratil 62 procent ze svého maxima",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/cena-bitcoinu-klesla-pod-49-tisic-dolaru-pohybuje-se-nejnize-od-unora-2024.A261204_211758_eko-zahranicni_mikp#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-04"
+},
+{
+"t": "Průměrná mzda překročila 50 400 korun. Kolik bere většina Čechů ve skutečnosti?",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/prumerna-mzda-prekrocila-50-400-korun-kolik-bere-vetsina-cechu-ve-skutecnosti.A261204_152122_ekonomika_pzak#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-04"
+},
+{
+"t": "Češi si na Vánoce půjčovat nechtějí, třetina v prosinci utratí vše, zjistil průzkum",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/cesi-vanoce-penize-jako-darek.A261201_125027_ekonomika_base#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-04"
+},
 {
 "t": "Ceny pohonných hmot na 2. adventní víkend a pondělí",
 "src": "Peníze.cz",
@@ -68,21 +92,9 @@
 "d": "2026-12-03"
 },
 {
-"t": "Brusel vyšle na Slovensko auditory kvůli eurofondům, informoval Zdechovský",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/zdechovsky-evropska-komise-audit-slovensko-eurofondy.A261203_210933_zahranicni_sile#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-03"
-},
-{
 "t": "Sýrie nesplatí dluhy vůči Íránu a Rusku, řekl tamní ministr financí",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/svet/syrie-nesplati-dluhy-vuci-iranu-a-rusku-rekl-tamni-ministr-financi-380187",
-"d": "2026-12-03"
-},
-{
-"t": "Úspory z rozsahu a kapitál. Farmářský fond nabízí návod na překonání krize",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/uspory-z-rozsahu-a-kapital-farmarsky-fond-nabizi-navod-na-prekonani-krize.A261203_120431_ekonomika_drh#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-03"
 },
 {
@@ -107,12 +119,6 @@
 "t": "Ceny pohonných hmot na pátek 4. prosince",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/doprava/500971-ceny-pohonnych-hmot-na-patek-4-prosince",
-"d": "2026-12-03"
-},
-{
-"t": "Proč máme platit jen my? Orlen si stěžuje v Bruselu na novou českou daň",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/proc-mame-platit-jen-my-orlen-si-stezuje-v-bruselu-na-novou-ceskou-dan-1437784",
 "d": "2026-12-03"
 },
 {
@@ -174,12 +180,6 @@
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/zmena-ve-vyplatach-penzi-mela-duchodcum-prilepsit-upravy-se-ted-rusi-stat-je-nestihl-pripravit/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-11-30"
-},
-{
-"t": "Nákup z Číny zdražil v košíku skoro o třetinu. Otestovali jsme poplatky",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/nakup-z-ciny-zdrazil-v-kosiku-skoro-o-tretinu-otestovali-jsme-poplatky/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-11-29"
 }
 ]
 }
