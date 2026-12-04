@@ -13,7 +13,9 @@ const SAMPLE={
   rates:{ at:Date.now(), list:[
     {id:"eur", name:"EUR", sub:"euro", v:24.31, prev:24.36, unit:"Kč", dec:3},
     {id:"usd", name:"USD", sub:"americký dolar", v:20.87, prev:20.71, unit:"Kč", dec:3},
-    {id:"btc", name:"BTC", sub:"bitcoin", v:2153400, prev:2201800, unit:"Kč", dec:0, usd:103150}]},
+    {id:"btc", name:"BTC", sub:"bitcoin", v:2153400, prev:2201800, unit:"Kč", dec:0, usd:103150},
+    {id:"gold", name:"Zlato", sub:"1 trojská unce", v:86500, prev:86100, unit:"Kč", dec:0, usd:4140},
+    {id:"cnb", name:"Sazba ČNB", sub:"2T repo od 6. 11. 2026", v:4, prev:3.75, unit:"%", dec:2, pp:true}]},
   news:{ at:Date.now(), items:[
     {t:"Ukázkový titulek: Bankovní rada ČNB rozhodla o úrokových sazbách", src:"ČNB", d:D.today(), url:"#"},
     {t:"Ukázkový titulek: Jak se letos vyvíjí ceny bytů a hypotéky", src:"Finanční zpravodajství", d:D.today(), url:"#"},
@@ -28,13 +30,17 @@ async function loadRates(){
   const d0=D.addDays(D.today(),-10);
   const [fx,btc]=await Promise.all([
     fetch(`https://api.frankfurter.app/${d0}..?from=EUR&to=CZK,USD`).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=czk,usd&include_24hr_change=true").then(r=>r.ok?r.json():null).catch(()=>null)]);
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=czk,usd&include_24hr_change=true").then(r=>r.ok?r.json():null).catch(()=>null)]);
+  const cnb=await fetch("data/cnb.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   const list=[];
   if(fx && fx.rates){ const days=Object.keys(fx.rates).sort(), a=fx.rates[days[days.length-1]], b=fx.rates[days[days.length-2]]||a;
     list.push({id:"eur", name:"EUR", sub:"euro", v:a.CZK, prev:b.CZK, unit:"Kč", dec:3, day:days[days.length-1]});
     list.push({id:"usd", name:"USD", sub:"americký dolar", v:a.CZK/a.USD, prev:b.CZK/b.USD, unit:"Kč", dec:3, day:days[days.length-1]}); }
   if(btc && btc.bitcoin){ const x=btc.bitcoin, ch=x.czk_24h_change||0;
     list.push({id:"btc", name:"BTC", sub:"bitcoin", v:x.czk, prev:x.czk/(1+ch/100), unit:"Kč", dec:0, usd:x.usd}); }
+  if(btc && btc["pax-gold"]){ const x=btc["pax-gold"], ch=x.czk_24h_change||0;
+    list.push({id:"gold", name:"Zlato", sub:"1 trojská unce", v:x.czk, prev:x.czk/(1+ch/100), unit:"Kč", dec:0, usd:x.usd}); }
+  if(cnb && cnb.repo!=null) list.push({id:"cnb", name:"Sazba ČNB", sub:"2T repo od "+D.fmtDate(cnb.since), v:cnb.repo, prev:cnb.prev, unit:"%", dec:2, pp:true});
   if(!list.length) return c.rates||null;
   const r={at:now, list}; c.rates=r; lsSet(c); return r;
 }
@@ -42,10 +48,12 @@ const fmt=(v,dec)=>Number(v).toLocaleString("cs-CZ",{minimumFractionDigits:dec,m
 const time=t=>new Date(t).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
 function ratesHtml(R){
   if(!R) return `<p class="muted small">Kurzy se teď nepodařilo načíst (bez internetu?). Zkusím to znovu později.</p>`;
-  return `<div class="rates">${R.list.map(x=>{ const ch=x.prev? (x.v/x.prev-1)*100 : 0, cls=ch>0.005?"up":ch<-0.005?"down":"";
+  return `<div class="rates">${R.list.map(x=>{ if(x.pp){ const d=x.v-x.prev; return `<div class="rate"><div><b>${h(x.name)}</b><span class="small muted">${h(x.sub)}</span></div>
+      <div class="rv"><b>${fmt(x.v,2)} %</b><span class="rch">${d? (d>0?"zvýšena o ":"snížena o ")+fmt(Math.abs(d),2)+" p. b." : "beze změny"}</span></div></div>`; }
+    const ch=x.prev? (x.v/x.prev-1)*100 : 0, cls=ch>0.005?"up":ch<-0.005?"down":"";
     return `<div class="rate"><div><b>${h(x.name)}</b><span class="small muted">${h(x.sub)}</span></div>
       <div class="rv"><b>${fmt(x.v,x.dec)} <span class="small muted">${x.unit}</span></b><span class="rch ${cls}">${ch>0?"▲":ch<0?"▼":"•"} ${fmt(Math.abs(ch),2)} %</span>${x.usd?`<span class="small muted">${fmt(x.usd,0)} USD</span>`:""}</div></div>`; }).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">EUR a USD: kurz ECB, změna proti předchozímu dni. BTC: změna za 24 h. Aktualizováno ${time(R.at)}.</p>`;
+    <p class="small muted" style="margin:8px 0 0">EUR a USD: kurz ECB, změna proti předchozímu dni. BTC a zlato: změna za 24 h, zlato orientačně podle PAX Gold. Sazba ČNB: změna proti předchozí sazbě. Aktualizováno ${time(R.at)}.</p>`;
 }
 
 /* ---------- Novinky ---------- */
