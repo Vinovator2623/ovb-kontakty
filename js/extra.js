@@ -13,6 +13,8 @@ function lastContact(p){
   return d || (p.createdAt||"").slice(0,10);
 }
 const isMyClient=p=>(p.products||[]).some(x=>x.origin==="moje" && D.prodActive(x));
+// Klient pro počítání doporučení: je v poslední fázi procesu Klienti, nebo má aktivní produkt sjednaný mnou
+const isClientNow=p=>{ const st=S().pipelines.klient.stages, k=p.roles&&p.roles.klient; return isMyClient(p) || !!(k&&st.length&&k.stage===st[st.length-1].id); };
 
 /* ---------- Výroční servis ---------- */
 function serviceDue(p){
@@ -27,7 +29,7 @@ function serviceDue(p){
 /* ---------- Doporučení ---------- */
 const referrals=p=>STORE.people().filter(x=>x.referredBy===p.id);
 function refBox(p){
-  const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isMyClient).length;
+  const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isClientNow).length;
   return `<section class="card" style="margin-top:14px"><h2>Doporučení</h2>
     <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">Doporučil ho:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
       <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">✕</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
