@@ -1,6 +1,12 @@
 {
-"updated": "2026-12-04T22:03:43+00:00",
+"updated": "2026-12-05T03:40:55+00:00",
 "items": [
+{
+"t": "Na důchod si Češi už spoří. Kdo jim ale zajistí péči?",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/investice/500803-na-duchod-si-cesi-uz-spori-kdo-jim-ale-zajisti-peci",
+"d": "2026-12-05"
+},
 {
 "t": "Cena bitcoinu spadla pod 49 tisíc dolarů. Trh reaguje na obavy z prolomení šifrování",
 "src": "E15",
@@ -62,12 +68,6 @@
 "d": "2026-12-04"
 },
 {
-"t": "Gesto bezdomovce v Německu spustilo vlnu solidarity. Charita dostala miliony korun",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/bezdomovec-schwalbe-stuttgart-200-eur-nadace-pomoc-zenam.A261203_141645_eko-zahranicni_vanky#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-04"
-},
-{
 "t": "Co stihnout do konce roku? Za tohle vám peněženka poděkuje",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/slevy/500713-co-stihnout-do-konce-roku-za-tohle-vam-penezenka-podekuje",
@@ -113,12 +113,6 @@
 "t": "Zimní speciality na kolejích. České dráhy mění nabídku jídel",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/doprava/500975-zimni-speciality-na-kolejich-ceske-drahy-rozsiruji-nabidku-jidel",
-"d": "2026-12-03"
-},
-{
-"t": "Ceny pohonných hmot na pátek 4. prosince",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/doprava/500971-ceny-pohonnych-hmot-na-patek-4-prosince",
 "d": "2026-12-03"
 },
 {
@@ -180,6 +174,12 @@
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/zmena-ve-vyplatach-penzi-mela-duchodcum-prilepsit-upravy-se-ted-rusi-stat-je-nestihl-pripravit/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-11-30"
+},
+{
+"t": "Nákup z Číny zdražil v košíku skoro o třetinu. Otestovali jsme poplatky",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/nakup-z-ciny-zdrazil-v-kosiku-skoro-o-tretinu-otestovali-jsme-poplatky/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-11-29"
 }
 ]
 }
