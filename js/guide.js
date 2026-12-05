@@ -45,6 +45,21 @@ function navod(){
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
     <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>
     <li><b>+ Vlastní námitka</b> přidá tvoji. Námitky, které nepoužíváš, můžeš skrýt.</li></ul>`)}
+  ${S("analyza","Analýza u klienta",`<ul>
+    <li>Na kartě klienta klikni na <b>📝 Analýza</b>. Vše se ukládá ke klientovi, příště pokračuješ, kde jsi skončil.</li>
+    <li><b>A · Obojí v jednom</b>: jedno zařízení, přepínač <b>Klient / Poradce</b>. Klient vidí jen obrázky, ty i tahák a poznámky.</li>
+    <li><b>B · Rozdělené obrazovky</b>: <b>📺 Okno pro klienta</b> otevře druhé okno, přetáhni ho na monitor nebo TV, nebo ho sdílej přes Zoom (povol vyskakovací okna). <b>📱 Druhé zařízení</b>: na tabletu nebo druhém PC otevři aplikaci → Nastavení → <b>Obrazovka pro klienta</b>. Jde to přes tvůj Google Disk, obnovuje se asi po 2 s.</li>
+    <li><b>C · Klient vyplní předem</b>: jednou si nastav skript (Nastavení → <b>Dotazník pro klienta</b>, asi 5 minut). Pak v analýze vytvoříš odkaz, pošleš ho SMS a odpovědi převezmeš jedním klepnutím. Předvyplněná pole jsou oranžová, ať víš, co si ověřit.</li>
+    <li>Tvoje jméno ve formuláři se bere z Nastavení → Můj profil.</li></ul>`)}
+  ${S("rust","Plán, uvízlí lidé, domácnost a další pomocníci",`<ul>
+    <li><b>Plán na dnešek</b> (Přehled a Cíle): ze zbývajících BJ do uzávěrky a tvých poměrů (oslovení → analýzy → pořadka → klienti) spočítá, kolik lidí dnes oslovit. Poměry upravíš v Nastavení → Měsíční cíle. Po 30 osloveních za 6 měsíců se použijí tvoje skutečné.</li>
+    <li><b>Týdenní přehled</b> se ukáže od pátku do neděle: co se povedlo a kdo čeká.</li>
+    <li><b>Vynulovat cíle</b> (Cíle): vynuluje počty za tento měsíc, karty kontaktů se nemění. Jde to vrátit.</li>
+    <li><b>Proces</b>: v hlavičce sloupce je úspěšnost přechodu, ⏳ označí lidi, kteří ve fázi stojí déle než 14 dní (změníš v Nastavení).</li>
+    <li><b>Doporučení</b>: 7–21 dní po podpisu ti aplikace připomene požádat klienta o doporučení (šablona SMS je připravená).</li>
+    <li><b>Zapracování</b> nového spolupracovníka: zaškrtávací seznam na jeho kartě, kroky upravíš v Nastavení.</li>
+    <li><b>Hypotéka</b>: vyplň konec fixace, aplikace ti včas připomene refixaci. <b>Mezery v krytí</b> ukážou, co klientovi chybí.</li>
+    <li><b>🗒 Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
