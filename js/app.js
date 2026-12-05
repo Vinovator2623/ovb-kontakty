@@ -23,7 +23,7 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -32,6 +32,7 @@ const APP = {
     else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
     else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
     else if(r==="analyza"){ v.innerHTML=FORMS.view(parts[1]); FORMS.bind(); }
+    else if(r==="obrazovka"){ v.innerHTML=FORMS.screen(); FORMS.bindScreen(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
     else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }
@@ -212,6 +213,7 @@ function settingsView(open){
       <button class="btn small" data-stup="${role}" data-i="${i}">↑</button><button class="btn small danger" data-stdel="${role}" data-i="${i}">✕</button></div>`).join("")}</div>
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
   return `<h1>Nastavení</h1>
+  <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:24px">📺</span><span class="grow"><b>Obrazovka pro klienta</b><br><span class="small muted">Na tomhle zařízení ukáže klientovi analýzu, kterou vedeš na jiném zařízení (v analýze klikni na „Druhé zařízení“).</span></span><a class="btn primary" href="#/obrazovka">Otevřít</a></div>
   <details class="sec" ${!open?"open":""}><summary>Synchronizace a přihlášení</summary><div class="in">
     <h3>Google účet (Disk + Tasks)</h3>
     ${SYNC.configured()? (acc? `<p>Přihlášen: <b>${h(acc.username)}</b><br><span class="small muted">${syncTxt}${STORE.state.sync.last?" · naposledy "+new Date(STORE.state.sync.last).toLocaleString("cs-CZ"):""}${SYNC.lastError()?" · "+h(SYNC.lastError()):""}</span></p>

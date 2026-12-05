@@ -712,7 +712,7 @@ function viewA(){
 function viewB(){
   const c=CH[S.ch];const extra=['prio','trh','jak'].includes(c.k)?`<div class="bpic">${pic(c.k,false)}</div>`:'';
   return `<div class="split"><div class="pane"><div class="sheet" style="${cv(c.c)}">${tbar('Tvoje obrazovka',ordBtn())}${ordPanel()}${chapsBar()}<div class="body solo">${extra}${advisorCol(c.k)}</div>${navBtns()}</div></div>
-  <div class="monitor"><div class="cap"><span>Obrazovka klienta: náhled</span><button class="btn pri" onclick="openK()">Otevřít okno pro klienta</button>${S.kOn?'<span style="color:#7fd39a">● připojeno</span>':''}</div><div class="cap" style="padding-top:0">Okno přetáhni na monitor nebo TV. Přes Zoom: Sdílet obrazovku → vyber okno „Obrazovka klienta“.</div><div class="sheet" style="${cv(c.c)}">${head(c,S.ch)}<div class="body solo" id="mon">${pic(c.k,true)}</div></div></div></div>`;
+  <div class="monitor"><div class="cap"><span>Obrazovka klienta: náhled</span><button class="btn pri" onclick="openK()">Otevřít okno pro klienta</button>${S.kOn?'<span style="color:#7fd39a">● připojeno</span>':''}</div><div class="cap" style="padding-top:0">Okno přetáhni na monitor nebo TV. Přes Zoom: Sdílet obrazovku → vyber okno „Obrazovka klienta“.${framed?'':''}</div>${kBtnB()}<div class="sheet" style="${cv(c.c)}">${head(c,S.ch)}<div class="body solo" id="mon">${pic(c.k,true)}</div></div></div></div>`;
 }
 /* ---------- C ---------- */
 window.cs=s=>{S.c.step=s;render()};
@@ -745,10 +745,11 @@ function viewC(){
    <div class="inbox">${tbar('V aplikaci · karta klienta')}${inbox}</div>
    <p style="font-size:13px;color:var(--muted);margin-top:12px">Technicky: odkaz povede na malý formulář běžící pod tvým Google účtem (Google Apps Script). Odpovědi se zapíšou do souboru na tvém Disku, žádný cizí server. Každý odkaz patří jednomu člověku.</p></div></div>`;
 }
-function kBtn(){return `<button class="btn" onclick="openK()" title="Otevře klientskou obrazovku v novém okně: pro monitor, TV nebo sdílení přes Zoom">📺 Okno pro klienta${S.kOn?' <span style="color:var(--green)">●</span>':''}</button>`}
-function kHelp(){return S.kOn&&S.v==='A'?`<div class="khelp">Klient vidí okno „Obrazovka klienta“. Na schůzce ho přetáhni na monitor nebo TV, přes Zoom sdílej právě to okno. Tady můžeš zůstat v režimu Poradce.</div>`:''}
+function kBtn(){return `<button class="btn" onclick="openK()" title="Otevře klientskou obrazovku v novém okně: pro monitor, TV nebo sdílení přes Zoom">📺 Okno pro klienta${S.kOn?' <span style="color:var(--green)">●</span>':''}</button>`+(framed?`<button class="btn${S.rOn?' pri':''}" onclick="remoteK()" title="Klientská obrazovka na tvém druhém zařízení (tablet, PC) přes Google Disk">📱 Druhé zařízení${S.rOn?' ✕':''}</button>`:'')}
+function kBtnB(){return framed?`<div class="cap" style="padding-top:0"><button class="btn${S.rOn?' pri':''}" onclick="remoteK()">📱 ${S.rOn?'Ukončit druhé zařízení':'Na druhém zařízení (tablet, PC)'}</button>${S.rOn?' '+esc(S.rMsg||''):''}</div>`:''}
+function kHelp(){if(S.rOn)return `<div class="khelp">📱 ${esc(S.rMsg||'Připojeno')}. Na druhém zařízení otevři aplikaci → Nastavení → Obrazovka pro klienta. Obrazovka se obnovuje asi po 2 s.</div>`;return S.kOn&&S.v==='A'?`<div class="khelp">Klient vidí okno „Obrazovka klienta“. Na schůzce ho přetáhni na monitor nebo TV, přes Zoom sdílej právě to okno. Tady můžeš zůstat v režimu Poradce.</div>`:''}
 function viewK(){
-  if(!S.kGot)return `<div class="kwait"><h2>Obrazovka klienta</h2><p>Čekám na spojení s oknem poradce…<br>V analýze klikni na „Okno pro klienta“.</p></div>`;
+  if(!S.kGot)return `<div class="kwait"><h2>Obrazovka klienta</h2><p>Čekám na spojení s poradcem…<br>V analýze klikni na „Okno pro klienta“${framed?' nebo „Druhé zařízení“':''}.</p>${S.rMsg?'<p>'+esc(S.rMsg)+'</p>':''}</div>`;
   const c=CH[S.ch];
   return `<div class="kfull"><button class="btn" onclick="kFull()">⛶ Celá obrazovka</button></div><div class="sheet" style="${cv(c.c)}">${head(c,S.ch)}<div class="body solo" id="mon">${pic(c.k,true)}</div></div>`;
 }
@@ -761,20 +762,27 @@ function live(){
 }
 
 /* ---------- druhá obrazovka (varianta B): synchronizace oken ---------- */
-const LOCAL=['v','mode','ready','kOn','kGot','c'];
+const LOCAL=['v','mode','ready','kOn','kGot','c','rOn','rMsg'];
+const framed=window.parent!==window;
 let BC=null;try{BC=new BroadcastChannel('ovbf-b')}catch(e){}
 let applying=false,bcT;
 const snap=()=>{const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return JSON.parse(JSON.stringify(o))};
-const bcPost=()=>{if(!BC||applying)return;if(KLIENT?!S.kGot:!S.kOn)return;clearTimeout(bcT);bcT=setTimeout(()=>BC.postMessage({t:'st',from:KLIENT?'k':'p',s:snap()}),60)};
-if(BC)BC.onmessage=e=>{const m=e.data||{};
+const out=m=>{if(BC)BC.postMessage(m);if(framed&&(KLIENT||S.rOn))parent.postMessage({type:'ovbf:bc',m},location.origin)};
+const bcPost=()=>{if(applying)return;if(KLIENT?!S.kGot:!(S.kOn||S.rOn))return;clearTimeout(bcT);bcT=setTimeout(()=>out({t:'st',from:KLIENT?'k':'p',s:snap()}),KLIENT||!S.rOn?60:250)};
+const onBC=(m,remote)=>{m=m||{};
  if(KLIENT){if(m.t==='st'&&m.from==='p'){applying=true;Object.assign(S,m.s);S.kGot=true;render();applying=false}if(m.t==='bye'){S.kGot=false;render()}return}
- if(m.t==='hello'){const was=S.kOn;S.kOn=true;BC.postMessage({t:'st',from:'p',s:snap()});if(!was)render()}
- else if(m.t==='st'&&m.from==='k'){applying=true;Object.assign(S,m.s);render();applying=false;if(typeof saveUp==='function')saveUp()}
+ if(m.t==='hello'){out({t:'st',from:'p',s:snap()});if(!remote){const was=S.kOn;S.kOn=true;if(!was)render()}}
+ else if(m.t==='st'&&m.from==='k'){if(!m.s||m.s.who!==S.who)return;applying=true;Object.assign(S,m.s);render();applying=false;if(typeof saveUp==='function')saveUp()}
  else if(m.t==='kbye'){S.kOn=false;render()}};
+if(BC)BC.onmessage=e=>onBC(e.data);
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const m=e.data||{};
+ if(m.type==='ovbf:bc')onBC(m.m,true);
+ if(m.type==='ovbf:rstate'){S.rMsg=m.msg||'';if(m.on===false)S.rOn=false;if(!KLIENT)render();else if(!S.kGot)render()}});
+window.remoteK=()=>{if(S.rOn){out({t:'bye'});S.rOn=false;S.rMsg='';parent.postMessage({type:'ovbf:remote',on:false},location.origin)}else{S.rOn=true;S.rMsg='Připojuji…';parent.postMessage({type:'ovbf:remote',on:true},location.origin);setTimeout(()=>out({t:'st',from:'p',s:snap()}),300)}render()};
 window.openK=()=>{const u=location.pathname+'?klient';const w=window.open(u,'ovbf-klient','popup,width=1280,height=800');if(!w)alert('Prohlížeč zablokoval nové okno. Povol vyskakovací okna pro tuto stránku.');S.kOn=true;setTimeout(bcPost,400)};
 window.kFull=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen()};
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(bcPost,30),true));
-if(KLIENT){document.documentElement.classList.add('klient');document.title='Obrazovka klienta';if(BC)BC.postMessage({t:'hello'});window.addEventListener('pagehide',()=>{if(BC)BC.postMessage({t:'kbye'})})}
+if(KLIENT){document.documentElement.classList.add('klient');document.title='Obrazovka klienta';out({t:'hello'});window.addEventListener('pagehide',()=>{if(BC)BC.postMessage({t:'kbye'})})}
 else window.addEventListener('pagehide',()=>{if(BC)BC.postMessage({t:'bye'})});
 
 /* ---------- napojení na aplikaci ---------- */

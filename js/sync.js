@@ -214,8 +214,25 @@ async function decryptPayload(file, keyB64){
   return JSON.parse(td.decode(pt));
 }
 
+/* Obrazovka pro klienta na druhém zařízení: jeden malý soubor ve složce aplikace, přes který se předává stav analýzy */
+let screenId=null;
+const SCREEN_API={
+  ok(){ return G.configured() && G.everSignedIn(); },
+  async id(){
+    if(screenId) return screenId; await G.token();
+    const q=encodeURIComponent(`appProperties has { key='ovbk' and value='screen' } and trashed=false`);
+    const l=await api(`${DRIVE}/files?q=${q}&fields=files(id)&spaces=drive`);
+    if(l.files&&l.files[0]) return screenId=l.files[0].id;
+    const folder=await appFolder();
+    return screenId=(await api(`${DRIVE}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"obrazovka-klienta.json",mimeType:"application/json",parents:[folder],appProperties:{ovbk:"screen"}})})).id;
+  },
+  async write(obj){ const id=await this.id(); await api(`${UPLOAD}/files/${id}?uploadType=media&fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}); },
+  async read(){ const id=await this.id(); const t=await (await api(`${DRIVE}/files/${id}?alt=media`,null,true)).text(); try{ return t? JSON.parse(t) : null; }catch(e){ return null; } }
+};
+
 const SYNC = {
   files:FILES_API,
+  screen:SCREEN_API,
   status:"off",
   configured(){ return G.configured(); },
   onStatus(f){ statusListeners.push(f); },
