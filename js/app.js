@@ -11,6 +11,7 @@ const APP = {
   // Překreslení po synchronizaci. Když právě něco píšeš, počká, až pole opustíš (jinak by zmizela klávesnice).
   refresh(){
     if(!STORE.isUnlocked() || !$("#modal").classList.contains("hidden")) return;
+    if(window.FORMS && FORMS.active()) return; // formulář analýzy v rámu se nepřekresluje
     const a=document.activeElement;
     if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("#view").contains(a)){
       if(!APP._pend){ APP._pend=true; a.addEventListener("blur",()=>{ APP._pend=false; setTimeout(()=>APP.refresh(),300); },{once:true}); }
@@ -22,7 +23,7 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -30,6 +31,7 @@ const APP = {
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
     else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
     else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
+    else if(r==="analyza"){ v.innerHTML=FORMS.view(parts[1]); FORMS.bind(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
     else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }

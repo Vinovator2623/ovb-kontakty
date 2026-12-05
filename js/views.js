@@ -227,6 +227,7 @@ function osoba(id){
   <div class="row" style="margin-bottom:12px">
     ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">📞 Zavolat</a><a class="btn" href="#" data-msg="sms">💬 SMS / WhatsApp</a>`:""}
     ${p.email?`<a class="btn" href="#" data-msg="email">✉ E-mail</a>`:""}
+    <a class="btn" href="#/analyza/${p.id}">📝 Analýza${p.analyza?" ✓":""}</a>
     <a class="btn" href="#/plan/${p.id}">📊 Finanční plán</a>
     <button class="btn" data-act="prep">🗒 Před schůzkou</button>
   </div>
