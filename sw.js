@@ -1,6 +1,6 @@
 /* Service worker: aplikace funguje i bez internetu. Data se sem neukládají. */
-const CACHE="ovbk-v25";
-const FILES=["./","docs/enc/meta.json","docs/enc/content.bin","index.html","soukromi.html","styles.css","config.js","manifest.webmanifest","js/version.js","js/data.js","js/typology.js","js/importer.js","js/store.js","js/bio.js","js/sync.js","js/namedays.js","js/bday.js","js/views.js","js/calls.js","js/extra.js","js/market.js","js/lib/qrcode.js","js/fin.js","js/fplan-tpl.js","js/fplan.js","js/team.js","js/namitky.js","js/kalk.js","js/docs.js","js/mapa.js","js/guide.js","js/app.js",
+const CACHE="ovbk-v26";
+const FILES=["./","docs/enc/meta.json","docs/enc/content.bin","index.html","soukromi.html","styles.css","config.js","manifest.webmanifest","js/version.js","js/data.js","js/typology.js","js/importer.js","js/store.js","js/bio.js","js/sync.js","js/namedays.js","js/bday.js","js/views.js","js/calls.js","js/extra.js","js/market.js","js/grow.js","js/lib/qrcode.js","js/fin.js","js/fplan-tpl.js","js/fplan.js","js/forms.js","js/dotaznik.js","formular.html","js/team.js","js/namitky.js","js/kalk.js","js/docs.js","js/mapa.js","js/guide.js","js/app.js",
   "icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())); });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())); });

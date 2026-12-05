@@ -88,6 +88,7 @@ function todayItems(){
     const sd=serviceDue(p); if(sd && D.daysTo(sd)<=14) add(p,{k:"svc", txt:`Výroční servis ${D.daysTo(sd)<0?"po termínu":"do "+D.fmtDate(sd)}`},"servis",4);
   });
   BDAY.upcoming(1).forEach(e=>add(e.p,{k:e.kind, txt:(e.kind==="bday"?"🎂 Narozeniny":"🌸 Svátek")+(e.inDays===0?" dnes":" zítra")},e.kind==="bday"?"narozeniny":"svatek",2));
+  if(window.GROW) GROW.todayExtra(add);
   // Dlouho bez kontaktu (jen lidé v procesu, kteří nemají „NECHCE“ a nemají naplánovaný kontakt)
   const quiet=people.filter(p=>(p.roles.klient||p.roles.nabor) && ["klient","nabor"].some(r=>p.roles[r]&&D.interestOf(p,r)!=="NECHCE") && !(p.nextContact && p.nextContact>t) && !out.has(p.id))
     .map(p=>({p, d:-D.daysTo(lastContact(p))})).filter(x=>x.d>=noDays).sort((a,b)=>b.d-a.d);
@@ -106,12 +107,15 @@ function todayCard(){
     : `<p class="muted small">Na dnešek nic. Můžeš projít Myšlenkovou mapu a vymyslet nové kontakty.</p>`}</section>`;
 }
 function bindToday(){
-  document.querySelectorAll("[data-tdone]").forEach(b=>b.onclick=()=>{ b.dataset.tdone.split(",").forEach(markDone); APP.render(); });
+  document.querySelectorAll("[data-tdone]").forEach(b=>b.onclick=()=>{ b.dataset.tdone.split(",").forEach(k=>{ markDone(k);
+    const [pid,rk]=k.split("|"); if(rk&&rk.startsWith("ref")){ const p=STORE.person(pid); if(p){ p.refAsked=p.refAsked||{}; p.refAsked[rk.slice(3)]=D.today(); STORE.touch(p); } } }); APP.render(); });
   document.querySelectorAll("[data-tmsg]").forEach(b=>b.onclick=()=>{ const [id,ch,tpl]=b.dataset.tmsg.split("|"); const p=STORE.person(id); if(p) compose(p,ch,tpl); });
 }
 
 /* ---------- Šablony zpráv ---------- */
 const DEFAULT_TPL=[
+  {id:"doporuceni", name:"Prosba o doporučení", ch:"sms", subject:"", body:"Ahoj {jmeno}, ještě jednou díky za důvěru. Jsi s tím, co jsme nastavili, spokojený? Pokud ano, napadá tě někdo z rodiny nebo kamarádů, komu bych mohl taky pomoct? Stačí mi jméno a číslo, ozvu se sám a v klidu. {moje_jmeno}"},
+  {id:"fixace", name:"Konec fixace hypotéky", ch:"sms", subject:"", body:"Ahoj {jmeno}, blíží se konec fixace tvé hypotéky. Banka ti pošle nabídku, ale často není nejlepší. Rád ti porovnám nabídky a ohlídám, ať zbytečně nepřeplácíš. Kdy by se ti hodilo to probrat? {moje_jmeno}"},
   {id:"pozvanka", name:"Pozvánka na analýzu", ch:"sms", subject:"", body:"Ahoj {jmeno}, tady {moje_jmeno}. Jak jsme se bavili, rád bych ti ukázal, jak si nastavit finance, aby ti na konci měsíce zbylo víc. Zabere to asi hodinu a je to nezávazné. Hodilo by se ti to tento nebo příští týden?"},
   {id:"pripominka", name:"Připomenutí schůzky", ch:"sms", subject:"", body:"Ahoj {jmeno}, jen připomínám naši schůzku. Kdyby se něco změnilo, dej mi prosím vědět. Těším se! {moje_jmeno}"},
   {id:"narozeniny", name:"Přání k narozeninám", ch:"sms", subject:"", body:"Ahoj {jmeno}, všechno nejlepší k narozeninám! Hlavně zdraví, radost a ať se ti daří. {moje_jmeno}"},
@@ -121,7 +125,10 @@ const DEFAULT_TPL=[
   {id:"servis", name:"Roční servisní schůzka", ch:"email", subject:"Roční kontrola Vašich financí", body:"Dobrý den, {jmeno},\n\nje to zhruba rok od našeho posledního setkání, a proto bych Vám rád nabídl krátkou kontrolu Vašich smluv a financí. Za rok se často změní příjmy, bydlení nebo rodina a smlouvy je dobré tomu přizpůsobit.\n\nHodil by se Vám termín v příštích dvou týdnech?\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
   {id:"vyroci", name:"Výročí smlouvy", ch:"email", subject:"Blíží se výročí Vaší smlouvy", body:"Dobrý den, {jmeno},\n\nblíží se výročí Vaší smlouvy. Je to dobrá příležitost zkontrolovat, jestli Vám stále vyhovuje a jestli neexistuje lepší varianta.\n\nMůžeme se na to krátce podívat? Stačí odpovědět na tento e-mail nebo mi zavolat.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"}
 ];
-function templates(){ const s=S(); if(!Array.isArray(s.templates)) s.templates=JSON.parse(JSON.stringify(DEFAULT_TPL)); return s.templates; }
+function templates(){ const s=S(); if(!Array.isArray(s.templates)) s.templates=JSON.parse(JSON.stringify(DEFAULT_TPL));
+  // nové výchozí šablony doplnit jednou (smazanou už znovu nepřidávat)
+  s.tplAdded=s.tplAdded||[]; ["doporuceni","fixace"].forEach(id=>{ if(s.tplAdded.includes(id)) return; s.tplAdded.push(id); if(!s.templates.some(t=>t.id===id)) s.templates.push(JSON.parse(JSON.stringify(DEFAULT_TPL.find(t=>t.id===id)))); });
+  return s.templates; }
 function fill(txt,p){ const me=S().me||{};
   return String(txt||"").replace(/\{jmeno\}/g,p.firstName||"").replace(/\{prijmeni\}/g,p.lastName||"").replace(/\{cele_jmeno\}/g,D.fullName(p))
     .replace(/\{moje_jmeno\}/g,me.name||"").replace(/\{muj_telefon\}/g,me.phone||"").replace(/\{muj_email\}/g,me.email||"").replace(/[ \t]+\n/g,"\n").trim(); }
@@ -238,5 +245,5 @@ function statsCard(gbj, bjNow, daysLeft){
     <h3 style="margin-top:14px">Kolik oslovit na cíl BJ</h3>${plan}</section>`;
 }
 
-window.EXTRA={ askProfile, meOf, todayCard, bindToday, todayItems, refBox, serviceBox, bindPerson, serviceDue, compose, templates, settingsSection, bindSettings, statsCard, lastContact, DEFAULT_TPL, addMonths };
+window.EXTRA={ pickPerson, askProfile, meOf, todayCard, bindToday, todayItems, refBox, serviceBox, bindPerson, serviceDue, compose, templates, settingsSection, bindSettings, statsCard, lastContact, DEFAULT_TPL, addMonths };
 })();

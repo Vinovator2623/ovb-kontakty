@@ -11,6 +11,7 @@ const APP = {
   // Překreslení po synchronizaci. Když právě něco píšeš, počká, až pole opustíš (jinak by zmizela klávesnice).
   refresh(){
     if(!STORE.isUnlocked() || !$("#modal").classList.contains("hidden")) return;
+    if(window.FORMS && FORMS.active()) return; // formulář analýzy v rámu se nepřekresluje
     const a=document.activeElement;
     if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("#view").contains(a)){
       if(!APP._pend){ APP._pend=true; a.addEventListener("blur",()=>{ APP._pend=false; setTimeout(()=>APP.refresh(),300); },{once:true}); }
@@ -22,7 +23,7 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"?"lide":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -30,6 +31,8 @@ const APP = {
     else if(r==="cile"){ v.innerHTML=V.cile(); V.cileBind(); }
     else if(r==="mapa"){ v.innerHTML=MAPA.view(); MAPA.bind(); }
     else if(r==="plan"){ v.innerHTML=PLAN.view(parts[1],parts[2]); PLAN.bind(); }
+    else if(r==="analyza"){ v.innerHTML=FORMS.view(parts[1]); FORMS.bind(); }
+    else if(r==="obrazovka"){ v.innerHTML=FORMS.screen(); FORMS.bindScreen(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
     else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }
@@ -148,12 +151,14 @@ const APP = {
       <div id="p_endW" class="${(pr.status||"aktivni")==="aktivni"?"hidden":""}"><label>Datum vypovězení / zrušení</label><input type="date" id="p_end" value="${h(pr.endDate||"")}"></div>
       <div class="grid g2"><div><label>Datum sjednání / výročí</label><input type="date" id="p_ann" value="${h(pr.anniversary)}"></div>
       <div><label>Připomenout dní předem</label><input type="number" id="p_rd" min="0" value="${h(pr.remindDays??S().remindDays)}"></div></div>
+      <div id="p_fixW" class="${/^hypot/i.test(pr.type||"")?"":"hidden"}"><label>Konec fixace hypotéky</label><input type="date" id="p_fix" value="${h(pr.fixEnd||"")}"><p class="small muted" style="margin:4px 0 0">Půl roku předem ti klienta připomenu v „Koho dnes oslovit“.</p></div>
       <label class="toggle"><input type="checkbox" id="p_rem" ${pr.remind?"checked":""}> Připomenout výročí${GT.configured()?" (Google Tasks)":""}</label>
       <label>Poznámka (bez čísla smlouvy)</label><input id="p_note" value="${h(pr.note)}">
       <div class="row between" style="margin-top:14px">${isNew?"<span></span>":`<button class="btn danger" id="prDel">Smazat</button>`}<div class="row"><button class="btn" id="prCancel">Zrušit</button><button class="btn primary" id="prSave">Uložit</button></div></div>`,
     c=>{
       c.querySelectorAll(".checks").forEach(g=>g.querySelectorAll("input").forEach(i=>i.onchange=()=>g.querySelectorAll("label").forEach(l=>l.classList.toggle("on", l.querySelector("input").checked))));
       c.querySelector("#prCancel").onclick=APP.close;
+      c.querySelectorAll('input[name="pt"]').forEach(i=>i.addEventListener("change",()=>c.querySelector("#p_fixW").classList.toggle("hidden",!/^hypot/i.test(i.value))));
       const stSel=c.querySelector("#p_st"); stSel.onchange=()=>{ const inact=stSel.value!=="aktivni"; c.querySelector("#p_endW").classList.toggle("hidden",!inact); if(inact && !c.querySelector("#p_end").value) c.querySelector("#p_end").value=D.today(); };
       const del=c.querySelector("#prDel"); if(del) del.onclick=()=>{ if(!confirmBox("Smazat produkt?")) return; p.products=p.products.filter(x=>x.id!==pr.id); if(pr.taskId&&GT.configured()) GT.remove(pr.taskId); STORE.touch(p); APP.close(); APP.render(); };
       c.querySelector("#prSave").onclick=async()=>{
@@ -161,6 +166,7 @@ const APP = {
         pr.type=v("pt"); pr.institution=v("pi"); pr.origin=v("po")||"moje";
         if(!pr.type){ APP.toast("Vyber typ produktu"); return; }
         pr.anniversary=c.querySelector("#p_ann").value; pr.remindDays=+c.querySelector("#p_rd").value||0; pr.remind=c.querySelector("#p_rem").checked; pr.note=c.querySelector("#p_note").value.trim();
+        pr.fixEnd=/^hypot/i.test(pr.type)? c.querySelector("#p_fix").value : "";
         const bjv=c.querySelector("#p_bj").value.replace(",","."); pr.bj= bjv===""? "" : Math.max(0,+bjv||0);
         const wasActive=D.prodActive(pr); pr.status=stSel.value; pr.endDate= pr.status==="aktivni"? "" : (c.querySelector("#p_end").value||D.today());
         if(!isNew && wasActive && !D.prodActive(pr)) p.history.unshift({id:D.uid(),date:pr.endDate,text:`Produkt ${D.PROD_STATUS[pr.status].toLowerCase()}: ${pr.type}${pr.institution?" ("+pr.institution+")":""}`});
@@ -207,6 +213,8 @@ function settingsView(open){
       <button class="btn small" data-stup="${role}" data-i="${i}">↑</button><button class="btn small danger" data-stdel="${role}" data-i="${i}">✕</button></div>`).join("")}</div>
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
   return `<h1>Nastavení</h1>
+  <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:24px">📺</span><span class="grow"><b>Obrazovka pro klienta</b><br><span class="small muted">Na tomhle zařízení ukáže klientovi analýzu, kterou vedeš na jiném zařízení (v analýze klikni na „Druhé zařízení“).</span></span><a class="btn primary" href="#/obrazovka">Otevřít</a></div>
+  ${window.DOTAZNIK?DOTAZNIK.settings(open):""}
   <details class="sec" ${!open?"open":""}><summary>Synchronizace a přihlášení</summary><div class="in">
     <h3>Google účet (Disk + Tasks)</h3>
     ${SYNC.configured()? (acc? `<p>Přihlášen: <b>${h(acc.username)}</b><br><span class="small muted">${syncTxt}${STORE.state.sync.last?" · naposledy "+new Date(STORE.state.sync.last).toLocaleString("cs-CZ"):""}${SYNC.lastError()?" · "+h(SYNC.lastError()):""}</span></p>
@@ -283,7 +291,7 @@ function settingsView(open){
     <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
     <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${s.closeRule==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${(s.closeRule||"firstNext")==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
     ${D.GOAL_METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
-    <p class="small muted">0 = nezobrazovat na Přehledu.</p></div></details>
+    <p class="small muted">0 = nezobrazovat na Přehledu.</p>${GROW.settingsHtml()}</div></details>
   ${listEditor("products","Typy produktů")}
   ${listEditor("institutions","Instituce")}
   ${listEditor("categories","Kategorie (odkud lidi znáš)")}
@@ -306,7 +314,7 @@ function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
-  EXTRA.bindSettings(rerender);
+  EXTRA.bindSettings(rerender); GROW.bindSettings();
   [["noCD","noContactDays"],["qPD","quietPerDay"],["svcM","serviceMonths"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e) e.onchange=()=>{ s[k]=Math.max(0,+e.value||0); sv(); }; });
   const bkL=document.getElementById("bkList");
   if(bkL) SYNC.backups().then(l=>{ bkL.innerHTML= l.length? l.map(f=>`<div class="item"><span class="t"><b>${h(f.label)}</b></span><button class="btn small" data-bkrest="${f.id}">Obnovit</button></div>`).join("") : "Zatím žádná záloha. První vznikne při příští synchronizaci.";

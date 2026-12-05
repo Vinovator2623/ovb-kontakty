@@ -1,6 +1,19 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.7", date:"2026-12-05", items:[
+    "Analýza u klienta: interaktivní formulář (varianta A jedno zařízení, B dvě obrazovky, C klient vyplní předem), graf života, priority a cíle. Ukládá se ke klientovi.",
+    "Analýza: okno pro klienta na druhý monitor, TV nebo do Zoomu a obrazovka pro klienta na druhém zařízení (Nastavení → Obrazovka pro klienta).",
+    "Analýza, varianta C: pošleš klientovi odkaz na krátký dotazník (běží pod tvým Google účtem), jeho odpovědi převezmeš do analýzy jedním kliknutím. Nastavení → Dotazník pro klienta.",
+    "Plán na dnešek: z cíle BJ a tvých poměrů spočítá, kolik lidí dnes oslovit, aby ses do uzávěrky dostal na cíl.",
+    "Cíle za tento měsíc jde vynulovat (a vrátit). Karty kontaktů se nemění.",
+    "Týdenní přehled od pátku do neděle.",
+    "Proces: úspěšnost přechodu mezi fázemi a ⏳ u lidí, kteří ve fázi stojí moc dlouho.",
+    "Připomínka požádat o doporučení 7–21 dní po podpisu, šablony SMS Doporučení a Fixace.",
+    "Zapracování nového spolupracovníka: zaškrtávací seznam na kartě.",
+    "Hypotéka: konec fixace a připomínka refixace. Mezery v krytí klienta.",
+    "Karta Před schůzkou a Domácnost (partner, děti, rodiče, sourozenci).",
+    "Nové kalkulačky: Předčasný důchod a Předdůchod."]},
   {v:"3.6", date:"2026-12-04", items:[
     "Na Přehledu je na počítači vpravo nový panel. Na mobilu nebo v užším okně je pod Přehledem.",
     "Kurzy: EUR, USD, bitcoin, zlato a sazba ČNB se změnou. Načítají se samy každou hodinu.",

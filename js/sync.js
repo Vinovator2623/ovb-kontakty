@@ -214,8 +214,29 @@ async function decryptPayload(file, keyB64){
   return JSON.parse(td.decode(pt));
 }
 
+/* Obrazovka pro klienta na druhém zařízení: jeden malý soubor ve složce aplikace, přes který se předává stav analýzy */
+let screenId=null;
+const SCREEN_API={
+  ok(){ return G.configured() && G.everSignedIn(); },
+  async id(){
+    if(screenId) return screenId; await G.token();
+    const q=encodeURIComponent(`appProperties has { key='ovbk' and value='screen' } and trashed=false`);
+    const l=await api(`${DRIVE}/files?q=${q}&fields=files(id)&spaces=drive`);
+    if(l.files&&l.files[0]) return screenId=l.files[0].id;
+    const folder=await appFolder();
+    return screenId=(await api(`${DRIVE}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"obrazovka-klienta.json",mimeType:"application/json",parents:[folder],appProperties:{ovbk:"screen"}})})).id;
+  },
+  // Když je zapnuté šifrování heslem, šifruje se i tenhle soubor stejným klíčem.
+  async write(obj){ const id=await this.id(), e2e=STORE.state.sync&&STORE.state.sync.e2e; const body=e2e&&e2e.enabled&&e2e.key? await encryptPayload(obj, e2e) : obj;
+    await api(`${UPLOAD}/files/${id}?uploadType=media&fields=id`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); },
+  async read(){ const id=await this.id(); const t=await (await api(`${DRIVE}/files/${id}?alt=media`,null,true)).text(); let o=null; try{ o=t? JSON.parse(t) : null; }catch(e){ return null; }
+    if(o && o.ovbkEncrypted){ const e2e=STORE.state.sync&&STORE.state.sync.e2e; if(!e2e||!e2e.key||e2e.salt!==o.salt) return null; try{ o=await decryptPayload(o, e2e.key); }catch(e){ return null; } }
+    return o; }
+};
+
 const SYNC = {
   files:FILES_API,
+  screen:SCREEN_API,
   status:"off",
   configured(){ return G.configured(); },
   onStatus(f){ statusListeners.push(f); },
