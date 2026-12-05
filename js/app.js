@@ -214,6 +214,7 @@ function settingsView(open){
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
   return `<h1>Nastavení</h1>
   <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:24px">📺</span><span class="grow"><b>Obrazovka pro klienta</b><br><span class="small muted">Na tomhle zařízení ukáže klientovi analýzu, kterou vedeš na jiném zařízení (v analýze klikni na „Druhé zařízení“).</span></span><a class="btn primary" href="#/obrazovka">Otevřít</a></div>
+  ${window.DOTAZNIK?DOTAZNIK.settings(open):""}
   <details class="sec" ${!open?"open":""}><summary>Synchronizace a přihlášení</summary><div class="in">
     <h3>Google účet (Disk + Tasks)</h3>
     ${SYNC.configured()? (acc? `<p>Přihlášen: <b>${h(acc.username)}</b><br><span class="small muted">${syncTxt}${STORE.state.sync.last?" · naposledy "+new Date(STORE.state.sync.last).toLocaleString("cs-CZ"):""}${SYNC.lastError()?" · "+h(SYNC.lastError()):""}</span></p>

@@ -62,6 +62,7 @@ const RELAY={
     this.on=false;
   }
 };
+window.addEventListener("pagehide",()=>{ if(RELAY.on) RELAY.stop(); });
 window.addEventListener("hashchange",()=>{ if(RELAY.on && !/^#\/(analyza|obrazovka)/.test(location.hash)) RELAY.stop(); });
 window.addEventListener("message",e=>{
   if(e.origin!==location.origin) return;
@@ -70,6 +71,7 @@ window.addEventListener("message",e=>{
   if(m.type==="ovbf:bc"){ RELAY.send(m.m); return; }
   if(m.type==="ovbf:remote"){ if(m.on) RELAY.start("p"); else RELAY.stop(); return; }
   const p=STORE.person(curId); if(!p) return;
+  if(m.type==="ovbf:c"){ cAct(p, m, f); return; }
   if(m.type==="ovbf:ready"){
     const age=p.birthDate? Math.floor((Date.now()-new Date(p.birthDate))/31557600000) : "";
     f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !p.analyza}, location.origin);
@@ -83,5 +85,23 @@ window.addEventListener("message",e=>{
     STORE.touch(p);
   }
 });
+/* Varianta C: odkaz na dotazník před schůzkou (js/dotaznik.js) */
+function cState(p, extra){
+  const q=p.dotaznik||null, D_=window.DOTAZNIK;
+  return Object.assign({type:"ovbf:cstate", cfg:!!(D_&&D_.configured()), osl:(q&&q.osl)||p.firstName||"", phone:(p.phone||"").replace(/\s/g,""),
+    q:q? {status:q.status, created:q.created, answeredAt:q.answeredAt||"", takenAt:q.takenAt||""} : null,
+    link:q&&q.t&&D_&&D_.configured()? D_.link(q.t) : "", sms:q&&q.t&&D_&&D_.configured()? D_.sms(p, q.osl) : ""}, extra||{});
+}
+async function cAct(p, m, f){
+  const send=x=>f.contentWindow.postMessage(cState(p, x), location.origin);
+  try{
+    if(m.a==="settings"){ location.hash="#/nastaveni/dotaznik"; return; }
+    if(m.a==="state"){ send(); if(p.dotaznik&&["čeká","vyplněno"].includes(p.dotaznik.status)&&DOTAZNIK.configured()) m={a:"check"}; else return; }
+    if(m.a==="create"){ send({busy:"Vytvářím odkaz…"}); const q=await DOTAZNIK.create(p, String(m.osl||"").slice(0,40)); q.osl=String(m.osl||""); STORE.touch(p); send(); return; }
+    if(m.a==="check"){ send({busy:"Kontroluji odpovědi…"}); const j=await DOTAZNIK.check(p); send({data:j&&j.done&&j.data? j.data : null}); return; }
+    if(m.a==="taken"){ await DOTAZNIK.taken(p); send(); return; }
+    if(m.a==="drop"){ if(p.dotaznik){ try{ await DOTAZNIK.taken(p); }catch(e){} p.dotaznik=null; STORE.touch(p); } send(); return; }
+  }catch(e){ send({err:e.message||String(e)}); }
+}
 window.FORMS=FORMS;
 })();

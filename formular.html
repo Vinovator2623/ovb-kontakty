@@ -284,7 +284,7 @@ button.wimg{padding:0}
   <div class="vtabs">
     <button class="vtab" id="vA" onclick="setV('A')"><b>A · Obojí v jednom</b><span>Jedno zařízení, přepínač Klient / Poradce</span></button>
     <button class="vtab" id="vB" onclick="setV('B')"><b>B · Rozdělené obrazovky</b><span>Ty píšeš, klient se dívá na druhou obrazovku</span></button>
-    <button class="vtab" id="vC" onclick="setV('C')"><b>C · Klient vyplní předem</b><span>Zatím jen ukázka, odesílání se připravuje</span></button>
+    <button class="vtab" id="vC" onclick="setV('C')"><b>C · Klient vyplní předem</b><span>Pošleš odkaz, klient vyplní na mobilu</span></button>
   </div>
 </header>
 <div id="app"></div>
@@ -369,7 +369,7 @@ function retire(){
 const wm=w=>(+w.kolik||0)/Math.max(1,(+w.kdy||1)*12);
 
 /* ---------- akce ---------- */
-window.setV=v=>{S.v=v;render()};
+window.setV=v=>{S.v=v;render();if(v==='C'&&window.parent!==window&&!KLIENT)parent.postMessage({type:'ovbf:c',a:'state'},location.origin)};
 window.setMode=m=>{S.mode=m;render()};
 window.go=i=>{S.ch=Math.max(0,Math.min(CH.length-1,i));S.showW=false;S.pop=-1;render()};
 window.S_ch=()=>S.ch;
@@ -719,11 +719,11 @@ window.cs=s=>{S.c.step=s;render()};
 window.ca=k=>{const a=S.c.areas,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);render()};
 window.cm=i=>{const t=SML[i],a=S.c.sml,j=a.indexOf(t);j<0?a.push(t):a.splice(j,1);render()};
 window.cv_=(k,el)=>{S.c.v[k]=el.value};
-window.send=()=>{S.c.sent=true;S.c.step=5;render()};
-window.take=()=>{const v=S.c.v;S.prio={};S.c.areas.forEach((k,i)=>S.prio[k]=i+1);S.pre={};for(const k in v)if(v[k]!==''){S.d[k]=+v[k];S.pre[k]=1}S.v='A';S.ch=2;S.mode='poradce';render();window.scrollTo(0,0)};
+window.send=()=>{if(window.parent===window)S.c.sent=true;S.c.step=5;render()};
+window.take=()=>{if(window.parent!==window){if(S.c.pozn)S.notes.prio=(S.notes.prio?S.notes.prio+'\n':'')+'Klient v dotazníku: '+S.c.pozn;parent.postMessage({type:'ovbf:c',a:'taken'},location.origin)}const v=S.c.v;S.prio={};S.c.areas.forEach((k,i)=>S.prio[k]=i+1);S.pre={};for(const k in v)if(v[k]!==''){S.d[k]=+v[k];S.pre[k]=1}S.v='A';S.ch=2;S.mode='poradce';render();window.scrollTo(0,0)};
 function phone(){
   const s=S.c.step,v=S.c.v,ci=(k,l)=>`<label for="c_${k}">${l}</label><input id="c_${k}" type="number" inputmode="numeric" value="${esc(v[k])}" oninput="cv_('${k}',this)">`;
-  const T=[['Dobrý den, Jano','Než se potkáme, odpovězte mi prosím na pár otázek. Zabere to asi 5 minut a odpovědi uvidím jen já.'],['Co je pro vás důležité?','Vyberte v pořadí, jak je to pro vás důležité.'],['Příjem a výdaje','Stačí odhad, přesně to spolu projdeme.'],['Důchod','Jak si představujete stáří.'],['Jaké smlouvy už máte?','Zaškrtněte, co máte. Podrobnosti spolu probereme na schůzce.'],['Děkuji!','Odpovědi mám. Těším se na naši schůzku.']];
+  const T=[[window.parent!==window&&S.cr&&S.cr.osl?'Dobrý den, '+esc(S.cr.osl):'Dobrý den, Jano','Než se potkáme, odpovězte mi prosím na pár otázek. Zabere to asi 5 minut a odpovědi uvidím jen já.'],['Co je pro vás důležité?','Vyberte v pořadí, jak je to pro vás důležité.'],['Příjem a výdaje','Stačí odhad, přesně to spolu projdeme.'],['Důchod','Jak si představujete stáří.'],['Jaké smlouvy už máte?','Zaškrtněte, co máte. Podrobnosti spolu probereme na schůzce.'],['Děkuji!','Odpovědi mám. Těším se na naši schůzku.']];
   let b='';
   if(s==0)b=`<div style="text-align:center;margin-top:24px"><img src="${LOGOS._profifp}" alt="ProfiFP" style="height:46px"></div><div style="text-align:center;margin-top:18px;${cv('blue')}"><svg viewBox="0 0 64 64" style="width:100px;height:100px"><use href="#i-target"/></svg></div>`;
   if(s==1)b=`<div class="pick">${AREAS.map(([k,t,i,c])=>{const p=S.c.areas.indexOf(k);return `<button class="${p>=0?'on':''}" onclick="ca('${k}')">${ico(i,c)}<span>${p>=0?'<b>'+(p+1)+'.</b> ':''}${t}</span></button>`}).join('')}</div>`;
@@ -734,16 +734,39 @@ function phone(){
   const f=s==5?'':`<div class="pf">${s>0?`<button class="btn" onclick="cs(${s-1})">Zpět</button>`:''}${s<4?`<button class="btn pri" onclick="cs(${s+1})">${s==0?'Začít':'Další'}</button>`:`<button class="btn pri" onclick="send()">Odeslat</button>`}</div>`;
   return `<div class="phone"><div class="scr"><div class="ph"><small>${esc(S.me.name)}${S.me.name?" · ":""}finanční poradce</small><h2 style="font-size:24px;margin-top:4px">${T[s][0]}</h2><p style="margin:4px 0 0;font-size:14px">${T[s][1]}</p><div class="dots">${[1,2,3,4].map(i=>`<i class="${s>=i?'on':''}"></i>`).join('')}</div></div><div class="pb">${b}</div>${f}</div></div>`;
 }
+function cPanel(){
+  const r=S.cr||{},q=r.q,dt=x=>x?new Date(x).toLocaleDateString('cs-CZ'):'';
+  const msg=(r.busy?`<p class="empty" style="margin:8px 0 0">${esc(r.busy)}</p>`:'')+(r.err?`<p style="color:var(--coral);margin:8px 0 0">${esc(r.err)}</p>`:'');
+  if(!S.cr)return `<div class="ib"><p class="empty" style="margin:0">Načítám…</p></div>`;
+  if(!r.cfg)return `<div class="ib"><h3 style="margin:0 0 6px">Nejdřív nastav dotazník</h3><p style="margin:0 0 10px">Jednorázově asi 5 minut: skript pod tvým Google účtem, přes který klient odpovídá.</p><button class="btn pri" onclick="cA('settings')">Otevřít nastavení</button></div>`;
+  if(r.data){const d=r.data.d||{};S.c.areas=d.areas||[];S.c.sml=d.sml||[];S.c.pozn=d.pozn||'';S.c.v={};for(const k of ['prijem','vydaje','zavazky','vek','duchod','nasporeno'])S.c.v[k]=d.v&&d.v[k]!==''&&d.v[k]!=null?String(d.v[k]):'';S.c.sent=true;r.data=null;}
+  if(q&&q.status==='vyplněno'&&S.c.sent){const v=S.c.v,f=k=>fmt(v[k]===''?NaN:+v[k]),ar=S.c.areas.map((k,i)=>(i+1)+'. '+(AREAS.find(a=>a[0]==k)||[0,k])[1]).join(', ');
+    return `<div class="ib"><span class="badge">Vyplnil(a) ${dt(q.answeredAt)}</span><h3 style="margin:8px 0">${esc(S.who||'')}</h3><table>
+    <tr><td>Priority</td><td class="r" style="white-space:normal">${esc(ar)||'–'}</td></tr><tr><td>Čistý příjem</td><td class="r">${f('prijem')}</td></tr><tr><td>Výdaje měsíčně</td><td class="r">${f('vydaje')}</td></tr><tr><td>Závazky</td><td class="r">${f('zavazky')}</td></tr><tr><td>Důchod</td><td class="r">${v.vek?esc(v.vek)+' let':'–'} · ${f('duchod')}</td></tr><tr><td>Naspořeno</td><td class="r">${f('nasporeno')}</td></tr><tr><td>Smlouvy</td><td class="r" style="white-space:normal">${esc(S.c.sml.join(', '))||'–'}</td></tr>${S.c.pozn?`<tr><td>Napsal(a)</td><td class="r" style="white-space:normal">${esc(S.c.pozn)}</td></tr>`:''}</table>
+    <p style="margin:12px 0 0"><button class="btn pri" onclick="take()">Otevřít analýzu s předvyplněnými údaji</button></p><p style="font-size:13px;color:var(--muted);margin:8px 0 0">Po převzetí se odpovědi ze skriptu smažou. Předvyplněná pole budou oranžová, ať víš, co si ověřit.</p>${msg}</div>`}
+  if(q&&q.status==='čeká'||q&&q.status==='vyplněno'){const sms=r.phone?`sms:${encodeURIComponent(r.phone)}?&body=${encodeURIComponent(r.sms)}`:`sms:?&body=${encodeURIComponent(r.sms)}`;
+    return `<div class="ib"><span class="badge">${q.status==='vyplněno'?'Vyplněno':'Čeká na vyplnění'} · odkaz z ${dt(q.created)}</span>
+    <label for="cLink" style="margin-top:10px">Odkaz</label><input id="cLink" readonly value="${esc(r.link)}" onclick="this.select()">
+    <div class="pf" style="flex-wrap:wrap;padding:10px 0 0"><button class="btn pri" onclick="cCopy('sms')">Kopírovat SMS</button><a class="btn" style="text-decoration:none" href="${esc(sms)}" target="_top">📱 Poslat SMS</a><button class="btn" onclick="cCopy('link')">Kopírovat odkaz</button><button class="btn" onclick="cA('check')">Zkontrolovat odpovědi</button></div>
+    <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Odkaz patří jen tomuto klientovi. <a href="#" onclick="cA('drop');return false">Zrušit odkaz</a></p>${msg}</div>`}
+  return `<div class="ib">${q&&q.status==='převzato'?`<p style="margin:0 0 8px">✓ Odpovědi převzaty ${dt(q.takenAt)}.</p>`:''}${q&&q.status==='neplatný'?`<p style="margin:0 0 8px">Předchozí odkaz už neplatí.</p>`:''}
+    <label for="cOsl">Oslovení v dotazníku</label><input id="cOsl" value="${esc(r.osl||'')}" placeholder="např. Terezo">
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 10px">Klient uvidí „Dobrý den, …“. Napiš v 5. pádě, jak ho oslovuješ.</p>
+    <button class="btn pri" onclick="cA('create',{osl:document.getElementById('cOsl').value})">Vytvořit odkaz pro klienta</button>${msg}</div>`;
+}
+window.cA=(a,x)=>{if(S.cr){S.cr.err='';S.cr.busy=''}parent.postMessage(Object.assign({type:'ovbf:c',a},x||{}),location.origin)};
+window.cCopy=async w=>{const r=S.cr||{};try{await navigator.clipboard.writeText(w==='sms'?r.sms:r.link);S.cr.busy=w==='sms'?'SMS zkopírována, vlož ji do zprávy.':'Odkaz zkopírován.'}catch(e){const i=document.getElementById('cLink');if(i){i.select();document.execCommand('copy')}S.cr.busy='Zkopírováno.'}render()};
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const m=e.data||{};if(m.type!=='ovbf:cstate')return;S.cr=m;if(!m.q||m.q.status!=='vyplněno')S.c.sent=false;if(S.v==='C')render()});
 function viewC(){
   const v=S.c.v,f=k=>fmt(v[k]===''?NaN:+v[k]),ar=S.c.areas.map((k,i)=>(i+1)+'. '+AREAS.find(a=>a[0]==k)[1]).join(', ');
-  const inbox=S.c.sent?`<div class="ib"><span class="badge">Vyplnila předem · dnes</span><h3 style="margin:8px 0">Jana Dvořáková</h3><table>
-   <tr><td>Priority</td><td class="r" style="white-space:normal">${ar||'–'}</td></tr><tr><td>Čistý příjem</td><td class="r">${f('prijem')}</td></tr><tr><td>Výdaje měsíčně</td><td class="r">${f('vydaje')}</td></tr><tr><td>Závazky</td><td class="r">${f('zavazky')}</td></tr><tr><td>Důchod</td><td class="r">${v.vek?esc(v.vek)+' let':'–'} · ${f('duchod')}</td></tr><tr><td>Naspořeno</td><td class="r">${f('nasporeno')}</td></tr><tr><td>Smlouvy</td><td class="r" style="white-space:normal">${S.c.sml.join(', ')||'–'}</td></tr></table>
+  const inbox=S.c.sent?`<div class="ib"><span class="badge">Vyplnila předem · dnes</span><h3 style="margin:8px 0">${esc(S.who||'Jana Dvořáková')}</h3><table>
+   <tr><td>Priority</td><td class="r" style="white-space:normal">${ar||'–'}</td></tr><tr><td>Čistý příjem</td><td class="r">${f('prijem')}</td></tr><tr><td>Výdaje měsíčně</td><td class="r">${f('vydaje')}</td></tr><tr><td>Závazky</td><td class="r">${f('zavazky')}</td></tr><tr><td>Důchod</td><td class="r">${v.vek?esc(v.vek)+' let':'–'} · ${f('duchod')}</td></tr><tr><td>Naspořeno</td><td class="r">${f('nasporeno')}</td></tr><tr><td>Smlouvy</td><td class="r" style="white-space:normal">${esc(S.c.sml.join(', '))||'–'}</td></tr>${S.c.pozn?`<tr><td>Napsal(a)</td><td class="r" style="white-space:normal">${esc(S.c.pozn)}</td></tr>`:''}</table>
    <p style="margin:12px 0 0"><button class="btn pri" onclick="take()">Otevřít analýzu s předvyplněnými údaji</button></p><p style="font-size:13px;color:var(--muted);margin:8px 0 0">Předvyplněná pole budou v analýze oranžová, ať víš, co si ověřit.</p></div>`
    :`<div class="ib"><h3 style="margin:0 0 6px">Jana Dvořáková</h3><p class="empty" style="margin:0">Čekám, až Jana vyplní dotazník. Vyplň ho za ni vlevo a odešli.</p></div>`;
   return `<div class="cflow"><div>${phone()}</div><div><h2 style="font-size:24px">Jak to funguje</h2>
-   <div class="flow"><div><b>1. Pošleš odkaz</b>SMS šablonou z karty klienta</div><div><b>2. Klient vyplní</b>na mobilu, bez přihlášení</div><div><b>3. Tvůj Disk</b>odpovědi se uloží k tobě</div><div><b>4. Aplikace</b>přiřadí je ke kontaktu</div></div>
-   <div class="inbox">${tbar('V aplikaci · karta klienta')}${inbox}</div>
-   <p style="font-size:13px;color:var(--muted);margin-top:12px">Technicky: odkaz povede na malý formulář běžící pod tvým Google účtem (Google Apps Script). Odpovědi se zapíšou do souboru na tvém Disku, žádný cizí server. Každý odkaz patří jednomu člověku.</p></div></div>`;
+   <div class="flow"><div><b>1. Pošleš odkaz</b>SMS šablonou z karty klienta</div><div><b>2. Klient vyplní</b>na mobilu, bez přihlášení</div><div><b>3. Tvůj Google účet</b>odpovědi čekají u tebe</div><div><b>4. Aplikace</b>přiřadí je ke kontaktu</div></div>
+   <div class="inbox">${tbar(window.parent!==window?'Odkaz pro klienta':'V aplikaci · karta klienta')}${window.parent!==window?cPanel():inbox}</div>
+   <p style="font-size:13px;color:var(--muted);margin-top:12px">${window.parent!==window?'Vlevo vidíš, jak dotazník vypadá u klienta. ':''}Technicky: odkaz povede na malý formulář běžící pod tvým Google účtem (Google Apps Script). Odpovědi se uloží pod tvým účtem, žádný cizí server, a po převzetí do aplikace se smažou. Každý odkaz patří jednomu člověku.</p></div></div>`;
 }
 function kBtn(){return `<button class="btn" onclick="openK()" title="Otevře klientskou obrazovku v novém okně: pro monitor, TV nebo sdílení přes Zoom">📺 Okno pro klienta${S.kOn?' <span style="color:var(--green)">●</span>':''}</button>`+(framed?`<button class="btn${S.rOn?' pri':''}" onclick="remoteK()" title="Klientská obrazovka na tvém druhém zařízení (tablet, PC) přes Google Disk">📱 Druhé zařízení${S.rOn?' ✕':''}</button>`:'')}
 function kBtnB(){return framed?`<div class="cap" style="padding-top:0"><button class="btn${S.rOn?' pri':''}" onclick="remoteK()">📱 ${S.rOn?'Ukončit druhé zařízení':'Na druhém zařízení (tablet, PC)'}</button>${S.rOn?' '+esc(S.rMsg||''):''}</div>`:''}
@@ -762,7 +785,7 @@ function live(){
 }
 
 /* ---------- druhá obrazovka (varianta B): synchronizace oken ---------- */
-const LOCAL=['v','mode','ready','kOn','kGot','c','rOn','rMsg'];
+const LOCAL=['v','mode','ready','kOn','kGot','c','rOn','rMsg','cr'];
 const framed=window.parent!==window;
 let BC=null;try{BC=new BroadcastChannel('ovbf-b')}catch(e){}
 let applying=false,bcT;
