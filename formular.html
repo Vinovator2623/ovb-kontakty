@@ -320,7 +320,7 @@ const SML=['Životní pojištění','Penzijní spoření','Stavební spoření',
 const PENSION={zv:4900,rh1:21546,rh2:195868,band2:26,vychovne:500};
 const band1=R=>Math.max(90,99-Math.max(0,R-2026)), pctYear=R=>Math.max(1.45,1.495-0.005*Math.max(0,R-2026));
 const retireAge=by=>{if(by<=1965)return 65;return 65+Math.floor(Math.min(24,by-1965)/12)};
-const S={v:'A',mode:'poradce',ch:0,ovb:false,rev:{trh:{},jak:{}},rk:'',pop:-1,txt:{},me:{name:'Vít Novotný',role:'finanční poradce, tým ProfiFP v OVB Allfinanz',items:'5 let praxe ve finančním poradenství\nCertifikace ČNB: pojištění, investice, úvěry a penze\nMou zásadou je postupovat vždy férově a profesionálně\nKaždému klientovi se ozvu aspoň jednou ročně a projdeme, co je potřeba změnit'},prio:{prijmy:1,penze:2,bydleni:3},pre:{},rec:{},notes:{},showW:false,
+const S={v:'A',mode:'poradce',ch:0,ovb:false,rev:{trh:{},jak:{}},rk:'',pop:-1,txt:{},me:{name:'',role:'finanční poradce, tým ProfiFP v OVB Allfinanz',items:'5 let praxe ve finančním poradenství\nCertifikace ČNB: pojištění, investice, úvěry a penze\nMou zásadou je postupovat vždy férově a profesionálně\nKaždému klientovi se ozvu aspoň jednou ročně a projdeme, co je potřeba změnit'},prio:{prijmy:1,penze:2,bydleni:3},pre:{},rec:{},notes:{},showW:false,
  d:{kdo:'Kamarád z banky, naposledy před 3 lety',prof:'Účetní',typ:'zaměstnanec',prijem:32000,vydaje:21000,zavazky:1800000,pn:8000,inv:10000,tn:2500000,zo:800000,dp:0,smrt:2000000,rozp:1500,age:32,vek:65,duchod:25000,nasporeno:40000,mesicne:1500,rateS:6,rateP:2.5,payY:23,by:1994,pnAdd:0,dpAdd:0,bydli:'nájem',bydNaklad:12000,hypoZust:0,hypoUrok:'',fixDo:'',bydCena:4500000,bydKdy:3,bydVlastni:300000,bydSazba:4.5,bydLet:30,rDeti:5,rezerva:45000,volne:100000,infl:2.5,rUcet:3,rInv:6,invLet:15,nemHod:0,vybHod:600000,majRok:2019,ins:'',kids:0,penOv:''},
  w:[{n:'Dovolená u moře',kdy:1,kolik:60000},{n:'Auto',kdy:5,kolik:250000}],
  kids:[{n:'Tom',vek:4,cv:18,cil:400000,mam:20000}],
@@ -719,9 +719,9 @@ function phone(){
   if(s==2)b=ci('prijem','Čistý příjem měsíčně (Kč)')+ci('vydaje','Kolik měsíčně utratíte (Kč)')+ci('zavazky','Hypotéka a úvěry, zbývá splatit (Kč)');
   if(s==3)b=ci('vek','V kolika letech chcete do důchodu')+ci('duchod','Kolik chcete mít měsíčně (Kč, dnešní ceny)')+ci('nasporeno','Kolik už máte naspořeno (Kč)');
   if(s==4)b=`<div class="pick">${SML.map((t,i)=>`<button class="${S.c.sml.includes(t)?'on':''}" onclick="cm(${i})"><span>${S.c.sml.includes(t)?'✓ ':''}${t}</span></button>`).join('')}</div>`;
-  if(s==5)b=`<div style="text-align:center;margin-top:30px"><svg viewBox="0 0 20 20" style="width:96px;height:96px;--c:var(--green)"><use href="#i-check"/></svg><p style="margin-top:14px">Vít Novotný<br><span style="color:var(--muted);font-size:13px">finanční poradce ProfiFP</span></p></div>`;
+  if(s==5)b=`<div style="text-align:center;margin-top:30px"><svg viewBox="0 0 20 20" style="width:96px;height:96px;--c:var(--green)"><use href="#i-check"/></svg><p style="margin-top:14px">${esc(S.me.name)}<br><span style="color:var(--muted);font-size:13px">finanční poradce ProfiFP</span></p></div>`;
   const f=s==5?'':`<div class="pf">${s>0?`<button class="btn" onclick="cs(${s-1})">Zpět</button>`:''}${s<4?`<button class="btn pri" onclick="cs(${s+1})">${s==0?'Začít':'Další'}</button>`:`<button class="btn pri" onclick="send()">Odeslat</button>`}</div>`;
-  return `<div class="phone"><div class="scr"><div class="ph"><small>Vít Novotný · finanční poradce</small><h2 style="font-size:24px;margin-top:4px">${T[s][0]}</h2><p style="margin:4px 0 0;font-size:14px">${T[s][1]}</p><div class="dots">${[1,2,3,4].map(i=>`<i class="${s>=i?'on':''}"></i>`).join('')}</div></div><div class="pb">${b}</div>${f}</div></div>`;
+  return `<div class="phone"><div class="scr"><div class="ph"><small>${esc(S.me.name)}${S.me.name?" · ":""}finanční poradce</small><h2 style="font-size:24px;margin-top:4px">${T[s][0]}</h2><p style="margin:4px 0 0;font-size:14px">${T[s][1]}</p><div class="dots">${[1,2,3,4].map(i=>`<i class="${s>=i?'on':''}"></i>`).join('')}</div></div><div class="pb">${b}</div>${f}</div></div>`;
 }
 function viewC(){
   const v=S.c.v,f=k=>fmt(v[k]===''?NaN:+v[k]),ar=S.c.areas.map((k,i)=>(i+1)+'. '+AREAS.find(a=>a[0]==k)[1]).join(', ');
@@ -752,7 +752,7 @@ const DEF={typ:'zaměstnanec',bydli:'nájem',vek:65,rateS:6,rateP:2.5,payY:23,rD
 function blank(m){for(const k in S.d)S.d[k]=DEF[k]!==undefined?DEF[k]:(typeof S.d[k]=='number'?'':'');if(m.age)S.d.age=m.age;if(m.by)S.d.by=m.by;S.w=[];S.kids=[];S.prio={};for(const k in S.maj)S.maj[k]='neví';S.notes={};S.rec={}}
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.type!=='ovbf:init')return;
  S.who=m.name||'';if(m.state){KEEP.forEach(k=>{if(m.state[k]!==undefined)S[k]=m.state[k]})}else if(!m.demo)blank(m);
- if(m.me)S.me=m.me;S.ready=true;render()});
+ if(m.me)S.me=Object.assign({},S.me,m.me);S.ready=true;render()});
 if(inApp){document.documentElement.classList.add('inapp');parent.postMessage({type:'ovbf:ready'},location.origin)}else S.ready=true;
 render();
 }

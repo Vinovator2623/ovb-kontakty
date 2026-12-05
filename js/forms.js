@@ -19,7 +19,7 @@ window.addEventListener("message",e=>{
   const m=e.data||{}, p=STORE.person(curId); if(!p) return;
   if(m.type==="ovbf:ready"){
     const age=p.birthDate? Math.floor((Date.now()-new Date(p.birthDate))/31557600000) : "";
-    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||null, demo:!!window.PREVIEW && !p.analyza}, location.origin);
+    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !p.analyza}, location.origin);
   }
   if(m.type==="ovbf:save" && m.state){
     const st=m.state;
