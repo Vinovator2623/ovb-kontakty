@@ -44,7 +44,9 @@ function navod(){
   ${S("namitky","Námitky",`<ul>
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
     <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>
-    <li><b>+ Vlastní námitka</b> přidá tvoji. Námitky, které nepoužíváš, můžeš skrýt.</li></ul>`)}
+    <li><b>+ Vlastní námitka</b> přidá tvoji. Námitky, které nepoužíváš, můžeš skrýt. <b>Upravit</b> jde každá námitka, u převzatých vrátíš <b>Původní znění</b>.</li>
+    <li><b>+1</b> u námitky započítá, že ji někdo řekl: vybereš kontakt, nebo uložíš bez kontaktu. Číslo ukazuje, kolikrát jsi ji slyšel, v rozkliknuté námitce vidíš, kdo ji namítl. <b>Řadit podle četnosti</b> dá nejčastější nahoru.</li>
+    <li>Na kartě kontaktu je blok <b>Námitky</b>: + Přidat námitku vybere ze seznamu nebo vytvoří novou a započítá se do četnosti.</li></ul>`)}
   ${S("analyza","Analýza u klienta",`<ul>
     <li>Na kartě klienta klikni na <b>📝 Analýza</b>. Vše se ukládá ke klientovi, příště pokračuješ, kde jsi skončil.</li>
     <li><b>A · Obojí v jednom</b>: jedno zařízení, přepínač <b>Klient / Poradce</b>. Klient vidí jen obrázky, ty i tahák a poznámky.</li>

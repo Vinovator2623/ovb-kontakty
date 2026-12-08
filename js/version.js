@@ -1,6 +1,10 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.8", date:"2026-12-08", items:[
+    "Námitky: tlačítko +1 počítá, kolikrát jsi námitku slyšel (s kontaktem, nebo bez něj). Řazení podle četnosti a u námitky vidíš, kdo ji namítl.",
+    "Námitky jde upravovat, i ty převzaté. Původní znění se dá vrátit.",
+    "Na kartě kontaktu je blok Námitky: vybereš námitku ze seznamu nebo vytvoříš novou, započítá se do četnosti."]},
   {v:"3.7", date:"2026-12-05", items:[
     "Analýza u klienta: interaktivní formulář (varianta A jedno zařízení, B dvě obrazovky, C klient vyplní předem), graf života, priority a cíle. Ukládá se ke klientovi.",
     "Analýza: okno pro klienta na druhý monitor, TV nebo do Zoomu a obrazovka pro klienta na druhém zařízení (Nastavení → Obrazovka pro klienta).",

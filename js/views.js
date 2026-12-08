@@ -258,7 +258,7 @@ function personOverview(p){
     <div class="row"><input id="histTxt" class="grow" placeholder="např. volal jsem, nezvedá"><button class="btn" data-act="histAdd">Přidat</button></div>
   </section></div>
   <div class="grid g2">${EXTRA.refBox(p)}${EXTRA.serviceBox(p)}</div>
-  <div class="grid g2 hgrid">${GROW.personBoxes(p)}</div>`;
+  <div class="grid g2 hgrid">${GROW.personBoxes(p)}${OBJ.personBox(p)}</div>`;
 }
 function personPortfolio(p){
   const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
@@ -328,6 +328,7 @@ function osobaBind(id){
   const $=s=>document.querySelector(s);
   document.querySelectorAll("[data-ptab]").forEach(b=>b.onclick=()=>{ personTab=b.dataset.ptab; APP.render(); });
   GROW.bindPerson(p);
+  OBJ.bindPerson(p);
   const act=(name,fn)=>document.querySelectorAll(`[data-act="${name}"]`).forEach(b=>b.onclick=fn);
   act("edit",()=>APP.personForm(p));
   EXTRA.bindPerson(p);
