@@ -1,6 +1,36 @@
 {
-"updated": "2026-12-08T16:51:43+00:00",
+"updated": "2026-12-09T02:43:51+00:00",
 "items": [
+{
+"t": "Nižší poplatek nemusí přinést vyšší výnos, říká šéf investiční firmy",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doplnkove-penzijni-sporeni/500649-nizsi-poplatek-nemusi-prinest-vyssi-vynos-rika-sef-investicni-firmy",
+"d": "2026-12-09"
+},
+{
+"t": "Obrat na hypotečním trhu? Osm měsíců zdražování ukončil tah jedné z velkých bank",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/reality-a-stavebnictvi/obrat-na-hypotecnim-trhu-osm-mesicu-zdrazovani-ukoncil-tah-jedne-z-velkych-bank-1437917",
+"d": "2026-12-08"
+},
+{
+"t": "Proud zakázek téměř vyschl. Projektanti si stěžují na úbytek zakázek na železnici",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/doprava/proud-zakazek-temer-vyschl-projektanti-si-stezuji-na-ubytek-zakazek-na-zeleznici.A261208_161608_eko-doprava_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-08"
+},
+{
+"t": "Významný německý výrobce autodílů zkrátí pracovní dobu a sníží i mzdy",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/krize-automobilek-schaeffler-chce-kratit-pracovni-dobu-a-mzdy.A261208_194308_eko-zahranicni_lupr#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-08"
+},
+{
+"t": "Přibližování Česka k vyspělejším státům může paradoxně zlevnit státní dluhopisy",
+"src": "E15",
+"url": "https://www.e15.cz/nazory-a-analyzy/priblizovani-ceska-k-vyspelejsim-statum-muze-paradoxne-zlevnit-statni-dluhopisy-1437860",
+"d": "2026-12-08"
+},
 {
 "t": "Pošta ruší dobírkové složenky. U zásilek do ciziny přibude povinnost",
 "src": "Peníze.cz",
@@ -86,21 +116,9 @@
 "d": "2026-12-08"
 },
 {
-"t": "Češi se dostávají do dluhové pasti. Nový průzkum ukazuje, která generace si půjčuje nejrizikověji",
-"src": "E15",
-"url": "https://www.e15.cz/ekonomika/cesi-se-dostavaji-do-dluhove-pasti-novy-pruzkum-ukazuje-ktera-generace-si-pujcuje-nejrizikoveji-1437901",
-"d": "2026-12-08"
-},
-{
 "t": "Banka má být jednoduchá a srozumitelná, říká Hana Libecajtová z KB",
 "src": "iDNES",
 "url": "https://www.idnes.cz/zpravy/mediahub/hana-libecajtova-komercni-banka-rozhovor.A261202_093000_mediahub_jpl#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-08"
-},
-{
-"t": "Kolik dostanete v novém roce? Spočítejte si čistou mzdu 2027",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/mzda-a-plat/501078-kolik-dostanete-v-novem-roce-spocitejte-si-cistou-mzdu-2027",
 "d": "2026-12-08"
 },
 {
@@ -113,12 +131,6 @@
 "t": "Omdlela v práci a vážně se zranila. Firma odmítla platit, Nejvyšší soud zasáhl",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/omdlela-v-praci-a-vazne-se-zranila-firma-odmitla-platit-nejvyssi-soud-zasahl/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-07"
-},
-{
-"t": "Audi chystá další masivní propouštění. Také chce o pětinu snížit mzdy",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/automobilka-audi-zruseni-12500-pracovnich-mist.A261207_173954_eko-zahranicni_sile#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-07"
 },
 {
@@ -168,18 +180,6 @@
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/cestovani-v-evropske-unii-cekaji-zmeny-kompletni-prehled-novinek/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-12-04"
-},
-{
-"t": "Dcery se s otcem samy dohodly na výživném. Soud ale nesměl obejít matku",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/dcery-se-s-otcem-samy-dohodly-na-vyzivnem-soud-ale-nesmel-obejit-matku/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-03"
-},
-{
-"t": "Sýrie nesplatí dluhy vůči Íránu a Rusku, řekl tamní ministr financí",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/syrie-nesplati-dluhy-vuci-iranu-a-rusku-rekl-tamni-ministr-financi-380187",
-"d": "2026-12-03"
 }
 ]
 }
