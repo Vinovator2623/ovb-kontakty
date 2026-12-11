@@ -1,10 +1,148 @@
 {
-"updated": "2026-12-11T00:19:20+00:00",
+"updated": "2026-12-11T16:31:35+00:00",
 "items": [
 {
-"t": "Překonat index. Jak investují dva Češi, které kopírují tisíce lidí",
+"t": "Vyjednávání o rozpočtu USA provází výhrůžky o stažení vojáků z Evropy",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/svet/vyjednavani-o-rozpoctu-usa-provazi-vyhruzky-o-stazeni-vojaku-z-evropy-380402",
+"d": "2026-12-11"
+},
+{
+"t": "Superdávka komplikuje život klientům sociálních služeb. Někteří přišli o bydlení",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/regiony/superdavka-komplikuje-zivot-klientum-socialnich-sluzeb-nekteri-prisli-o-bydleni-380378",
+"d": "2026-12-11"
+},
+{
+"t": "Ceny pohonných hmot na třetí adventní víkend a pondělí",
 "src": "Peníze.cz",
-"url": "https://www.penize.cz/investice/500791-prekonat-index-jak-investuji-dva-cesi-ktere-kopiruji-tisice-lidi",
+"url": "https://www.penize.cz/doprava/501330-ceny-pohonnych-hmot-na-treti-adventni-vikend-a-pondeli",
+"d": "2026-12-11"
+},
+{
+"t": "Ve Volvu se schyluje k mimořádnému oznámení. Akcie automobilky se propadly na historické dno",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/cesky-a-evropsky-autoprumysl/ve-volvu-se-schyluje-k-mimoradnemu-oznameni-akcie-automobilky-se-propadly-na-historicke-dno-1438017",
+"d": "2026-12-11"
+},
+{
+"t": "Česká spořitelna zvýšila úroky na spořicích účtech. Vyšší zhodnocení dostanou tyto tři skupiny klientů",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/banky-a-ucty/ceska-sporitelna-zvysila-uroky-na-sporicich-uctech-vyssi-zhodnoceni-dostanou-tyto-tri-skupiny-klientu-1438013",
+"d": "2026-12-11"
+},
+{
+"t": "Povýšení mezi ekonomickou elitu s hořkou příchutí. Přesun v indexu JPMorgan může Česku zdražit státní dluh",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/burzy-a-trhy/povyseni-mezi-ekonomickou-elitu-s-horkou-prichuti-presun-v-indexu-jpmorgan-muze-cesku-zdrazit-statni-dluh-1438008",
+"d": "2026-12-11"
+},
+{
+"t": "Vinted roky účtoval chybné poplatky za převod měny. Teď lidem vrací peníze",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/nakupy/501316-vinted-roky-uctoval-chybne-poplatky-za-prevod-meny-ted-zakaznikum-vraci-penize",
+"d": "2026-12-11"
+},
+{
+"t": "Který DIP si vybrat? Kompletní přehled 39 nabídek odhalil pět vynikajících",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/ktery-dip-si-vybrat-kompletni-prehled-39-nabidek-odhalil-pet-vynikajicich/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-11"
+},
+{
+"t": "Brigády na DPP se od ledna 2027 mění: Limit roste, srážková daň končí",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/danove-priznani/brigady-na-dpp-se-od-ledna-2027-meni-limit-roste-srazkova-dan-konci-1438003",
+"d": "2026-12-11"
+},
+{
+"t": "Spotřební daň z cigaret se zvýší dvojnásobně. Schillerová dohodu vítá",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/ministri-financi-eu-se-dohodli-na-postupnem-zvyseni-dane-z-cigaret.A261211_134058_ekonomika_tbr#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-11"
+},
+{
+"t": "Rossmann chystá vlastní lékárnu. V nabídce chce trumfnout konkurenční dm",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/nakupy/501312-rossmann-chysta-vlastni-lekarnu-v-nabidce-chce-trumfnout-konkurencni-dm",
+"d": "2026-12-11"
+},
+{
+"t": "Nizozemsko zvýšilo daň za hazardu, peníze navíc ale nepřišly",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/nizozemsko-zvysilo-dan-za-hazardu-penize-navic-ale-neprisly.A261210_161611_eko-zahranicni_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-11"
+},
+{
+"t": "Bitcoinová kauza míří k soudu. Exministr Blažek i dárce Jiřikovský stanou před senátem 12. ledna",
+"src": "E15",
+"url": "https://www.e15.cz/domaci/bitcoinova-kauza-miri-k-soudu-exministr-blazek-i-darce-jirikovsky-stanou-pred-senatem-12-ledna-1438004",
+"d": "2026-12-11"
+},
+{
+"t": "Le Penová bojuje o důvěru investorů. Inspiraci hledají v italském předobrazu",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/le-penova-bojuje-o-duveru-investoru-inspiraci-hledaji-v-italskem-predobrazu.A261211_111015_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-11"
+},
+{
+"t": "Spořicí účty: Srovnání za prosinec. Jak vysoké úrokové sazby banky aktuálně nabízejí?",
+"src": "E15",
+"url": "https://www.e15.cz/sporici-ucty-srovnani",
+"d": "2026-12-11"
+},
+{
+"t": "ČSOB o víkendu omezí online bankovnictví. V noci na neděli neprojde ani platba kartou na internetu",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/banky-a-ucty/csob-o-vikendu-omezi-online-bankovnictvi-v-noci-na-nedeli-neprojde-ani-platba-kartou-na-internetu-1438002",
+"d": "2026-12-11"
+},
+{
+"t": "Nevyřídíte nic. Jenda a ePortál ČSSZ hlásí údržbu",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501298-nevyridite-nic-jenda-a-eportal-cssz-hlasi-udrzbu",
+"d": "2026-12-11"
+},
+{
+"t": "Bez nabíjení a pořád u sebe. První banka v Česku testuje nezvyklý způsob placení",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/banky-a-ucty/bez-nabijeni-a-porad-u-sebe-prvni-banka-v-cesku-testuje-nezvykly-zpusob-placeni-1437995",
+"d": "2026-12-11"
+},
+{
+"t": "Obce konečně chystají dostupné bydlení. V plánu je přes 17 tisíc bytů",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/idnes-lounge-vystavba-byty-obce-programy-stat.A261210_184603_ekonomika_vov#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-11"
+},
+{
+"t": "Česká spořitelna zvedá úroky na spoření. Ale ne pro každého",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/sporici-ucty/500458-ceska-sporitelna-zveda-uroky-na-sporeni-ale-ne-pro-kazdeho",
+"d": "2026-12-11"
+},
+{
+"t": "Bez občanek, pasů i řidičáků. Kyberútok na vnitro ochromil služby úřadů",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/spotrebitel/501295-ministerstvo-vnitra-celi-kybernetickemu-utoku-urady-nebudou-vydavat-doklady",
+"d": "2026-12-11"
+},
+{
+"t": "Kdy se dovíte, jestli berete míň než kolegové? Poslanci rozhodli",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/mzda-a-plat/501284-jaky-plat-ma-kolega-poslanci-schvalili-konec-tajnosti-o-mzdach",
+"d": "2026-12-11"
+},
+{
+"t": "Sériový manžel neřádí jen na obrazovce. Tyhle triky v seriálu nenajdete",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/dluhy/501242-romanticti-podvodnici-nejdou-jen-po-penezich-z-obeti-delaji-bile-kone",
+"d": "2026-12-11"
+},
+{
+"t": "Hyundai investuje v Česku přes dvacet miliard korun, řekl Havlíček",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/svet/jihokorejsky-prezident-nabidl-cesku-spolupraci-v-ai-uvedl-havlicek-380391",
 "d": "2026-12-11"
 },
 {
@@ -20,93 +158,9 @@
 "d": "2026-12-10"
 },
 {
-"t": "Nvidia mění dodávky AI serverů kvůli pašování čipů do Číny. Hardware si ponechá ve svém vlastnictví",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/technologie-a-media/nvidia-meni-dodavky-ai-serveru-kvuli-pasovani-cipu-do-ciny-hardware-si-ponecha-ve-svem-vlastnictvi-1437988",
-"d": "2026-12-10"
-},
-{
-"t": "Francouzská Vinci Construction kupuje brněnskou stavební firmu OHLA ŽS za 7,2 miliardy korun",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/francouzska-vinci-construction-kupuje-brnenskou-stavebni-firmu-ohla-zs-za-7-2-miliardy-korun-1437987",
-"d": "2026-12-10"
-},
-{
-"t": "Cenu nemovitosti a její rizika teď zjistíte zdarma. Banka má novinku pro každého",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/nakup-a-prodej-nemovitosti/501290-cenu-nemovitosti-a-jeji-rizika-ted-zjistite-zdarma-banka-ma-novinku-pro-kazdeho",
-"d": "2026-12-10"
-},
-{
 "t": "Pražští zastupitelé schválili rozpočet na příští rok. Na investice půjde 40 miliard",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/regiony/hlavni-mesto-praha/prazsti-zastupitele-schvalili-rozpocet-na-pristi-rok-na-investice-pujde-40-miliard-380375",
-"d": "2026-12-10"
-},
-{
-"t": "Zemědělci se chystají na nový protest kvůli evropskému rozpočtu, bude v Bruselu",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/zemedelci-se-chystaji-na-novy-protest-kvuli-evropskemu-rozpoctu-bude-v-bruselu.A261210_115918_ekonomika_drh#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-10"
-},
-{
-"t": "Praha schválila rozpočet se schodkem 8,4 miliardy korun. Na investice půjde rekordních 40 miliard, nejvíc spolkne metro D",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/reality-a-stavebnictvi/praha-schvalila-rozpocet-se-schodkem-8-4-miliardy-korun-na-investice-pujde-rekordnich-40-miliard-nejvic-spolkne-metro-d-1437984",
-"d": "2026-12-10"
-},
-{
-"t": "Ceny pohonných hmot na pátek 11. prosince",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/doprava/501275-ceny-pohonnych-hmot-na-patek-11-prosince",
-"d": "2026-12-10"
-},
-{
-"t": "Creditas dokončila převod klientů do nového bankovnictví. Najdou v něm i investice",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/501276-creditas-dokoncila-prevod-klientu-do-noveho-bankovnictvi-najdou-v-nem-i-investice",
-"d": "2026-12-10"
-},
-{
-"t": "Česká spořitelna spustila vánoční výhody v Georgi. Láká na levnější Colours of Ostrava i bonus až 300 korun",
-"src": "E15",
-"url": "https://www.e15.cz/finexpert/banky-a-ucty/ceska-sporitelna-spustila-vanocni-vyhody-v-georgi-laka-na-levnejsi-colours-of-ostrava-i-bonus-az-300-korun-1437973",
-"d": "2026-12-10"
-},
-{
-"t": "Placení nehtem testuje první banka v Česku. Takhle má fungovat",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/501253-placeni-nehtem-testuje-prvni-banka-v-cesku-takhle-ma-fungovat",
-"d": "2026-12-10"
-},
-{
-"t": "Přivýdělek v důchodu 2027: dvojnásobné limity pro daňové přiznání a podmínky slevy",
-"src": "E15",
-"url": "https://www.e15.cz/finexpert/duchody/privydelek-v-duchodu-2027-dvojnasobne-limity-pro-danove-priznani-a-podminky-slevy-1437936",
-"d": "2026-12-10"
-},
-{
-"t": "České dráhy zdražují jízdné. O tisícovku víc si připlatí i černí pasažéři",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/ceske-drahy-zdrazeni-jizdenek-jizdni-rad-inflace-cd.A261210_124216_ekonomika_aya#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-10"
-},
-{
-"t": "Dospělí se přetahují o angličáky. Po Labubu a Pokémonech lákají sběratele Hot Wheels",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/nakupy/501248-dospeli-se-pretahuji-o-anglicaky-po-labubu-a-pokemonech-lakaji-sberatele-hot-wheels",
-"d": "2026-12-10"
-},
-{
-"t": "Čínský DeepSeek chystá burzovní debut za biliony. Jeho hodnota má během pár měsíců téměř ztrojnásobit",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/burzy-a-trhy/cinsky-deepseek-chysta-burzovni-debut-za-biliony-jeho-hodnota-ma-behem-par-mesicu-temer-ztrojnasobit-1437969",
-"d": "2026-12-10"
-},
-{
-"t": "Česko směřuje k nárazu do zdi. Důchody mohou skončit na úrovni existenčního minima, varuje Topolánek",
-"src": "E15",
-"url": "https://www.e15.cz/ekonomika/cesko-smeruje-k-narazu-do-zdi-duchody-mohou-skoncit-na-urovni-existencniho-minima-varuje-topolanek-1437962",
 "d": "2026-12-10"
 },
 {
@@ -116,27 +170,9 @@
 "d": "2026-12-10"
 },
 {
-"t": "V chystaném rozpočtu EU se škrtá. Přesto si mohou české firmy sáhnout na miliony eur",
-"src": "E15",
-"url": "https://www.e15.cz/ekonomika/v-chystanem-rozpoctu-eu-se-skrta-presto-si-mohou-ceske-firmy-sahnout-na-miliony-eur-1437909",
-"d": "2026-12-10"
-},
-{
 "t": "Dálkové odečty od ledna. Kolik zaplatí majitel bytu a co smí pronajímatel přeúčtovat",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/dalkove-odecty-od-ledna-kolik-zaplati-majitel-bytu-a-co-smi-pronajimatel-preuctovat/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-10"
-},
-{
-"t": "Okamžité platby v eurech umí přijímat další dvě banky",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/498940-okamzite-platby-v-eurech-umi-prijimat-dalsi-dve-banky",
-"d": "2026-12-10"
-},
-{
-"t": "První banka v Česku vydává v bankomatech i eura. Seznam, kde je dostanete",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/493492-prvni-banka-v-cesku-vydava-v-bankomatech-i-eura-seznam-kde-je-dostanete",
 "d": "2026-12-10"
 },
 {
@@ -144,42 +180,6 @@
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/renty-po-pracovnim-urazu-od-ledna-vzrostou-pozor-na-vypocet-zvyseni/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-12-09"
-},
-{
-"t": "Polovina zaměstnanců v eurozóně považuje AI při práci za užitečnou, uvádí ECB",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/polovina-zamestnancu-v-eurozone-povazuje-ai-pri-praci-za-uzitecnou-uvadi-ecb-380335",
-"d": "2026-12-09"
-},
-{
-"t": "Fed zvýšil úrokové sazby. Trump přes poradkyni tlačil k opačnému kroku",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/trump-tlaci-fed-ke-snizeni-urokovych-sazeb-pise-cnbc-380340",
-"d": "2026-12-09"
-},
-{
-"t": "Platím nájem, tak ať se majitel stará? Velký omyl. Jak nepřijít o peníze",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/platim-najem-tak-at-se-majitel-stara-velky-omyl-jak-neprijit-o-penize/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-09"
-},
-{
-"t": "Češi od europarlamentu očekávají řešení inflace či obrany, ukázal průzkum",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/domaci/cesi-od-europarlamentu-ocekavaji-reseni-inflace-ci-obrany-ukazal-pruzkum-380312",
-"d": "2026-12-09"
-},
-{
-"t": "Zablokoval si platební karty a už rok žije jen na bitcoinu. Prozradil, jak platí nájem, nákupy i daně",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/zablokoval-si-platebni-karty-a-uz-rok-zije-jen-na-bitcoinu-prozradil-jak-plati-najem-nakupy-i-dane/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-09"
-},
-{
-"t": "Končí fixace hypotéky a příjmy klesly. Co pomůže při rodičovské, rozvodu či podnikání",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/konci-fixace-hypoteky-a-prijmy-klesly-co-pomuze-pri-rodicovske-rozvodu-ci-podnikani/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-07"
 }
 ]
 }
