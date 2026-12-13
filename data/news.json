@@ -1,6 +1,48 @@
 {
-"updated": "2026-12-12T08:49:36+00:00",
+"updated": "2026-12-13T01:16:51+00:00",
 "items": [
+{
+"t": "O hodnotě peněz se děti učí na drobných rozhodnutích",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/investice/501281-o-hodnote-penez-se-deti-uci-na-drobnych-rozhodnutich",
+"d": "2026-12-13"
+},
+{
+"t": "Starší důchodci peníze navíc od ledna nejspíš nedostanou, zákon má zpoždění",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/domaci/starsi-duchodci-penize-navic-od-ledna-nejspis-nedostanou-zakon-ma-zpozdeni-380423",
+"d": "2026-12-12"
+},
+{
+"t": "Belgický král přijal demisi, kterou premiér podal kvůli rozpočtu",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/svet/belgicky-kral-prijal-demisi-kterou-premier-podal-kvuli-rozpoctu-380427",
+"d": "2026-12-12"
+},
+{
+"t": "ČSOB a Moneta dočasně vypnou bankovnictví. Pozor na noční platby",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/osobni-ucty/501358-csob-docasne-vypne-bankovnictvi-pozor-na-nocni-platby",
+"d": "2026-12-12"
+},
+{
+"t": "Zbytky od oběda slepicím nedávejte. Unijní předpis platí i pro domácí chovy",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/zbytky-od-obeda-slepicim-nedavejte-unijni-predpis-plati-i-pro-domaci-chovy.A261207_150659_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-12"
+},
+{
+"t": "České realitní fondy hledají příležitosti v zahraničí. Doma už narážejí na silnou konkurenci",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/ceske-realitni-fondy-hledaji-prilezitosti-v-zahranici-doma-uz-narazeji-na-silnou-konkurenci-1437996",
+"d": "2026-12-12"
+},
+{
+"t": "České dráhy zdražují jízdné. Přirážka za cestování načerno výrazně roste",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doprava/501357-ceske-drahy-zdrazuji-jizdne-prirazky-za-cestovani-nacerno-roste",
+"d": "2026-12-12"
+},
 {
 "t": "Lepší než Monako. Světové banky soupeří o movité klienty na severu Evropy",
 "src": "iDNES",
@@ -8,7 +50,7 @@
 "d": "2026-12-12"
 },
 {
-"t": "Prachy, mergle, love. Jak znáte pokleslá a kriminální slova pro peníze?",
+"t": "Mergle, prachy. Vyzkoušejte, jak znáte ne právě spisovná slova pro peníze",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/zamestnani/501344-prachy-mergle-love-jak-znate-poklesla-a-kriminalni-slova-pro-penize",
 "d": "2026-12-12"
@@ -80,24 +122,6 @@
 "d": "2026-12-11"
 },
 {
-"t": "Ve Volvu se schyluje k mimořádnému oznámení. Akcie automobilky se propadly na historické dno",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/cesky-a-evropsky-autoprumysl/ve-volvu-se-schyluje-k-mimoradnemu-oznameni-akcie-automobilky-se-propadly-na-historicke-dno-1438017",
-"d": "2026-12-11"
-},
-{
-"t": "Česká spořitelna zvýšila úroky na spořicích účtech. Vyšší zhodnocení dostanou tyto tři skupiny klientů",
-"src": "E15",
-"url": "https://www.e15.cz/finexpert/banky-a-ucty/ceska-sporitelna-zvysila-uroky-na-sporicich-uctech-vyssi-zhodnoceni-dostanou-tyto-tri-skupiny-klientu-1438013",
-"d": "2026-12-11"
-},
-{
-"t": "Povýšení mezi ekonomickou elitu s hořkou příchutí. Přesun v indexu JPMorgan může Česku zdražit státní dluh",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/burzy-a-trhy/povyseni-mezi-ekonomickou-elitu-s-horkou-prichuti-presun-v-indexu-jpmorgan-muze-cesku-zdrazit-statni-dluh-1438008",
-"d": "2026-12-11"
-},
-{
 "t": "Vinted roky účtoval chybné poplatky za převod měny. Teď lidem vrací peníze",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/nakupy/501316-vinted-roky-uctoval-chybne-poplatky-za-prevod-meny-ted-zakaznikum-vraci-penize",
@@ -107,60 +131,6 @@
 "t": "Který DIP si vybrat? Kompletní přehled 39 nabídek odhalil pět vynikajících",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/ktery-dip-si-vybrat-kompletni-prehled-39-nabidek-odhalil-pet-vynikajicich/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-11"
-},
-{
-"t": "Brigády na DPP se od ledna 2027 mění: Limit roste, srážková daň končí",
-"src": "E15",
-"url": "https://www.e15.cz/finexpert/danove-priznani/brigady-na-dpp-se-od-ledna-2027-meni-limit-roste-srazkova-dan-konci-1438003",
-"d": "2026-12-11"
-},
-{
-"t": "Spotřební daň z cigaret se zvýší dvojnásobně. Schillerová dohodu vítá",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/ministri-financi-eu-se-dohodli-na-postupnem-zvyseni-dane-z-cigaret.A261211_134058_ekonomika_tbr#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-11"
-},
-{
-"t": "Rossmann chystá vlastní lékárnu. V nabídce chce trumfnout konkurenční dm",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/nakupy/501312-rossmann-chysta-vlastni-lekarnu-v-nabidce-chce-trumfnout-konkurencni-dm",
-"d": "2026-12-11"
-},
-{
-"t": "Nizozemsko zvýšilo daň za hazardu, peníze navíc ale nepřišly",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/nizozemsko-zvysilo-dan-za-hazardu-penize-navic-ale-neprisly.A261210_161611_eko-zahranicni_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-11"
-},
-{
-"t": "Bitcoinová kauza míří k soudu. Exministr Blažek i dárce Jiřikovský stanou před senátem 12. ledna",
-"src": "E15",
-"url": "https://www.e15.cz/domaci/bitcoinova-kauza-miri-k-soudu-exministr-blazek-i-darce-jirikovsky-stanou-pred-senatem-12-ledna-1438004",
-"d": "2026-12-11"
-},
-{
-"t": "Le Penová bojuje o důvěru investorů. Inspiraci hledají v italském předobrazu",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/le-penova-bojuje-o-duveru-investoru-inspiraci-hledaji-v-italskem-predobrazu.A261211_111015_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-11"
-},
-{
-"t": "Nevyřídíte nic. Jenda a ePortál ČSSZ hlásí údržbu",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501298-nevyridite-nic-jenda-a-eportal-cssz-hlasi-udrzbu",
-"d": "2026-12-11"
-},
-{
-"t": "Obce konečně chystají dostupné bydlení. V plánu je přes 17 tisíc bytů",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/idnes-lounge-vystavba-byty-obce-programy-stat.A261210_184603_ekonomika_vov#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-11"
-},
-{
-"t": "Česká spořitelna zvedá úroky na spoření. Ale ne pro každého",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/sporici-ucty/500458-ceska-sporitelna-zveda-uroky-na-sporeni-ale-ne-pro-kazdeho",
 "d": "2026-12-11"
 },
 {
@@ -180,6 +150,36 @@
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/regiony/hlavni-mesto-praha/prazsti-zastupitele-schvalili-rozpocet-na-pristi-rok-na-investice-pujde-40-miliard-380375",
 "d": "2026-12-10"
+},
+{
+"t": "Mosty v Litovli a Hranicích zůstávají nedokončené. Stavební firma má dluhy",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/regiony/mosty-v-litovli-a-hranicich-zustavaji-nedokoncene-stavebni-firma-ma-dluhy-380344",
+"d": "2026-12-10"
+},
+{
+"t": "Dálkové odečty od ledna. Kolik zaplatí majitel bytu a co smí pronajímatel přeúčtovat",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/dalkove-odecty-od-ledna-kolik-zaplati-majitel-bytu-a-co-smi-pronajimatel-preuctovat/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-10"
+},
+{
+"t": "Renty po pracovním úrazu od ledna vzrostou. Pozor na výpočet zvýšení",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/renty-po-pracovnim-urazu-od-ledna-vzrostou-pozor-na-vypocet-zvyseni/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-09"
+},
+{
+"t": "Platím nájem, tak ať se majitel stará? Velký omyl. Jak nepřijít o peníze",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/platim-najem-tak-at-se-majitel-stara-velky-omyl-jak-neprijit-o-penize/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-09"
+},
+{
+"t": "Zablokoval si platební karty a už rok žije jen na bitcoinu. Prozradil, jak platí nájem, nákupy i daně",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/zablokoval-si-platebni-karty-a-uz-rok-zije-jen-na-bitcoinu-prozradil-jak-plati-najem-nakupy-i-dane/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-09"
 }
 ]
 }
