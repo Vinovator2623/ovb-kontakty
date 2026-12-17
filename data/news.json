@@ -1,6 +1,42 @@
 {
-"updated": "2026-12-17T01:27:18+00:00",
+"updated": "2026-12-17T08:34:27+00:00",
 "items": [
+{
+"t": "Euro bude mít nového strážce. Lagardeovou vystřídá bankéř se zkušenostmi z krizí",
+"src": "E15",
+"url": "https://www.e15.cz/zahranicni/euro-bude-mit-noveho-strazce-lagardeovou-vystrida-banker-se-zkusenostmi-z-krizi-1438189",
+"d": "2026-12-17"
+},
+{
+"t": "Z EET se lze vykoupit za 1 400 korun měsíčně. Šéf Dotykačky vysvětluje, proč se to nevyplatí",
+"src": "E15",
+"url": "https://www.e15.cz/ekonomika/z-eet-se-lze-vykoupit-za-1-400-korun-mesicne-sef-dotykacky-vysvetluje-proc-se-to-nevyplati-1438173",
+"d": "2026-12-17"
+},
+{
+"t": "Důchody 2027: Nová pravidla mohou přinést více peněz. Pozor ale na zbytečné chyby",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/duchody-2027-nova-pravidla-mohou-prinest-vice-penez-pozor-ale-na-zbytecne-chyby/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-17"
+},
+{
+"t": "Dlužníkům zůstane z výplaty víc. Srážky ze mzdy se změní",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/exekuce/501426-insolvence-exekuce-osobni-bankrot-srazky-ze-mzdy-2027",
+"d": "2026-12-17"
+},
+{
+"t": "Otevírací doba o Vánocích a na Silvestra. Kdy a kde nakoupíte?",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/nakupy/501452-oteviraci-doba-o-vanocich-a-na-silvestra-kdy-a-kde-nakoupite",
+"d": "2026-12-17"
+},
+{
+"t": "Otcovská pro OSVČ 2027: Kdy se pojistit, kolik platit a kolik dostanete. Kalkulačka",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/rodicovstvi/500765-otcovska-pro-osvc-2027-kdy-se-pojistit-kolik-platit-a-kolik-dostanete-kalkulacka",
+"d": "2026-12-17"
+},
 {
 "t": "Do dlouhodobých projektů teď může investovat skoro každý, říká advokát",
 "src": "Peníze.cz",
@@ -62,18 +98,6 @@
 "d": "2026-12-16"
 },
 {
-"t": "Centrální banky přitvrzují a ČNB má jít proti proudu, Oracle s Nscale zároveň prověřují víru v AI",
-"src": "E15",
-"url": "https://www.e15.cz/investicni-newsletter/centralni-banky-pritvrzuji-a-cnb-ma-jit-proti-proudu-oracle-s-nscale-zaroven-proveruji-viru-v-ai-1438155",
-"d": "2026-12-16"
-},
-{
-"t": "Turecko chce také být Made in Europe. Erdogan lobbuje u politiků i automobilek",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/cesky-a-evropsky-autoprumysl/turecko-chce-byt-made-in-europe-erdogan-lobbuje-u-macrona-merze-i-automobilek-1438166",
-"d": "2026-12-16"
-},
-{
 "t": "Komerční banka sjednotí karty pod jednu značku. Klienty čeká výměna",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/osobni-ucty/501595-komercni-banka-sjednoti-karty-pod-jednu-znacku-klienty-ceka-vymena",
@@ -92,12 +116,6 @@
 "d": "2026-12-16"
 },
 {
-"t": "Auta se mění stále rychleji. I proto roste zájem o operativní leasing",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/leasing/501132-auta-se-meni-stale-rychleji-i-proto-roste-zajem-o-operativni-leasing",
-"d": "2026-12-16"
-},
-{
 "t": "Otec daroval nemovitosti lékařce. Dcera měla rok na odvolání daru",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/otec-daroval-nemovitosti-lekarce-dcera-mela-rok-na-odvolani-daru/?utm_source=rss&utm_medium=text&utm_campaign=rss",
@@ -107,18 +125,6 @@
 "t": "Černý hazard připravuje stát o miliardy korun, varuje odborník",
 "src": "iDNES",
 "url": "https://www.idnes.cz/ekonomika/domaci/cerny-hazard-pripravuje-stat-o-miliardy-korun-varuje-odbornik.A261215_152659_ekonomika_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-15"
-},
-{
-"t": "Spořitelna vylepšila kurzy na kartách. Novou odměnu si ale musíte zasloužit",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/497713-sporitelna-vylepsila-kurzy-na-kartach-novou-odmenu-si-ale-musite-zaslouzit",
-"d": "2026-12-15"
-},
-{
-"t": "Superdávka dělá z lidí dlužníky. Slíbená náprava nepřišla",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501557-kvuli-vypadku-superdavky-lide-dluzi-za-najem-slibena-naprava-neprisla",
 "d": "2026-12-15"
 },
 {
@@ -174,12 +180,6 @@
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/sporici-ucet-s-urokem-4-41-od-mbank-a-vanocni-sortiment-v-asko-se-slevou-70-jak-usetrit-pred-svatky/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-12-12"
-},
-{
-"t": "Česká spořitelna vylepšila Level Up. Nové odměny vám ušetří peníze, některé starší už skončily",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/ceska-sporitelna-vylepsila-level-up-nove-odmeny-vam-usetri-penize/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-11"
 }
 ]
 }
