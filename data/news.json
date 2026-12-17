@@ -1,6 +1,18 @@
 {
-"updated": "2026-12-16T19:57:22+00:00",
+"updated": "2026-12-17T01:27:18+00:00",
 "items": [
+{
+"t": "Do dlouhodobých projektů teď může investovat skoro každý, říká advokát",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/investice/501395-do-dlouhodobych-projektu-ted-muze-investovat-skoro-kazdy-rika-advokat",
+"d": "2026-12-17"
+},
+{
+"t": "Vládní rébus: Zvýšit daně, nebo dluhy? Experti varují před daňovým kutilstvím",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/vladni-rebus-zvysit-dane-nebo-dluhy-zni-varovani-pred-danovym-kutilstvim.A261216_164247_ekonomika_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-16"
+},
 {
 "t": "Senát upravil mimořádnou daň pro rafinerie a vrátil novelu sněmovně",
 "src": "E15",
@@ -62,12 +74,6 @@
 "d": "2026-12-16"
 },
 {
-"t": "Mívala 17 prodejen, nyní už nemá ani jednu. Známá módní značka po čtvrtstoletí míří k bankrotu",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/obchod-a-sluzby/oblekala-zeny-ctvrt-stoleti-ted-ji-hrozi-bankrot-znama-modni-znacka-uz-zavrela-vsechny-prodejny-1438152",
-"d": "2026-12-16"
-},
-{
 "t": "Komerční banka sjednotí karty pod jednu značku. Klienty čeká výměna",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/osobni-ucty/501595-komercni-banka-sjednoti-karty-pod-jednu-znacku-klienty-ceka-vymena",
@@ -104,33 +110,15 @@
 "d": "2026-12-15"
 },
 {
-"t": "Exmanažera Vítkovice Steel viní, že nechal ruskou banku ovládnout českou ocelárnu",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/protiruske-sankce-obzaloba-usa-rusko-anton-zalesov-veb.A261215_195808_eko-zahranicni_aya#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-15"
-},
-{
 "t": "Spořitelna vylepšila kurzy na kartách. Novou odměnu si ale musíte zasloužit",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/osobni-ucty/497713-sporitelna-vylepsila-kurzy-na-kartach-novou-odmenu-si-ale-musite-zaslouzit",
 "d": "2026-12-15"
 },
 {
-"t": "Německo odkládá důchodovou reformu. Merzovi komplikuje plány růst vlivu AfD",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/nemecko-odklada-duchodovou-reformu-merzovi-komplikuje-plany-rust-vlivu-afd.A261215_104741_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-15"
-},
-{
 "t": "Superdávka dělá z lidí dlužníky. Slíbená náprava nepřišla",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501557-kvuli-vypadku-superdavky-lide-dluzi-za-najem-slibena-naprava-neprisla",
-"d": "2026-12-15"
-},
-{
-"t": "Ceny pohonných hmot na středu 16. prosince",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/doprava/501560-ceny-pohonnych-hmot-na-stredu-16-prosince",
 "d": "2026-12-15"
 },
 {
@@ -180,6 +168,18 @@
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/svet/belgicky-kral-prijal-demisi-kterou-premier-podal-kvuli-rozpoctu-380427",
 "d": "2026-12-12"
+},
+{
+"t": "Spořicí účet s úrokem 4,41 % od mBank a vánoční sortiment v ASKO se slevou 70 %: jak ušetřit před svátky",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/sporici-ucet-s-urokem-4-41-od-mbank-a-vanocni-sortiment-v-asko-se-slevou-70-jak-usetrit-pred-svatky/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-12"
+},
+{
+"t": "Česká spořitelna vylepšila Level Up. Nové odměny vám ušetří peníze, některé starší už skončily",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/ceska-sporitelna-vylepsila-level-up-nove-odmeny-vam-usetri-penize/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-11"
 }
 ]
 }
