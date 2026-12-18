@@ -26,7 +26,7 @@ function all(){ const ownAll=S().objections||[], over=new Map(ownAll.filter(x=>x
 function hits(){ const out=[]; (S().objHits||[]).forEach(x=>out.push(Object.assign({p:null},x)));
   STORE.people().forEach(p=>{ if(!p.deleted) (p.objHits||[]).forEach(x=>out.push(Object.assign({p},x))); }); return out; }
 function stats(){ const m={}; hits().forEach(x=>{ const o=m[x.obj]||(m[x.obj]={n:0,people:new Map(),last:""}); o.n++; if(x.p) o.people.set(x.p.id,x.p); if(x.date>o.last) o.last=x.date; }); return m; }
-function addHit(objId, p){ const x={id:D.uid(), obj:objId, date:D.today()};
+function addHit(objId, p){ const x={id:D.uid(), obj:objId, date:D.today()}; if(window.FX) FX.buzz();
   if(p){ p.objHits=p.objHits||[]; p.objHits.push(x); const o=all().find(z=>z.id===objId); p.history.unshift({id:D.uid(),date:D.today(),text:"Námitka: "+(o?o.q:"")}); STORE.touch(p); }
   else { const s=S(); s.objHits=(s.objHits||[]).concat([x]); STORE.settingsChanged(); } }
 function plus(objId){ const o=all().find(z=>z.id===objId);

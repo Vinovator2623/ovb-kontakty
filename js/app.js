@@ -43,6 +43,7 @@ const APP = {
     else { v.innerHTML=V.home(); V.homeBind(); }
     const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
     CALLS.bindAll();
+    if(window.FX) FX.after();
   },
 
   /* ---- Co je nového ---- */
@@ -254,6 +255,7 @@ function settingsView(open){
 
   <details class="sec"><summary>Vzhled</summary><div class="in">
     <label>Barevný režim (platí pro toto zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
+  ${FX.settingsHtml()}
   </div></details>
 
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
@@ -373,6 +375,7 @@ function settingsBind(){
     APP.toast("Šifruji…"); try{ await SYNC.e2eEnable(a); APP.toast(SYNC.status==="ok"?"Šifrování zapnuto, data na Disku jsou zašifrovaná":"Zapnuto, nahraje se při další synchronizaci"); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   b("e2eUnlockBtn",async()=>{ APP.toast("Ověřuji heslo…"); try{ await SYNC.e2eUnlock(document.getElementById("e2eIn").value); APP.toast("Odemčeno"); }catch(e){ APP.toast(/decrypt|operation/i.test(e.message)||e.name==="OperationError"?"Špatné heslo":"Chyba: "+e.message); } rerender(); });
   b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
+  FX.bindSettings(rerender);
   on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} });
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
@@ -502,7 +505,7 @@ async function start(){
   document.addEventListener("click",()=>autoRefresh(), true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
   window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
-  $("#fab").onclick=()=>APP.quickAdd();
+  $("#fab").onclick=()=>FX.fabMenu();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
     <a href="#/dokumenty"><span>${ic("file-text")}</span>Dokumenty</a><a href="#/partneri"><span>${ic("building")}</span>Partneři</a><a href="#/namitky"><span>${ic("quote")}</span>Námitky</a><a href="#/kalkulacky"><span>${ic("calculator")}</span>Kalkulačky</a><a href="#/cile"><span>${ic("target")}</span>Cíle</a><a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a><a href="#/navod"><span>${ic("help")}</span>Návod</a><a href="#/nastaveni"><span>${ic("settings")}</span>Nastavení</a>
     <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };

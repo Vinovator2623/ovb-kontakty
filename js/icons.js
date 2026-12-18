@@ -83,6 +83,8 @@ const P={
   coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
   "chevron-down":'<path d="m6 9 6 6 6-6"/>',
   "chevron-up":'<path d="m18 15-6-6-6 6"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'
 };
 /* ic("phone") → SVG ikona; velikost podle okolního písma (1.15em), třída .ic ve styles.css */
@@ -91,7 +93,7 @@ const C={blue:"#3B82F6",sky:"#0EA5E9",green:"#16A34A",teal:"#0D9488",orange:"#F5
 const COL={home:C.blue,users:C.indigo,user:C.indigo,"user-plus":C.indigo,kanban:C.purple,phone:C.green,"phone-out":C.green,"phone-again":C.teal,file:C.sky,"file-text":C.sky,presentation:C.orange,sheet:C.green,building:C.slate,quote:C.pink,calculator:C.teal,target:C.red,mindmap:C.purple,help:C.sky,settings:C.slate,
   pencil:C.amber,message:C.sky,mail:C.blue,clipboard:C.purple,chart:C.blue,note:C.amber,check:C.green,"check-circle":C.green,x:C.red,download:C.blue,external:C.sky,undo:C.slate,refresh:C.teal,eye:C.indigo,image:C.pink,copy:C.slate,scan:C.indigo,monitor:C.indigo,smartphone:C.slate,lock:C.amber,hourglass:C.orange,alert:C.orange,"cloud-off":C.slate,
   cake:C.pink,flower:C.pink,lightbulb:C.orange,sparkles:C.orange,link:C.sky,trending:C.green,armchair:C.brown,landmark:C.slate,wallet:C.amber,forward:C.indigo,sunset:C.orange,accessibility:C.blue,thermometer:C.red,briefcase:C.brown,
-  shield:C.blue,"heart-pulse":C.red,"hand-heart":C.pink,car:C.indigo,piggy:C.pink,key:C.amber,card:C.slate,scale:C.purple,calendar:C.orange,graduation:C.indigo,handshake:C.green,star:C.orange,vote:C.purple,repeat:C.teal,coins:C.amber,circle:C.slate};
+  shield:C.blue,"heart-pulse":C.red,"hand-heart":C.pink,car:C.indigo,piggy:C.pink,key:C.amber,card:C.slate,scale:C.purple,calendar:C.orange,graduation:C.indigo,handshake:C.green,star:C.orange,vote:C.purple,repeat:C.teal,coins:C.amber,circle:C.slate,flame:C.orange,trophy:C.amber};
 function ic(name, cls, color){
   const p=P[name]; if(!p) return "";
   const c=color===false? "" : (color||COL[name]||"");
