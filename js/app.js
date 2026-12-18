@@ -143,7 +143,7 @@ const APP = {
   productForm(p, prodId){
     const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:"", bj:"", status:"aktivni", endDate:"", addedAt:D.today()} : Object.assign({}, p.products.find(x=>x.id===prodId));
     APP.modal(`<h2>${isNew?"Přidat produkt":"Upravit produkt"}</h2>
-      <label>Typ produktu</label><div class="checks" id="ptype">${S().products.map(t=>`<label class="${pr.type===t?"on":""}"><input type="radio" name="pt" value="${h(t)}" ${pr.type===t?"checked":""}>${h(t)}</label>`).join("")}</div>
+      <label>Typ produktu</label><div class="checks" id="ptype">${S().products.map(t=>`<label class="${pr.type===t?"on":""}"><input type="radio" name="pt" value="${h(t)}" ${pr.type===t?"checked":""}>${icProd(t)} ${h(t)}</label>`).join("")}</div>
       <label>Instituce</label><div class="checks" id="pinst">${S().institutions.map(t=>`<label class="${pr.institution===t?"on":""}"><input type="radio" name="pi" value="${h(t)}" ${pr.institution===t?"checked":""}>${h(t)}</label>`).join("")}</div>
       <label>Původ</label><div class="checks"><label class="${pr.origin==="moje"?"on":""}"><input type="radio" name="po" value="moje" ${pr.origin==="moje"?"checked":""}>Sjednáno mnou</label><label class="${pr.origin!=="moje"?"on":""}"><input type="radio" name="po" value="stavajici" ${pr.origin!=="moje"?"checked":""}>Stávající portfolio (jinde)</label></div>
       <div class="grid g2"><div><label>Počet BJ za produkt</label><input type="text" id="p_bj" inputmode="decimal" autocomplete="off" value="${h(pr.bj??"")}" placeholder="např. 12"></div>
@@ -208,7 +208,7 @@ function settingsView(open){
   const pipe=role=>{ const P=s.pipelines[role];
     return `<details class="sec" ${open==="proces"?"open":""}><summary>Fáze procesu – ${h(P.name)}</summary><div class="in">
     <p class="small muted">Přejmenuj, přidej, seřaď. U fáze můžeš vybrat, do kterého cíle se přesun započítá.</p>
-    <div class="editlist">${P.stages.map((st,i)=>`<div class="er"><input data-stname="${role}" data-i="${i}" value="${h(st.name)}">
+    <div class="editlist">${P.stages.map((st,i)=>`<div class="er"><span class="pic">${icStage(st.name)}</span><input data-stname="${role}" data-i="${i}" value="${h(st.name)}">
       <select data-stmetric="${role}" data-i="${i}" style="max-width:170px;min-height:36px;padding:4px"><option value="">nezapočítávat</option>${D.METRICS.map(m=>`<option value="${m.id}" ${st.metric===m.id?"selected":""}>${h(m.name)}</option>`).join("")}</select>
       <button class="btn small" data-stup="${role}" data-i="${i}" title="Nahoru">${ic("arrow-up")}</button><button class="btn small danger" data-stdel="${role}" data-i="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
@@ -290,7 +290,7 @@ function settingsView(open){
   <details class="sec" ${open==="cile"?"open":""}><summary>Měsíční cíle</summary><div class="in">
     <div class="grid g2"><div><label><b>BJ za měsíc (uzávěrku)</b></label><input type="text" inputmode="decimal" data-goal="bj" value="${s.goals.bj||0}"></div>
     <div><label>Uzávěrka měsíce</label><select id="closeRule"><option value="last" ${s.closeRule==="last"?"selected":""}>Poslední úterý v měsíci</option><option value="firstNext" ${(s.closeRule||"firstNext")==="firstNext"?"selected":""}>První úterý následujícího měsíce</option></select></div>
-    ${D.GOAL_METRICS.map(m=>`<div><label>${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
+    ${D.GOAL_METRICS.map(m=>`<div><label>${icMetric(m.id,m.name)} ${h(m.name)}</label><input type="number" min="0" data-goal="${m.id}" value="${s.goals[m.id]||0}"></div>`).join("")}</div>
     <p class="small muted">0 = nezobrazovat na Přehledu.</p>${GROW.settingsHtml()}</div></details>
   ${listEditor("products","Typy produktů")}
   ${listEditor("institutions","Instituce")}

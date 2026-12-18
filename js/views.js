@@ -21,10 +21,17 @@ function chips(p){
   if(p.roles.nabor) s+=`<span class="chip n" title="Nábor">N: ${h(stageName("nabor",p.roles.nabor.stage))}</span> `+ic("nabor");
   return s;
 }
-function personRow(p, extra){
+function ncDone(p){
+  p.history.unshift({id:D.uid(), date:D.today(), text:"Hotovo: "+(p.nextContactNote||"kontakt")});
+  const tid=p.nextTaskId; p.nextContact=""; p.nextContactNote=""; p.nextTaskId=""; STORE.touch(p);
+  if(tid && window.GT && GT.configured()) GT.complete(tid).catch(()=>{});
+}
+// Fajfka u úkolu v „Dnes a tento týden“ (klik = hotovo, odkaz na kartu se neotevře)
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-ncdone]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const p=STORE.person(b.dataset.ncdone); if(p){ ncDone(p); APP.toast&&APP.toast("Hotovo: "+D.fullName(p)); APP.render(); } }, true);
+function personRow(p, extra, task){
   const nc=p.nextContact? D.daysTo(p.nextContact) : null;
   const ncTxt = nc==null? "" : nc<0? `<span class="chip warn">po termínu ${-nc} d</span>` : nc===0? `<span class="chip warn">dnes</span>` : `<span class="small muted">${D.fmtDate(p.nextContact)}</span>`;
-  return `<a class="item" href="#/osoba/${p.id}"><span class="dot ${typeOf(p)}" title="${h(typeOf(p)||"typ nezjištěn")}"></span>
+  return `<a class="item" href="#/osoba/${p.id}">${task?`<button class="taskck" data-ncdone="${p.id}" title="Hotovo">${ic("circle",null,false)}</button>`:`<span class="dot ${typeOf(p)}" title="${h(typeOf(p)||"typ nezjištěn")}"></span>`}
     <span class="t"><b>${h(D.fullName(p))}</b><span class="small muted">${h([p.phone,p.category,p.company].filter(Boolean).join(" · "))}</span></span>
     <span class="row" style="gap:4px;justify-content:flex-end">${extra||chips(p)} ${ncTxt}</span></a>`;
 }
@@ -70,10 +77,10 @@ function home(){
   const ann=[]; people.forEach(p=>(p.products||[]).filter(D.prodActive).forEach(pr=>{ const n=nextAnniv(pr.anniversary); if(n && D.daysTo(n)<=(pr.remindDays??S().remindDays)+0) ann.push({p,pr,n}); }));
   ann.sort((a,b)=>a.n.localeCompare(b.n));
   const m=ym(), G=S().goals;
-  const goals=D.GOAL_METRICS.filter(x=>G[x.id]>0).map(x=>{ const c=STORE.monthCount(x.id,m), g=G[x.id]; return `<div class="kpi"><div class="row between small"><span>${h(x.name)}</span><b>${c} / ${g}</b></div><div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div></div>`; }).join("") || `<p class="muted small">Nastav si cíle v Nastavení → Cíle.</p>`;
+  const goals=D.GOAL_METRICS.filter(x=>G[x.id]>0).map(x=>{ const c=STORE.monthCount(x.id,m), g=G[x.id]; return `<div class="kpi"><div class="row between small"><span>${icMetric(x.id,x.name)} ${h(x.name)}</span><b>${c} / ${g}</b></div><div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div></div>`; }).join("") || `<p class="muted small">Nastav si cíle v Nastavení → Cíle.</p>`;
   const funnel=role=>{
     const st=S().pipelines[role].stages, cnt=st.map(s=>people.filter(p=>p.roles[role]&&p.roles[role].stage===s.id).length), mx=Math.max(1,...cnt);
-    return `<div class="funnel">${st.map((s,i)=>`<a class="fbar ${role==="nabor"?"n":""}" href="#/proces/${role}"><span>${h(s.name)}</span><span class="b"><i style="width:${cnt[i]/mx*100}%"></i></span><b>${cnt[i]}</b></a>`).join("")}</div>`;
+    return `<div class="funnel">${st.map((s,i)=>`<a class="fbar ${role==="nabor"?"n":""}" href="#/proces/${role}"><span>${icStage(s.name)} ${h(s.name)}</span><span class="b"><i style="width:${cnt[i]/mx*100}%"></i></span><b>${cnt[i]}</b></a>`).join("")}</div>`;
   };
   const rule=S().closeRule||"firstNext", per=D.closePeriod(t,rule), dl=D.daysTo(per.end), bj=D.bjInPeriod(people,per), gbj=+G.bj||0;
   const nd=NAMEDAYS.on(t), bdays=BDAY.upcoming(14);
@@ -83,11 +90,11 @@ function home(){
     <div class="links">${S().links.map(l=>{ const lg=linkLogo(l); return lg? `<a class="link haslogo" href="${h(l.url)}" target="_blank" rel="noopener"><img src="${h(lg)}" alt=""><span>${h(l.name)}</span></a>` : `<a class="link${S().links.some(linkLogo)?" haslogo":""}" href="${h(l.url)}" target="_blank" rel="noopener"><span class="ico">${h((l.name||"?")[0])}</span><span>${h(l.name)}</span></a>`; }).join("")}</div>
   </section>`,
     week:`    <section class="card"><h2>Dnes a tento týden</h2>
-      <div class="list">${calls.length? calls.map(p=>personRow(p, `<span class="small muted">${h(p.nextContactNote||"")}</span>`)).join("") : `<p class="muted small">Na tento týden nemáš naplánovaný žádný kontakt.</p>`}</div>
+      <div class="list">${calls.length? calls.map(p=>personRow(p, `<span class="small muted">${h(p.nextContactNote||"")}</span>`, true)).join("") : `<p class="muted small">Na tento týden nemáš naplánovaný žádný kontakt.</p>`}</div>
       <h3>Narozeniny a svátky</h3>
       <div class="list">${bdays.length? bdays.slice(0,12).map(evRow).join("") : `<p class="muted small">V příštích 14 dnech nikdo. Datum narození doplníš v kartě kontaktu → Upravit.</p>`}</div>
       <h3>Blížící se výročí</h3>
-      <div class="list">${ann.length? ann.slice(0,12).map(a=>`<a class="item" href="#/osoba/${a.p.id}"><span class="dot ${typeOf(a.p)}"></span><span class="t"><b>${h(D.fullName(a.p))}</b><span class="small muted">${h(a.pr.type)}${a.pr.institution?" · "+h(a.pr.institution):""}</span></span><span class="chip">${D.fmtDate(a.n)} (${D.daysTo(a.n)} d)</span></a>`).join("") : `<p class="muted small">Žádné výročí v nejbližší době.</p>`}</div>
+      <div class="list">${ann.length? ann.slice(0,12).map(a=>`<a class="item" href="#/osoba/${a.p.id}"><span class="pic">${icProd(a.pr.type)}</span><span class="t"><b>${h(D.fullName(a.p))}</b><span class="small muted">${h(a.pr.type)}${a.pr.institution?" · "+h(a.pr.institution):""}</span></span><span class="chip">${D.fmtDate(a.n)} (${D.daysTo(a.n)} d)</span></a>`).join("") : `<p class="muted small">Žádné výročí v nejbližší době.</p>`}</div>
     </section>`,
     close:`  <section class="card closecard"><div class="cc"><div><span class="small muted">Do uzávěrky</span><b>${dl===0?"dnes":dl===1?"1 den":dl<5?dl+" dny":dl+" dní"}</b><span class="small muted">út ${D.fmtDate(per.end).replace(/ \d{4}$/,"")}</span></div>
     <div><span class="small muted">BJ v měsíci</span><b>${D.fmtBJ(bj)}${gbj?` <span class="muted small">/ ${D.fmtBJ(gbj)}</span>`:""}</b><span class="small muted">od ${D.fmtDate(per.start).replace(/ \d{4}$/,"")}</span></div>
@@ -177,7 +184,7 @@ function proces(role){
         ${role==="nabor"&&GROW.inOnboarding(p)?(o=>`<span class="chip grey" title="Zapracování">${ic("check")} ${o.done}/${o.all}</span>`)(GROW.onboardProgress(p)):""}
         ${isFirst&&elsewhere(p)?`<span class="chip ${other==="klient"?"k":"n"}">${other==="klient"?"K":"N"}: ${h(stageName(other,p.roles[other].stage))}</span>`:""}
         <select data-move="${p.id}">${st.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${h(x.name)}</option>`).join("")}</select></span></div>`;
-    return `<div class="col" data-stage="${s.id}"><h3><span>${h(s.name)}</span><span class="muted">${ps.length}</span></h3>${GROW.convLine(conv[st.indexOf(s)])}
+    return `<div class="col" data-stage="${s.id}"><h3><span>${icStage(s.name)} ${h(s.name)}</span><span class="muted">${ps.length}</span></h3>${GROW.convLine(conv[st.indexOf(s)])}
       ${isFirst&&grpB.length?`<div class="kgrp">Neoslovení (${grpA.length})</div>`:""}${grpA.map(card).join("")}
       ${grpB.length?`<div class="kgrp">Oslovení ${other==="nabor"?"na spolupráci":"jako klient"} (${grpB.length})</div>${grpB.map(card).join("")}`:""}
     </div>`; }).join("")}</div>`;
@@ -262,7 +269,7 @@ function personOverview(p){
 }
 function personPortfolio(p){
   const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
-    return `<div class="prod ${act?"":"inactive"}"><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
+    return `<div class="prod ${act?"":"inactive"}"><span class="pic">${icProd(pr.type)}</span><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
       <div class="row" style="gap:4px;margin-top:4px"><span class="chip ${pr.origin==="moje"?"":"grey"}">${pr.origin==="moje"?"Sjednáno mnou":"Stávající (jinde)"}</span>
       ${act? "" : `<span class="chip warn">${h(D.PROD_STATUS[pr.status]||pr.status)}${pr.endDate?" "+D.fmtDate(pr.endDate):""}</span>`}
       ${n?`<span class="chip k">výročí ${D.fmtDate(n)}</span>`:""}${act&&pr.fixEnd?`<span class="chip ${D.daysTo(pr.fixEnd)<=183?"warn":"grey"}">konec fixace ${D.fmtDate(pr.fixEnd)}</span>`:""}${pr.remind&&n?`<span class="small muted">připomenout ${pr.remindDays??S().remindDays} dní předem</span>`:""}</div>
@@ -342,9 +349,7 @@ function osobaBind(id){
     APP.render();
   });
   act("ncDone", async()=>{
-    p.history.unshift({id:D.uid(), date:D.today(), text:"Hotovo: "+(p.nextContactNote||"kontakt")});
-    const tid=p.nextTaskId; p.nextContact=""; p.nextContactNote=""; p.nextTaskId=""; STORE.touch(p);
-    if(tid && GT.configured()) GT.complete(tid).catch(()=>{});
+    ncDone(p);
     APP.render();
   });
   document.querySelectorAll("[data-roletoggle]").forEach(c=>c.onchange=()=>{
@@ -377,12 +382,12 @@ function cile(){
   const G=S().goals, months=[...Array(6)].map((_,i)=>shiftMonth(goalMonth,i-5));
   const rule=S().closeRule||"firstNext", perOf=x=>({ym:x, start:D.addDays(D.closeDate(D.shiftYm(x,-1),rule),1), end:D.closeDate(x,rule)});
   const bjOf=x=>D.bjInPeriod(STORE.people(), perOf(x)), bjNow=bjOf(goalMonth), gbj=+G.bj||0, pr=perOf(goalMonth);
-  const bjRow=`<div class="kpi"><div class="row between"><span>BJ (${D.fmtDate(pr.start).replace(/ \d{4}$/,"")}–${D.fmtDate(pr.end)})</span><b>${D.fmtBJ(bjNow)}${gbj?" / "+D.fmtBJ(gbj):""}</b></div>${gbj?`<div class="progress"><i style="width:${Math.min(100,bjNow/gbj*100)}%"></i></div><div class="small muted">${bjNow>=gbj?"Splněno":"Zbývá "+D.fmtBJ(gbj-bjNow)+" BJ"}</div>`:""}</div>`;
+  const bjRow=`<div class="kpi"><div class="row between"><span>${icMetric("bj","BJ")} BJ (${D.fmtDate(pr.start).replace(/ \d{4}$/,"")}–${D.fmtDate(pr.end)})</span><b>${D.fmtBJ(bjNow)}${gbj?" / "+D.fmtBJ(gbj):""}</b></div>${gbj?`<div class="progress"><i style="width:${Math.min(100,bjNow/gbj*100)}%"></i></div><div class="small muted">${bjNow>=gbj?"Splněno":"Zbývá "+D.fmtBJ(gbj-bjNow)+" BJ"}</div>`:""}</div>`;
   const rows=bjRow+D.GOAL_METRICS.map(m=>{ const c=STORE.monthCount(m.id,goalMonth), g=G[m.id]||0;
-    return `<div class="kpi"><div class="row between"><span>${h(m.name)}</span><b>${c}${g?" / "+g:""}</b></div>${g?`<div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div>`:""}</div>`; }).join("");
+    return `<div class="kpi"><div class="row between"><span>${icMetric(m.id,m.name)} ${h(m.name)}</span><b>${c}${g?" / "+g:""}</b></div>${g?`<div class="progress"><i style="width:${Math.min(100,c/g*100)}%"></i></div>`:""}</div>`; }).join("");
   const tbl=`<table class="t"><tr><th></th>${months.map(x=>`<th>${monthLabel(x).split(" ")[0].slice(0,3)}</th>`).join("")}</tr>
     <tr><td><b>BJ</b></td>${months.map(x=>{ const c=bjOf(x); return `<td style="${gbj&&c>=gbj?"color:var(--accent);font-weight:700":""}">${D.fmtBJ(c)}</td>`; }).join("")}</tr>
-    ${D.GOAL_METRICS.map(m=>`<tr><td>${h(m.name)}</td>${months.map(x=>{ const c=STORE.monthCount(m.id,x), g=G[m.id]||0; return `<td style="${g&&c>=g?"color:var(--accent);font-weight:700":""}">${c}</td>`; }).join("")}</tr>`).join("")}</table>`;
+    ${D.GOAL_METRICS.map(m=>`<tr><td>${icMetric(m.id,m.name)} ${h(m.name)}</td>${months.map(x=>{ const c=STORE.monthCount(m.id,x), g=G[m.id]||0; return `<td style="${g&&c>=g?"color:var(--accent);font-weight:700":""}">${c}</td>`; }).join("")}</tr>`).join("")}</table>`;
   return `<h1>Měsíční cíle</h1>
   <div class="row" style="margin-bottom:12px"><button class="btn small" data-gm="-1" title="Předchozí měsíc">${ic("chevron-left")}</button><b>${monthLabel(goalMonth)}</b><button class="btn small" data-gm="1" title="Další měsíc">${ic("chevron-right")}</button><span class="grow"></span><a class="btn small" href="#/nastaveni/cile">Nastavit cíle</a></div>
   <div class="grid g2"><section class="card"><h2>Plnění</h2>${rows}<p class="small muted">Počítá se automaticky ze změn fází (např. přesun do „Osloven“) a z přidaných produktů. Ručně to upravíš v kartě osoby → Historie.</p>
