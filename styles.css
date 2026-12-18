@@ -330,3 +330,147 @@ svg.ic{display:inline-block;flex:none;vertical-align:-.2em;color:var(--icc,curre
 .sync .ic{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 
 .instlogo{height:18px;max-width:80px;object-fit:contain;vertical-align:-4px;margin-left:6px;background:#fff;border-radius:4px;padding:1px 3px}
+
+/* ===== Moderní vzhled (3.10): barevné pozadí, skleněné karty, výraznější typografie ===== */
+:root{
+  --ovb:#003366; --ovb2:#0b4f8f; --accent:#12a36a; --accent2:#e6f6ee;
+  --bg:#eef3f9; --card:rgba(255,255,255,.86); --line:rgba(15,42,74,.09);
+  --r:18px; --shadow:0 1px 1px rgba(15,42,74,.04),0 10px 30px -12px rgba(15,42,74,.18);
+  --bgfx:radial-gradient(900px 600px at 100% -10%,rgba(11,79,143,.16),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(18,163,106,.12),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(99,102,241,.10),transparent 60%),linear-gradient(180deg,#f4f7fb,#e9eff7);
+}
+:root[data-theme="dark"]{ --bg:#08111d; --card:rgba(20,32,50,.78); --line:rgba(255,255,255,.08); --accent2:rgba(18,163,106,.16);
+  --bgfx:radial-gradient(900px 600px at 100% -10%,rgba(11,79,143,.35),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(18,163,106,.16),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(99,102,241,.18),transparent 60%),linear-gradient(180deg,#0a1422,#070e18); }
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"]{ --bg:#08111d; --card:rgba(20,32,50,.78); --line:rgba(255,255,255,.08); --accent2:rgba(18,163,106,.16);
+  --bgfx:radial-gradient(900px 600px at 100% -10%,rgba(11,79,143,.35),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(18,163,106,.16),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(99,102,241,.18),transparent 60%),linear-gradient(180deg,#0a1422,#070e18); } }
+body{background:var(--bg);background-image:var(--bgfx);background-attachment:fixed;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.005em}
+h1{font-size:28px;font-weight:750;letter-spacing:-.025em;margin:6px 0 16px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.card,section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+/* Boční menu: modrá OVB s přechodem, aktivní položka jako světlá pilulka */
+.nav{background:linear-gradient(180deg,var(--ovb2) 0%,var(--ovb) 55%,#00264d 100%);box-shadow:4px 0 30px -10px rgba(0,30,70,.5)}
+.nav .brand{padding:6px 8px 20px;font-size:17px;letter-spacing:-.01em}
+.nav .brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.nav a{border-radius:12px;color:#d6e4f5;transition:background .15s,color .15s}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{background:rgba(255,255,255,.95);color:var(--ovb);font-weight:650;box-shadow:0 6px 16px -6px rgba(0,0,0,.35)}
+/* Tlačítka a ovládací prvky */
+.btn{border-radius:12px;background:var(--card);transition:transform .08s,box-shadow .15s,border-color .15s}
+.btn:hover{box-shadow:0 4px 14px -6px rgba(15,42,74,.25)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,#17b877,#0e9460);border-color:transparent;box-shadow:0 6px 16px -8px rgba(18,163,106,.7)}
+input,select,textarea{border-radius:12px;background:var(--card)}
+.tabs button{border-radius:99px;background:var(--card);transition:background .15s}
+.tabs button.on{background:var(--ovb);border-color:var(--ovb);color:#fff;box-shadow:0 6px 14px -8px rgba(0,51,102,.8)}
+.chip{border-radius:99px;font-weight:550}
+.progress{height:8px;border:0;background:rgba(15,42,74,.08)}
+.progress>i{background:linear-gradient(90deg,#12a36a,#34d399)}
+.fab{background:linear-gradient(135deg,#17b877,#0e9460);box-shadow:0 12px 26px -8px rgba(18,163,106,.65)}
+.item{border-radius:12px;padding:10px 8px}
+.item:hover{background:rgba(18,163,106,.07)}
+.avatar{background:linear-gradient(135deg,var(--ovb2),var(--ovb));box-shadow:0 8px 20px -8px rgba(0,51,102,.6)}
+.modal{background:rgba(6,16,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal-card{background:var(--solid,#fff);border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .modal-card{--solid:#152234}
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"] .modal-card{--solid:#152234} }
+/* Mobil: plovoucí spodní lišta */
+@media (max-width:820px){
+  .nav{left:10px;right:10px;bottom:calc(8px + var(--safe-b));height:64px;border-radius:20px;padding:4px;background:rgba(0,38,77,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 30px -10px rgba(0,20,50,.55)}
+  .nav a{border-radius:14px}
+  .nav a.active{background:rgba(255,255,255,.95)}
+  .fab{bottom:calc(84px + var(--safe-b))}
+  h1{font-size:24px}
+}
+/* loga odkazů v tmavém režimu na bílé podložce */
+:root[data-theme="dark"] .link.haslogo img{background:#fff;border-radius:8px;padding:4px 8px}
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"] .link.haslogo img{background:#fff;border-radius:8px;padding:4px 8px} }
+/* ===== Efekty 3.10 ===== */
+/* Pozadí: logo OVB nebo vlastní obrázek (#fxbg), barva podle denní doby */
+#fxbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat}
+#fxbg.ovb{background-image:url("img/bg-ovb.svg");background-size:min(62vw,680px);background-position:right -6vw bottom -8vw;opacity:.06}
+#fxbg.own{background-size:cover;background-position:center;opacity:.55}
+#fxbg.own::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(238,243,249,.35),rgba(238,243,249,.7))}
+:root[data-theme="dark"] #fxbg.ovb{filter:invert(1);opacity:.05}
+:root[data-theme="dark"] #fxbg.own::after{background:linear-gradient(180deg,rgba(8,17,29,.45),rgba(8,17,29,.8))}
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"] #fxbg.ovb{filter:invert(1);opacity:.05} :root[data-theme="auto"] #fxbg.own::after{background:linear-gradient(180deg,rgba(8,17,29,.45),rgba(8,17,29,.8))} }
+:root[data-theme="light"][data-tod="morning"]{--bgfx:radial-gradient(900px 600px at 100% -10%,rgba(251,191,36,.16),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(18,163,106,.11),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(11,79,143,.10),transparent 60%),linear-gradient(180deg,#fbf8f2,#eef3f9)}
+:root[data-theme="light"][data-tod="evening"]{--bgfx:radial-gradient(900px 600px at 100% -10%,rgba(236,72,153,.12),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(245,158,11,.12),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(99,102,241,.14),transparent 60%),linear-gradient(180deg,#f7f3f8,#ebeef7)}
+:root[data-theme="light"][data-tod="night"]{--bgfx:radial-gradient(900px 600px at 100% -10%,rgba(11,79,143,.22),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(99,102,241,.14),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(0,51,102,.14),transparent 60%),linear-gradient(180deg,#eef1f8,#e2e8f3)}
+/* Barevná linka nahoře na kartách podle sekce */
+.card{box-shadow:inset 0 3px 0 var(--sec,rgba(11,79,143,.45)),var(--shadow)}
+.hlblock[data-blk="weekrev"]{--sec:#3B82F6}.hlblock[data-blk="links"]{--sec:#0EA5E9}.hlblock[data-blk="week"]{--sec:#16A34A}.hlblock[data-blk="close"]{--sec:#F59E0B}
+.hlblock[data-blk="plan"]{--sec:#8B5CF6}.hlblock[data-blk="today"]{--sec:#EC4899}.hlblock[data-blk="goals"]{--sec:#EF4444}.hlblock[data-blk="funK"]{--sec:#003366}.hlblock[data-blk="funN"]{--sec:#0D9488}
+.hlblock[data-blk="rates"]{--sec:#12a36a}.hlblock[data-blk="ideas"]{--sec:#F59E0B}.hlblock[data-blk="news"]{--sec:#6366F1}
+/* Animace: plynulé objevení stránky a zvednutí karty */
+@keyframes fxin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+:root[data-fxanim="1"] #view.fxin>*,:root[data-fxanim="1"] #view.fxin .hlblock{animation:fxin .45s cubic-bezier(.2,.7,.2,1) both}
+:root[data-fxanim="1"] #view.fxin .hlblock:nth-child(2){animation-delay:.05s}:root[data-fxanim="1"] #view.fxin .hlblock:nth-child(3){animation-delay:.1s}:root[data-fxanim="1"] #view.fxin .hlblock:nth-child(4){animation-delay:.15s}:root[data-fxanim="1"] #view.fxin .hlblock:nth-child(n+5){animation-delay:.2s}
+@media (hover:hover){ :root[data-fxanim="1"] .card{transition:transform .2s ease,box-shadow .2s ease} :root[data-fxanim="1"] .card:hover{transform:translateY(-2px);box-shadow:inset 0 3px 0 var(--sec,rgba(11,79,143,.45)),0 2px 2px rgba(15,42,74,.04),0 18px 36px -14px rgba(15,42,74,.28)} }
+:root[data-fxanim="1"] .modal-card{animation:fxin .25s ease both}
+/* Pozdrav a série */
+.fxhello{font-size:30px}
+.fxstreak{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:linear-gradient(135deg,#fff3e0,#ffe4cc);color:#b45309;font-weight:600;font-size:12.5px}
+.fxstreak svg{color:#f97316}
+.fxstreak.off{background:var(--accent2);color:var(--muted)}
+:root[data-theme="dark"] .fxstreak{background:rgba(249,115,22,.16);color:#fdba74}
+/* Kroužky cílů */
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 8px;margin:6px 0 10px}
+.ring{text-align:center}
+.ring .rw{position:relative;width:96px;height:96px;margin:0 auto}
+.ring .rw>svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rl svg{width:15px;height:15px;vertical-align:-3px}
+.ring .rc svg{width:14px;height:14px}
+.ring .rt{fill:none;stroke:rgba(15,42,74,.08);stroke-width:8}
+.ring .rp{fill:none;stroke:#0b4f8f;stroke-width:8;stroke-linecap:round}
+.ring.low .rp{stroke:#F59E0B}.ring.done .rp{stroke:#12a36a}
+:root[data-fxanim="1"] .ring .rp{animation:ringin 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ringin{from{stroke-dasharray:0 100}}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .rc b{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.ring .rc span{font-size:11.5px;color:var(--muted)}
+.ring.done .rc span{color:#12a36a}
+.ring .rl{font-size:12.5px;margin-top:4px;line-height:1.25}
+:root[data-theme="dark"] .ring .rt{stroke:rgba(255,255,255,.1)}
+/* Konfety a oslava */
+.fxconf{position:fixed;inset:0;z-index:200;pointer-events:none}
+.fxcele{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:201;background:linear-gradient(135deg,#003366,#0b4f8f);color:#fff;padding:14px 22px;border-radius:18px;font-weight:700;font-size:17px;box-shadow:0 20px 40px -12px rgba(0,30,70,.6);display:flex;align-items:center;gap:10px;animation:fxpop .45s cubic-bezier(.2,1.4,.4,1) both;max-width:90vw}
+.fxcele svg{color:#fbbf24;width:26px;height:26px}
+.fxcele.out{opacity:0;transform:translateX(-50%) translateY(-10px);transition:all .5s}
+@keyframes fxpop{from{opacity:0;transform:translateX(-50%) scale(.7)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+/* Načítací kostra */
+.skel i{display:block;height:34px;border-radius:10px;margin:8px 0;background:linear-gradient(90deg,rgba(15,42,74,.06) 25%,rgba(15,42,74,.12) 50%,rgba(15,42,74,.06) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
+.skel i:nth-child(2){width:85%}.skel i:nth-child(3){width:92%}.skel i:nth-child(4){width:70%}
+@keyframes skel{to{background-position:-200% 0}}
+:root[data-theme="dark"] .skel i{background-image:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 75%)}
+/* Odznaky */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(15,42,74,.03)}
+.badge .bi{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(15,42,74,.07);color:var(--muted)}
+.badge .bi svg{width:22px;height:22px}
+.badge.ok{background:linear-gradient(160deg,rgba(251,191,36,.14),rgba(18,163,106,.08));border-color:rgba(245,158,11,.35)}
+.badge.ok .bi{background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:0 6px 14px -6px rgba(217,119,6,.7)}
+.badge b{font-size:12.5px;line-height:1.25}
+.badge:not(.ok) b{color:var(--muted);font-weight:600}
+.badge .bp{width:80%;height:4px;border-radius:9px;background:rgba(15,42,74,.08);overflow:hidden}.badge .bp i{display:block;height:100%;background:#0b4f8f}
+/* Barevné iniciály */
+.av{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--avc);color:#fff;font-weight:700;font-size:13px;letter-spacing:.02em;box-shadow:0 4px 10px -5px var(--avc)}
+.av .dot{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border:2px solid var(--solid,#fff)}
+.av .dot:not(.cholerik):not(.sangvinik):not(.flegmatik):not(.melancholik){display:none}
+:root[data-theme="dark"] .av .dot{border-color:#152234}
+/* Tažení řádku na mobilu */
+a.item[data-sw]{touch-action:pan-y;position:relative}
+a.item.swl{background:rgba(22,163,74,.16)!important}
+a.item.swr{background:rgba(59,130,246,.16)!important}
+a.item.swl::after,a.item.swr::after{content:attr(data-swh);position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:13px}
+a.item.swl::after{right:-70px;color:#16a34a}
+a.item.swr::after{left:-60px;color:#3b82f6}
+/* Tlačítko + s nabídkou */
+.fab svg{transition:transform .2s}
+.fab.open svg{transform:rotate(45deg)}
+.fabmenu{position:fixed;right:22px;bottom:calc(92px + var(--safe-b));z-index:26;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fabmenu button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--solid,#fff);color:var(--text,inherit);font:inherit;font-weight:600;box-shadow:0 10px 24px -10px rgba(15,42,74,.45);cursor:pointer;animation:fxin .2s ease both}
+.fabmenu button:nth-child(2){animation-delay:.04s}.fabmenu button:nth-child(3){animation-delay:.08s}
+:root[data-theme="dark"] .fabmenu button{--solid:#152234;color:#e6edf5}
+@media (max-width:820px){ .fabmenu{right:16px;bottom:calc(152px + var(--safe-b))} }
+@media (prefers-reduced-motion: reduce){ .fabmenu button,.fxcele{animation:none} }
+@media (max-width:820px){ .badges{grid-template-columns:repeat(3,1fr);gap:8px} .badge{padding:10px 4px} .badge b{font-size:11.5px} .rings{grid-template-columns:repeat(3,1fr)} .ring .rw{width:84px;height:84px} }
+@media (max-width:600px){ .item[data-sw] .t{flex:1 1 0;min-width:0} .item[data-sw]>.row{padding-left:46px} .item[data-sw] .av{width:32px;height:32px;font-size:12px} }

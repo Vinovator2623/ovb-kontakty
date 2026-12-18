@@ -1,6 +1,14 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.10", date:"2026-12-19", items:[
+    "Nový moderní vzhled: barevné pozadí s logem OVB, poloprůhledné karty s barevnou linkou podle sekce, modrý panel OVB a plovoucí lišta na mobilu.",
+    "Přehled tě zdraví podle denní doby a ukazuje sérii dní v řadě, kdy jsi něco udělal pro OVB (víkend bez aktivity sérii nepřeruší).",
+    "Cíle: kroužky místo pruhů, čísla se napočítají a nová karta Odznaky s milníky.",
+    "Konfety při splnění měsíčního cíle nebo BJ a při novém klientovi či spolupracovníkovi.",
+    "Tlačítko + nabízí Nový kontakt, Úkol a Námitku. Kontakty mají barevné iniciály.",
+    "Mobil: potažením řádku doleva úkol odškrtneš, doprava zavoláš. Vibrace při odškrtnutí (jen Android).",
+    "Nastavení → Vzhled: vlastní obrázek na pozadí a vypnutí animací, konfet a vibrací (platí pro toto zařízení)."]},
   {v:"3.9", date:"2026-12-18", items:[
     "Nový název OVB Hub a logo OVB jako ikona aplikace.",
     "Jednotné barevné ikony v celé aplikaci. Vlastní ikonu mají i druhy produktů, fáze procesu, cíle a výročí.",
