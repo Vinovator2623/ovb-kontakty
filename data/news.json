@@ -1,6 +1,36 @@
 {
-"updated": "2026-12-18T06:44:14+00:00",
+"updated": "2026-12-18T13:59:48+00:00",
 "items": [
+{
+"t": "Ceny pohonných hmot na čtvrtý adventní víkend a pondělí",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doprava/501706-ceny-pohonnych-hmot-na-ctvrty-adventni-vikend-a-pondeli",
+"d": "2026-12-18"
+},
+{
+"t": "Fond Fio banky koupil od Sekyra Group za 1,1 miliardy kanceláře Na Knížecí",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/podniky/fond-fio-banky-koupil-od-sekyra-group-za-1-1-miliardy-kancelare-na-knizeci.A261218_132459_ekoakcie_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-18"
+},
+{
+"t": "Klienty Raiffeisenbank čeká předčasná výměna karet. Řekla podrobnosti",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/osobni-ucty/501693-klienty-raiffeisenbank-ceka-predcasna-vymena-karet-rekla-podrobnosti",
+"d": "2026-12-18"
+},
+{
+"t": "Orlen se vzpamatovává z rozsáhlého kyberútoku. V Česku obnovil velkoobchodní dodávky paliv",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/prumysl-a-energetika/orlen-se-vzpamatovava-z-rozsahleho-kyberutoku-v-cesku-obnovil-velkoobchodni-dodavky-paliv-1438214",
+"d": "2026-12-18"
+},
+{
+"t": "Volkswagen rozjíždí miliardové investice v USA. Audi tam bude vyrábět statisíce vozů",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/cesky-a-evropsky-autoprumysl/volkswagen-rozjizdi-miliardove-investice-v-usa-audi-tam-bude-vyrabet-statisice-vozu-1438231",
+"d": "2026-12-18"
+},
 {
 "t": "Technologické akcie se po výprodejích vracejí do hry. Nvidia vystřelila o téměř 12 procent",
 "src": "E15",
@@ -14,7 +44,7 @@
 "d": "2026-12-18"
 },
 {
-"t": "Vodárny chystají další zdražení. V Praze koruna, v Brně čtyři",
+"t": "Podzemní voda prudce zdraží. Kdo zaplatí víc?",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/bydleni/501673-vodarny-chystaji-dalsi-zdrazeni-v-praze-koruna-v-brne-ctyri",
 "d": "2026-12-18"
@@ -44,12 +74,6 @@
 "d": "2026-12-17"
 },
 {
-"t": "ČNB úroky nezměnila. Poškozujete naši zemi, pustil se do ní Babiš",
-"src": "E15",
-"url": "https://www.e15.cz/ekonomika/cnb-uroky-nezmenila-poskozujete-nasi-zemi-pustil-se-do-ni-babis-1438226",
-"d": "2026-12-17"
-},
-{
 "t": "Prezident podepsal státní rozpočet na rok 2027",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/domaci/prezident-podepsal-statni-rozpocet-na-rok-2027-380570",
@@ -62,45 +86,15 @@
 "d": "2026-12-17"
 },
 {
-"t": "Evropská centrální banka zdražila peníze, prosincové zvýšení sazeb může být na dlouho poslední",
-"src": "E15",
-"url": "https://www.e15.cz/nazory-a-analyzy/evropska-centralni-banka-zdrazila-penize-prosincove-zvyseni-sazeb-muze-byt-na-dlouho-posledni-1438169",
-"d": "2026-12-17"
-},
-{
 "t": "ČNB vyčkává. Základní úrokovou sazbu nechala na čtyřech procentech",
 "src": "iDNES",
 "url": "https://www.idnes.cz/ekonomika/domaci/cnb-vyckava-zakladni-urokovou-sazbu-nechala-na-ctyrech-procentech.A261217_143511_ekonomika_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-17"
 },
 {
-"t": "Po otřesech v knihovně vzniká nová Studovna Václava Havla. Hostit ji bude škola známého investora",
-"src": "E15",
-"url": "https://www.e15.cz/domaci/po-otresech-v-knihovne-vznika-nova-studovna-vaclava-havla-hostit-ji-bude-miliardarova-skola-1438205",
-"d": "2026-12-17"
-},
-{
 "t": "Cedule z metra pod stromeček? Dopravní podnik za ně chce až sedm tisíc",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/nakupy/501655-cedule-z-metra-pod-stromecek-dopravni-podnik-za-ne-chce-az-sedm-tisic",
-"d": "2026-12-17"
-},
-{
-"t": "Důchodové novinky nabírají zpoždění. Kdo si na vyšší penzi počká?",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/duchody/501646-duchodove-novinky-nabiraji-zpozdeni-kdo-si-na-vyssi-penzi-pocka",
-"d": "2026-12-17"
-},
-{
-"t": "Zaručené platy porostou. Reforma platových tabulek se odkládá",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/mzda-a-plat/501645-reforma-platovych-tabulek-se-odklada-zarucene-platy-ale-porostou",
-"d": "2026-12-17"
-},
-{
-"t": "Předpoklady úspěšného investování: emoce sem rozhodně nepatří, shodují se odborníci",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/investice-idnes-lounge-jan-brandejs-lukas-blazek.A261214_150714_ekonomika_evc#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-17"
 },
 {
