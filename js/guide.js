@@ -22,6 +22,7 @@ function navod(){
     <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes ${ic("image")} nahrát logo, pak se ukáže logo a pod ním název.</li>
     <li><b>Dnes a tento týden</b>: koho máš kontaktovat. <b>Výročí</b>: blížící se výročí smluv.</li>
     <li><b>Cíle měsíce</b> a <b>trychtýře</b> klientů a náboru. Kliknutím na fázi se dostaneš do Procesu.</li>
+    <li><b>Dnes a tento týden</b>: kroužek vlevo u člověka úkol odškrtne jako hotový (zapíše se do historie).</li>
     <li><b>Upravit rozložení</b> (na Přehledu): bloky posuneš šipkami nahoru a dolů nebo skryješ. Platí to i pro panel vpravo.</li>
     <li><b>Panel vpravo</b> (na mobilu pod Přehledem): <b>Kurzy</b> (EUR, USD, bitcoin, zlato, sazba ČNB), <b>Náměty k oslovení</b> podle ročního období s hotovou SMS a <b>Novinky</b> ze světa financí. Tlačítko ${ic("refresh")} načte kurzy znovu.</li>
     <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>
@@ -84,7 +85,7 @@ function navod(){
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
-    <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
+    <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ podle fáze, kategorie, zájmu a pohlaví. V každém filtru můžeš zaškrtnout víc možností, aktivní filtry zrušíš křížkem nad seznamem. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
     <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze a <b>zájem zvlášť</b> pro klienta a pro nábor.</li>
     <li>Karta má záložky <b>Přehled</b> (údaje, fáze, další kontakt), <b>Portfolio</b>, <b>Osobnost</b> a <b>Historie</b>.</li>
     <li><b>Další kontakt</b>: klikni „Zítra / Za týden…“, napiš co (např. „zavolat“) a ulož. Úkol se zapíše i do Google Tasks a uvidíš ho v Google Kalendáři. Když je hotovo, klikni <b>${ic("check")} Hotovo</b> a úkol se odškrtne i v Google.</li>

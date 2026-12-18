@@ -101,3 +101,35 @@ for url in REPO:
               open("data/cnb.json", "w", encoding="utf-8"), ensure_ascii=False)
     print("REPO OK", d, v)
     break
+
+# Kurzy EUR a USD: oficiální kurz ČNB (denní kurz devizového trhu), dnešní a předchozí vyhlášený
+from datetime import timedelta
+FX = "https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt"
+def fx_day(day=None):
+    url = FX + (f"?date={day:%d.%m.%Y}" if day else "")
+    raw = get(url).decode("utf-8", "replace").splitlines()
+    m = re.match(r"(\d{2})\.(\d{2})\.(\d{4})", raw[0].strip())
+    rates = {}
+    for l in raw[2:]:
+        p = l.split("|")
+        if len(p) == 5:
+            rates[p[3]] = float(p[4].replace(",", ".")) / float(p[2].replace(",", "."))
+    return (f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""), rates
+try:
+    d1, r1 = fx_day()
+    d0, r0 = d1, r1
+    base = datetime.strptime(d1, "%Y-%m-%d") if d1 else datetime.now()
+    for back in range(1, 8):
+        d0, r0 = fx_day(base - timedelta(days=back))
+        if d0 and d0 != d1:
+            break
+    if "EUR" in r1 and "USD" in r1:
+        json.dump({"updated": now, "date": d1, "prevDate": d0,
+                   "EUR": {"v": r1["EUR"], "prev": r0.get("EUR", r1["EUR"])},
+                   "USD": {"v": r1["USD"], "prev": r0.get("USD", r1["USD"])}},
+                  open("data/fx.json", "w", encoding="utf-8"), ensure_ascii=False)
+        print("FX OK", d1, r1["EUR"], r1["USD"])
+    else:
+        print("FX EMPTY")
+except Exception as e:
+    print("FX FAIL", e)

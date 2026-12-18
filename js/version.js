@@ -1,6 +1,14 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.9", date:"2026-12-18", items:[
+    "Nový název OVB Hub a logo OVB jako ikona aplikace.",
+    "Jednotné barevné ikony v celé aplikaci. Vlastní ikonu mají i druhy produktů, fáze procesu, cíle a výročí.",
+    "Dnes a tento týden: kroužek u úkolu, klepnutím ho odškrtneš jako hotový.",
+    "Přidat produkt: instituce jako loga partnerů, vybraná volba zezelená (bez koleček). Loga jsou vidět i v portfoliu.",
+    "Pohlaví muž / žena: odhad podle jména, jde změnit v úpravě kontaktu.",
+    "Lidé: vícenásobný filtr (fáze, kategorie, zájem, pohlaví) a rychlé rušení filtrů.",
+    "Kurzy: EUR a USD podle oficiálního kurzu ČNB, vždy nahoře. Ikona Odpovědnosti opravena."]},
   {v:"3.8", date:"2026-12-08", items:[
     "Námitky: tlačítko +1 počítá, kolikrát jsi námitku slyšel (s kontaktem, nebo bez něj). Řazení podle četnosti a u námitky vidíš, kdo ji namítl.",
     "Námitky jde upravovat, i ty převzaté. Původní znění se dá vrátit.",
