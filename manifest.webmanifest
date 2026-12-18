@@ -1,10 +1,10 @@
 {
-  "name": "Moje kontakty OVB",
-  "short_name": "Kontakty OVB",
+  "name": "OVB Hub",
+  "short_name": "OVB Hub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f2a4a",
+  "background_color": "#003366",
   "theme_color": "#0f2a4a",
   "lang": "cs",
   "icons": [

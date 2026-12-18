@@ -40,10 +40,10 @@ let st={cat:"", q:"", sort:"cat"};
 function card(x, ST){
   const t=ST[x.id]||{n:0,people:new Map()}, ppl=[...t.people.values()];
   return `<details class="sec obj" data-obj="${h(x.id)}"><summary><span class="row between" style="gap:8px;flex-wrap:nowrap;width:100%"><span>${h(x.q)} <span class="chip ${x.src==="tvoje"?"":x.src==="vlastní"?"k":"grey"}">${x.src==="tvoje"?"z tvých podkladů":x.src==="vlastní"?"moje":"návrh"}</span>${x.edited?` <span class="chip grey">upraveno</span>`:""}</span><span class="row" style="gap:6px;flex-wrap:nowrap;flex:none"><b title="Kolikrát jsi ji slyšel" style="min-width:2ch;text-align:right">${t.n}×</b><button class="btn small" data-oplus="${h(x.id)}" title="Někdo to namítl">+1</button></span></span></summary><div class="in">
-    ${ppl.length?`<p class="small" style="margin:0 0 8px">👤 <b>Namítli:</b> ${ppl.map(p=>`<a href="#/osoba/${h(p.id)}">${h(D.fullName(p))}</a>`).join(", ")}${t.n>ppl.length?` <span class="muted">+ ${t.n-ppl.length}× bez kontaktu</span>`:""}</p>`:t.n?`<p class="small muted" style="margin:0 0 8px">👤 ${t.n}× bez kontaktu</p>`:""}
-    ${x.why?`<p class="small muted" style="margin:0 0 8px">🧠 <b>Co se za tím často skrývá:</b> ${h(x.why)}</p>`:""}
+    ${ppl.length?`<p class="small" style="margin:0 0 8px">${ic("user")} <b>Namítli:</b> ${ppl.map(p=>`<a href="#/osoba/${h(p.id)}">${h(D.fullName(p))}</a>`).join(", ")}${t.n>ppl.length?` <span class="muted">+ ${t.n-ppl.length}× bez kontaktu</span>`:""}</p>`:t.n?`<p class="small muted" style="margin:0 0 8px">${ic("user")} ${t.n}× bez kontaktu</p>`:""}
+    ${x.why?`<p class="small muted" style="margin:0 0 8px">${ic("lightbulb")} <b>Co se za tím často skrývá:</b> ${h(x.why)}</p>`:""}
     <ul class="objans">${(x.a||[]).map(a=>`<li>${h(a)}</li>`).join("")}</ul>
-    ${x.ask?`<p style="margin:8px 0 0">❓ <b>Otázka zpět:</b> ${h(x.ask)}</p>`:""}
+    ${x.ask?`<p style="margin:8px 0 0">${ic("help")} <b>Otázka zpět:</b> ${h(x.ask)}</p>`:""}
     <div class="row" style="justify-content:flex-end;margin-top:8px;gap:6px"><button class="btn small" data-oedit="${h(x.id)}">Upravit</button>${x.src==="vlastní"?`<button class="btn small danger" data-odel="${h(x.id)}">Smazat</button>`:`${x.edited?`<button class="btn small ghost" data-orest="${h(x.id)}">Původní znění</button>`:""}<button class="btn small ghost" data-ohide="${h(x.id)}">Skrýt</button>`}</div></div></details>`;
 }
 function view(){
@@ -88,7 +88,7 @@ function bind(){
 function personBox(p){
   const xs=(p.objHits||[]).slice().sort((a,b)=>b.date<a.date?-1:1), A=new Map(all().map(o=>[o.id,o]));
   return `<section class="card" style="margin-top:14px"><div class="row between"><h2>Námitky</h2><button class="btn small" data-act="objAddP">+ Přidat námitku</button></div>
-    ${xs.length? `<div class="list">${xs.map(x=>{ const o=A.get(x.obj); return `<div class="item"><span class="t"><b>${h(o?o.q:"(smazaná námitka)")}</b><span class="small muted">${D.fmtDate(x.date)}</span></span><a class="btn small ghost" href="#/namitky">Odpovědi</a><button class="btn small ghost" data-objrm="${h(x.id)}" title="Odebrat">✕</button></div>`; }).join("")}</div>`
+    ${xs.length? `<div class="list">${xs.map(x=>{ const o=A.get(x.obj); return `<div class="item"><span class="t"><b>${h(o?o.q:"(smazaná námitka)")}</b><span class="small muted">${D.fmtDate(x.date)}</span></span><a class="btn small ghost" href="#/namitky">Odpovědi</a><button class="btn small ghost" data-objrm="${h(x.id)}" title="Odebrat">${ic("x")}</button></div>`; }).join("")}</div>`
       : `<p class="small muted">Co namítal? Vybereš ze seznamu nebo napíšeš novou. Započítá se do četnosti v Námitkách.</p>`}</section>`;
 }
 function pickObj(p){

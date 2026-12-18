@@ -11,7 +11,7 @@ const AREAS=[["prijmy","Zajištění příjmů","☂️"],["penze","Důchod","�
 const SML=["Životní pojištění","Penzijní spoření","Stavební spoření","Hypotéka / úvěr","Investice","Pojištění auta","Pojištění domácnosti"];
 function script(){
   const c=cfg(), me=meName()||"váš finanční poradce";
-  return `/* Dotazník před schůzkou – aplikace Kontakty OVB. Neupravuj, jen vlož a nasaď jako webovou aplikaci. */
+  return `/* Dotazník před schůzkou – aplikace OVB Hub. Neupravuj, jen vlož a nasaď jako webovou aplikaci. */
 const KEY=${JSON.stringify(c.key)};
 const ME=${JSON.stringify(me)};
 const AREAS=${JSON.stringify(AREAS)};
@@ -116,7 +116,7 @@ const DOTAZNIK={
       <li>Vpravo nahoře <b>Nasadit → Nové nasazení</b> → ozubené kolo → <b>Webová aplikace</b>. Spustit jako: <b>Já</b>. Kdo má přístup: <b>Kdokoli</b>. Klikni Nasadit a povol přístup svým účtem (Google upozorní, že aplikace není ověřená: Rozšířené → Přejít na projekt).</li>
       <li>Zkopíruj <b>adresu URL webové aplikace</b> (končí na /exec), vlož ji sem a klikni Uložit a otestovat.</li>
     </ol>
-    <div class="row"><button class="btn" data-cf="copy">📋 Kopírovat skript</button></div>
+    <div class="row"><button class="btn" data-cf="copy">${ic("copy")} Kopírovat skript</button></div>
     <label>Adresa webové aplikace</label>
     <div class="row"><input id="cfUrl" class="grow" placeholder="https://script.google.com/macros/s/…/exec" value="${h(c.url||"")}"><button class="btn primary" data-cf="save">Uložit a otestovat</button></div>
     <p class="small muted" id="cfMsg">${c.url?"Nastaveno.":"Zatím nenastaveno."} Když změníš jméno v profilu, zkopíruj a vlož skript znovu a dej Nasadit → Spravovat nasazení → upravit → Nová verze.</p>

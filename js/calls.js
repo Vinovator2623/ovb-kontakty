@@ -34,7 +34,7 @@ document.addEventListener("visibilitychange",()=>{
 function banner(){
   const c=pending(); if(!c) return "";
   const p=STORE.person(c.personId); if(!p){ setPending(null); return ""; }
-  return `<div class="callbar"><span>📞 Hovor s <b>${h(D.fullName(p))}</b></span><span class="row" style="gap:6px"><button class="btn small primary" data-calllog="${p.id}">Zapsat hovor</button><button class="btn small ghost" data-callx>✕</button></span></div>`;
+  return `<div class="callbar"><span>${ic("phone")} Hovor s <b>${h(D.fullName(p))}</b></span><span class="row" style="gap:6px"><button class="btn small primary" data-calllog="${p.id}">Zapsat hovor</button><button class="btn small ghost" data-callx title="Zavřít">${ic("x")}</button></span></div>`;
 }
 
 function openLog(personId, editId){
@@ -109,7 +109,7 @@ function preview(personId, callId){
     <dl class="kv">${row("Kdy",`${D.fmtDate(c.at.slice(0,10))} ${tm}`)}${row("Výsledek",`<span class="chip ${c.result==="dovolano"?"":"grey"}">${h(resName(c.result))}</span>`)}${row("Délka",c.dur?c.dur+" min":"")}
       ${row("Schůzka",mg?`<b>${h(mg.type)}</b> ${D.fmtDate(mg.date)} v ${h(mg.time)}${mg.place?`<br>${h(mg.place)}`:""}`:"")}</dl>
     <h3>Co jsme řešili</h3><div class="callnote">${c.note?h(c.note):`<span class="muted">Nic nezapsáno.</span>`}</div>
-    <div class="row between" style="margin-top:16px"><a class="btn ghost" href="#/osoba/${p.id}" id="cpCard">Karta kontaktu</a><div class="row"><button class="btn" id="cpClose">Zavřít</button><button class="btn primary" id="cpEdit">✎ Upravit</button></div></div>`,
+    <div class="row between" style="margin-top:16px"><a class="btn ghost" href="#/osoba/${p.id}" id="cpCard">Karta kontaktu</a><div class="row"><button class="btn" id="cpClose">Zavřít</button><button class="btn primary" id="cpEdit">${ic("pencil")} Upravit</button></div></div>`,
   m=>{ m.querySelector("#cpClose").onclick=()=>APP.close(); m.querySelector("#cpEdit").onclick=()=>openLog(p.id,c.id); m.querySelector("#cpCard").onclick=()=>APP.close(); });
 }
 
@@ -117,7 +117,7 @@ function callRow(p, extra){
   const last=(p.calls||[])[0];
   return `<div class="item callrow"><span class="t"><a href="#/osoba/${p.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(p))}</b></a>
     <span class="small muted">${h(p.phone||"bez telefonu")}${last?` · naposledy ${D.fmtDate(last.at.slice(0,10))} – ${h(resName(last.result))}`:""}</span>${extra||""}</span>
-    ${telOf(p)?`<button class="btn primary small" data-call="${p.id}">📞 Zavolat</button>`:""}</div>`;
+    ${telOf(p)?`<button class="btn primary small" data-call="${p.id}">${ic("phone")} Zavolat</button>`:""}</div>`;
 }
 function view(){
   const people=STORE.people(), t=D.today();
@@ -142,7 +142,7 @@ function view(){
 }
 function personCalls(p){
   const cs=p.calls||[];
-  return `<section class="card"><div class="row between"><h2>Hovory</h2>${telOf(p)?`<button class="btn primary small" data-call="${p.id}">📞 Zavolat</button>`:""}</div>
+  return `<section class="card"><div class="row between"><h2>Hovory</h2>${telOf(p)?`<button class="btn primary small" data-call="${p.id}">${ic("phone")} Zavolat</button>`:""}</div>
     <div class="list">${cs.map(c=>`<div class="item" data-calledit="${p.id}|${c.id}"><span class="t"><b class="small">${D.fmtDate(c.at.slice(0,10))} ${new Date(c.at).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"})} · ${h(resName(c.result))}${c.dur?` · ${c.dur} min`:""}</b>
       ${c.meeting?`<span class="small">Schůzka: ${h(c.meeting.type)} ${D.fmtDate(c.meeting.date)} ${h(c.meeting.time)}${c.meeting.place?", "+h(c.meeting.place):""}</span>`:""}${c.note?`<span class="small muted" style="white-space:pre-wrap">${h(c.note)}</span>`:""}</span></div>`).join("")||`<p class="muted">Zatím žádné hovory. Zavolej přes tlačítko Zavolat a po hovoru se otevře zápis.</p>`}</div>
     <div class="row" style="margin-top:8px"><button class="btn small" data-calllog="${p.id}">+ Zapsat hovor ručně</button></div></section>`;

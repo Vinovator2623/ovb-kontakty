@@ -19,21 +19,22 @@ function navod(){
     <li>Stejné lidi aplikace spojí do jedné karty (podle telefonu, jinak podle jména). Import stačí udělat jen na jednom zařízení.</li></ol>`)}
   ${S("prehled","3. Přehled – denní start",`<ul>
     <li><b>Hledání</b> nahoře najde jméno, telefon, firmu i poznámku.</li>
-    <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes 🖼 nahrát logo, pak se ukáže logo a pod ním název.</li>
+    <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes ${ic("image")} nahrát logo, pak se ukáže logo a pod ním název.</li>
     <li><b>Dnes a tento týden</b>: koho máš kontaktovat. <b>Výročí</b>: blížící se výročí smluv.</li>
     <li><b>Cíle měsíce</b> a <b>trychtýře</b> klientů a náboru. Kliknutím na fázi se dostaneš do Procesu.</li>
+    <li><b>Dnes a tento týden</b>: kroužek vlevo u člověka úkol odškrtne jako hotový (zapíše se do historie).</li>
     <li><b>Upravit rozložení</b> (na Přehledu): bloky posuneš šipkami nahoru a dolů nebo skryješ. Platí to i pro panel vpravo.</li>
-    <li><b>Panel vpravo</b> (na mobilu pod Přehledem): <b>Kurzy</b> (EUR, USD, bitcoin, zlato, sazba ČNB), <b>Náměty k oslovení</b> podle ročního období s hotovou SMS a <b>Novinky</b> ze světa financí. Tlačítko ↻ načte kurzy znovu.</li>
+    <li><b>Panel vpravo</b> (na mobilu pod Přehledem): <b>Kurzy</b> (EUR, USD, bitcoin, zlato, sazba ČNB), <b>Náměty k oslovení</b> podle ročního období s hotovou SMS a <b>Novinky</b> ze světa financí. Tlačítko ${ic("refresh")} načte kurzy znovu.</li>
     <li>Tlačítko <b>+</b> vpravo dole kdykoli rychle přidá nový kontakt. „Víc polí…“ otevře celý formulář.</li></ul>
     ${F("prehled_pc","Přehled na počítači: odkazy, koho kontaktovat, cíle měsíce",true)}
     ${F("prehled2","Přehled na mobilu: Dnes a tento týden, blížící se výročí")}
     ${F("pridat","Rychlé přidání kontaktu přes tlačítko +")}`)}
   ${S("dnes","Koho dnes oslovit",`<ul>
     <li>Na Přehledu je seznam lidí, kterým se máš dnes ozvat. Aplikace ho sestaví sama z: <b>slíbených kontaktů</b> (Další kontakt dnes nebo po termínu), <b>narozenin a svátků</b> (dnes a zítra), <b>výročí smluv</b> (do 14 dní), <b>výročního servisu</b> a lidí, se kterými jsi <b>dlouho nemluvil</b> (výchozí 90 dní, max. 5 denně).</li>
-    <li>📞 zavolá (po hovoru se otevře zápis), 💬 otevře SMS nebo WhatsApp s vhodnou šablonou, ✉ e-mail. ✓ položku pro dnešek schová.</li>
+    <li>${ic("phone")} zavolá (po hovoru se otevře zápis), ${ic("message")} otevře SMS nebo WhatsApp s vhodnou šablonou, ${ic("mail")} e-mail. ${ic("check")} položku pro dnešek schová.</li>
     <li>Počet dní „bez kontaktu“, kolik lidí denně a po kolika měsících servis nastavíš v Nastavení → Koho dnes oslovit a servis.</li></ul>`)}
   ${S("sablony","Zprávy a šablony (SMS, WhatsApp, e-mail)",`<ul>
-    <li>Na kartě člověka klikni <b>💬 SMS / WhatsApp</b> nebo <b>✉ E-mail</b>. Vybereš šablonu, text můžeš upravit a odeslat. Do historie se zapíše, co jsi poslal.</li>
+    <li>Na kartě člověka klikni <b>${ic("message")} SMS / WhatsApp</b> nebo <b>${ic("mail")} E-mail</b>. Vybereš šablonu, text můžeš upravit a odeslat. Do historie se zapíše, co jsi poslal.</li>
     <li>Šablony upravíš v <b>Nastavení → Šablony zpráv</b>: změnit, smazat, přidat vlastní. „Doplnit doporučené“ vrátí výchozí šablony.</li>
     <li>V textu fungují proměnné {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Své jméno, telefon a e-mail vyplň v <b>Nastavení → Můj profil</b>. Propíšou se i do finančního plánu.</li>
     <li>Pozor: jméno se doplní v 1. pádě (Ahoj Jana). Před odesláním ho případně oprav na 5. pád.</li></ul>`)}
@@ -48,53 +49,53 @@ function navod(){
     <li><b>+1</b> u námitky započítá, že ji někdo řekl: vybereš kontakt, nebo uložíš bez kontaktu. Číslo ukazuje, kolikrát jsi ji slyšel, v rozkliknuté námitce vidíš, kdo ji namítl. <b>Řadit podle četnosti</b> dá nejčastější nahoru.</li>
     <li>Na kartě kontaktu je blok <b>Námitky</b>: + Přidat námitku vybere ze seznamu nebo vytvoří novou a započítá se do četnosti.</li></ul>`)}
   ${S("analyza","Analýza u klienta",`<ul>
-    <li>Na kartě klienta klikni na <b>📝 Analýza</b>. Vše se ukládá ke klientovi, příště pokračuješ, kde jsi skončil.</li>
+    <li>Na kartě klienta klikni na <b>${ic("clipboard")} Analýza</b>. Vše se ukládá ke klientovi, příště pokračuješ, kde jsi skončil.</li>
     <li><b>A · Obojí v jednom</b>: jedno zařízení, přepínač <b>Klient / Poradce</b>. Klient vidí jen obrázky, ty i tahák a poznámky.</li>
-    <li><b>B · Rozdělené obrazovky</b>: <b>📺 Okno pro klienta</b> otevře druhé okno, přetáhni ho na monitor nebo TV, nebo ho sdílej přes Zoom (povol vyskakovací okna). <b>📱 Druhé zařízení</b>: na tabletu nebo druhém PC otevři aplikaci → Nastavení → <b>Obrazovka pro klienta</b>. Jde to přes tvůj Google Disk, obnovuje se asi po 2 s.</li>
+    <li><b>B · Rozdělené obrazovky</b>: <b>${ic("monitor")} Okno pro klienta</b> otevře druhé okno, přetáhni ho na monitor nebo TV, nebo ho sdílej přes Zoom (povol vyskakovací okna). <b>${ic("smartphone")} Druhé zařízení</b>: na tabletu nebo druhém PC otevři aplikaci → Nastavení → <b>Obrazovka pro klienta</b>. Jde to přes tvůj Google Disk, obnovuje se asi po 2 s.</li>
     <li><b>C · Klient vyplní předem</b>: jednou si nastav skript (Nastavení → <b>Dotazník pro klienta</b>, asi 5 minut). Pak v analýze vytvoříš odkaz, pošleš ho SMS a odpovědi převezmeš jedním klepnutím. Předvyplněná pole jsou oranžová, ať víš, co si ověřit.</li>
     <li>Tvoje jméno ve formuláři se bere z Nastavení → Můj profil.</li></ul>`)}
   ${S("rust","Plán, uvízlí lidé, domácnost a další pomocníci",`<ul>
     <li><b>Plán na dnešek</b> (Přehled a Cíle): ze zbývajících BJ do uzávěrky a tvých poměrů (oslovení → analýzy → pořadka → klienti) spočítá, kolik lidí dnes oslovit. Poměry upravíš v Nastavení → Měsíční cíle. Po 30 osloveních za 6 měsíců se použijí tvoje skutečné.</li>
     <li><b>Týdenní přehled</b> se ukáže od pátku do neděle: co se povedlo a kdo čeká.</li>
     <li><b>Vynulovat cíle</b> (Cíle): vynuluje počty za tento měsíc, karty kontaktů se nemění. Jde to vrátit.</li>
-    <li><b>Proces</b>: v hlavičce sloupce je úspěšnost přechodu, ⏳ označí lidi, kteří ve fázi stojí déle než 14 dní (změníš v Nastavení).</li>
+    <li><b>Proces</b>: v hlavičce sloupce je úspěšnost přechodu, ${ic("hourglass")} označí lidi, kteří ve fázi stojí déle než 14 dní (změníš v Nastavení).</li>
     <li><b>Doporučení</b>: 7–21 dní po podpisu ti aplikace připomene požádat klienta o doporučení (šablona SMS je připravená).</li>
     <li><b>Zapracování</b> nového spolupracovníka: zaškrtávací seznam na jeho kartě, kroky upravíš v Nastavení.</li>
     <li><b>Hypotéka</b>: vyplň konec fixace, aplikace ti včas připomene refixaci. <b>Mezery v krytí</b> ukážou, co klientovi chybí.</li>
-    <li><b>🗒 Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
+    <li><b>${ic("note")} Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
     <li>Hypotéka má podkarty: <b>Rozjetá hypotéka</b> (kolik zbývá, kdy splatíš, refixace, mimořádná splátka) a <b>Hypotéka + investice</b> (mimořádné splátky proti investování).</li>
-    <li><b>⬇ PDF</b> u každé kalkulačky otevře tisk. Zvol <b>Uložit jako PDF</b> a pošli výpočet klientovi.</li>
+    <li><b>${ic("download")} PDF</b> u každé kalkulačky otevře tisk. Zvol <b>Uložit jako PDF</b> a pošli výpočet klientovi.</li>
     <li>Dávky (nemocenská, nezaměstnanost, důchod) mají parametry pro rok 2026 a každý rok v lednu se aktualizují. Výsledky jsou orientační.</li></ul>`)}
   ${S("dokumenty","Dokumenty, Partneři a přístupový kód",`<ul>
     <li>Při prvním spuštění na novém zařízení aplikace chce <b>přístupový kód</b> týmu. Dá ti ho vedoucí. Zadáváš ho jen jednou, pak už jen PIN.</li>
-    <li>V menu <b>Dokumenty</b> jsou podklady ke schůzkám podle typu schůzky. Klikni pro náhled, ⬇ stáhne originál (Word, PowerPoint, PDF).</li>
+    <li>V menu <b>Dokumenty</b> jsou podklady ke schůzkám podle typu schůzky. Klikni pro náhled, ${ic("download")} stáhne originál (Word, PowerPoint, PDF).</li>
     <li>V menu <b>Partneři</b> jsou loga, informace o společnostech a jejich dokumenty (produktové listy, podmínky, školení).</li>
     <li><b>+ Přidat dokument</b> nahraje tvůj soubor na tvůj Google Disk (složka aplikace / Dokumenty), nebo uloží odkaz. Vidíš ho jen ty, na všech svých zařízeních. Jde to i u partnera.</li>
-    <li>Společný dokument, který nepotřebuješ, skryješ křížkem ✕. Vrátíš ho přes <b>Zobrazit skryté</b> dole.</li>
-    <li>U partnera <b>✎ Upravit popis</b> změní informace o společnosti a přidá tvoje poznámky (jen u tebe).</li></ul>`)}
+    <li>Společný dokument, který nepotřebuješ, skryješ křížkem ${ic("x")}. Vrátíš ho přes <b>Zobrazit skryté</b> dole.</li>
+    <li>U partnera <b>${ic("pencil")} Upravit popis</b> změní informace o společnosti a přidá tvoje poznámky (jen u tebe).</li></ul>`)}
   ${S("plan","Finanční plán (export do PDF)",`<ol>
-    <li>Na kartě člověka klikni <b>📊 Finanční plán</b> → Nový plán.</li>
+    <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
     <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
     <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V sekci Produkty ji můžeš skrýt nebo přidat jiného partnera.</li>
-    <li><b>👁 Náhled</b> ukáže hotový plán. <b>⬇ Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
-    <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>↗ Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
+    <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
+    <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
   ${S("lide","4. Lidé a karta člověka",`<ul>
-    <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
+    <li>V záložce <b>Lidé</b> přepínáš Klienti / Nábor / Všichni a filtruješ podle fáze, kategorie, zájmu a pohlaví. V každém filtru můžeš zaškrtnout víc možností, aktivní filtry zrušíš křížkem nad seznamem. Štítky „K:“ = fáze klienta, „N:“ = fáze náboru.</li>
     <li>Jeden člověk může být zároveň potenciální klient i spolupracovník. Na kartě má obě fáze a <b>zájem zvlášť</b> pro klienta a pro nábor.</li>
     <li>Karta má záložky <b>Přehled</b> (údaje, fáze, další kontakt), <b>Portfolio</b>, <b>Osobnost</b> a <b>Historie</b>.</li>
-    <li><b>Další kontakt</b>: klikni „Zítra / Za týden…“, napiš co (např. „zavolat“) a ulož. Úkol se zapíše i do Google Tasks a uvidíš ho v Google Kalendáři. Když je hotovo, klikni <b>✓ Hotovo</b> a úkol se odškrtne i v Google.</li>
+    <li><b>Další kontakt</b>: klikni „Zítra / Za týden…“, napiš co (např. „zavolat“) a ulož. Úkol se zapíše i do Google Tasks a uvidíš ho v Google Kalendáři. Když je hotovo, klikni <b>${ic("check")} Hotovo</b> a úkol se odškrtne i v Google.</li>
     <li>Do <b>Historie</b> si zapisuj, co jste řešili. Změny fáze se zapisují samy.</li></ul>
     ${F("lide","Seznam lidí s filtry")}
     ${F("osoba","Karta člověka: zavolat, WhatsApp, SMS, údaje a další kontakt")}`)}
   ${S("volani","Volání (call time)",`<ol>
     <li>V menu otevři <b>Volání</b>. Nahoře vidíš dnešní hovory, kolik se dovolalo, domluvené schůzky a minuty na telefonu.</li>
     <li>Vyber seznam: <b>Naplánované</b> (komu máš dnes nebo dřív zavolat), <b>Neoslovení</b> (lidé ve fázi Kontakt nebo Osloven znovu) nebo <b>Všichni</b>.</li>
-    <li>Klikni na <b>📞 Zavolat</b>. Otevře se telefon. Až hovor skončíš a vrátíš se do aplikace, sám se otevře <b>Záznam hovoru</b>.</li>
+    <li>Klikni na <b>${ic("phone")} Zavolat</b>. Otevře se telefon. Až hovor skončíš a vrátíš se do aplikace, sám se otevře <b>Záznam hovoru</b>.</li>
     <li>Vyber, jak to dopadlo, napiš, co jste řešili, a buď zaškrtni <b>Domluvená schůzka</b> (datum, čas, typ, místo), nebo nastav další kontakt. Rovnou můžeš posunout fázi.</li>
     <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li>
     <li>Kliknutím na hovor v historii otevřeš <b>náhled</b> se vším, co jsi zapsal. Tlačítkem <b>Upravit</b> ho opravíš.</li></ol>
@@ -111,7 +112,7 @@ function navod(){
     <li>Na počítači kartu <b>přetáhni</b> do jiného sloupce. Na mobilu změň fázi ve výběru pod jménem.</li>
     <li>Přesun do fáze se sám započítá do měsíčních cílů (např. „Analýza proběhla“ = 1 analýza). Počítá se jen posun dopředu a u každého člověka jednou za měsíc.</li>
     <li>Fáze <b>Osloven znovu</b> je pro lidi, které oslovuješ podruhé. Do cílů se nepočítá.</li>
-    <li>Sloupec <b>⚠ Bez fáze</b> se ukáže jen při chybě. Oprava je v Nastavení → Oprava fází procesu.</li></ul>
+    <li>Sloupec <b>${ic("alert")} Bez fáze</b> se ukáže jen při chybě. Oprava je v Nastavení → Oprava fází procesu.</li></ul>
     ${F("proces_pc","Proces na počítači: kartu přetáhneš do dalšího sloupce",true)}`)}
   ${S("portfolio","6. Portfolio a výročí smluv",`<ul>
     <li>Na kartě klienta → <b>Portfolio</b> → přidej produkt: typ, instituci, <b>počet BJ</b>, datum výročí. Nahoře vidíš součet BJ za aktivní produkty.</li>
@@ -145,7 +146,7 @@ function navod(){
     ${F("nastaveni","Nastavení a režim úprav")}`)}
   ${S("sync","10. Synchronizace, internet a Google",`<ul>
     <li><b>Automatické zálohy</b>: jednou týdně se na Disk uloží samostatná kopie dat (8 posledních). Najdeš je v Nastavení → Automatické zálohy, tam je i „Zálohovat teď“ a „Obnovit“.</li>
-    <li>Stav vidíš v menu (● Synchronizováno). Ukládá se samo pár vteřin po změně.</li>
+    <li>Stav vidíš v menu (${ic("check-circle")} Synchronizováno). Ukládá se samo pár vteřin po změně.</li>
     <li>Google dává přístup vždy na hodinu. Když uvidíš „Ťukni pro synchronizaci“, stačí ťuknout kamkoli.</li>
     <li>Bez internetu aplikace funguje dál a změny se nahrají, až se připojíš.</li>
     <li>Na iPhonu otevírej vždy stejně (ikona z plochy, ne jednou Safari a jednou ikona). Každá z nich má vlastní úložiště.</li>

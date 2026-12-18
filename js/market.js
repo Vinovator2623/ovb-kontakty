@@ -31,9 +31,13 @@ async function loadRates(){
   const [fx,btc]=await Promise.all([
     fetch(`https://api.frankfurter.app/${d0}..?from=EUR&to=CZK,USD`).then(r=>r.ok?r.json():null).catch(()=>null),
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=czk,usd&include_24hr_change=true").then(r=>r.ok?r.json():null).catch(()=>null)]);
-  const cnb=await fetch("data/cnb.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const [cnb,cfx]=await Promise.all(["data/cnb.json","data/fx.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)));
   const list=[];
-  if(fx && fx.rates){ const days=Object.keys(fx.rates).sort(), a=fx.rates[days[days.length-1]], b=fx.rates[days[days.length-2]]||a;
+  // EUR a USD: přednostně oficiální kurz ČNB (stahuje ho GitHub Action do data/fx.json), záložně ECB
+  if(cfx && cfx.EUR && cfx.USD){
+    list.push({id:"eur", name:"EUR", sub:"euro · kurz ČNB", v:cfx.EUR.v, prev:cfx.EUR.prev, unit:"Kč", dec:3, day:cfx.date});
+    list.push({id:"usd", name:"USD", sub:"americký dolar · kurz ČNB", v:cfx.USD.v, prev:cfx.USD.prev, unit:"Kč", dec:3, day:cfx.date}); }
+  else if(fx && fx.rates){ const days=Object.keys(fx.rates).sort(), a=fx.rates[days[days.length-1]], b=fx.rates[days[days.length-2]]||a;
     list.push({id:"eur", name:"EUR", sub:"euro", v:a.CZK, prev:b.CZK, unit:"Kč", dec:3, day:days[days.length-1]});
     list.push({id:"usd", name:"USD", sub:"americký dolar", v:a.CZK/a.USD, prev:b.CZK/b.USD, unit:"Kč", dec:3, day:days[days.length-1]}); }
   if(btc && btc.bitcoin){ const x=btc.bitcoin, ch=x.czk_24h_change||0;
@@ -42,7 +46,8 @@ async function loadRates(){
     list.push({id:"gold", name:"Zlato", sub:"1 trojská unce", v:x.czk, prev:x.czk/(1+ch/100), unit:"Kč", dec:0, usd:x.usd}); }
   if(cnb && cnb.repo!=null) list.push({id:"cnb", name:"Sazba ČNB", sub:"2T repo od "+D.fmtDate(cnb.since), v:cnb.repo, prev:cnb.prev, unit:"%", dec:2, pp:true});
   if(!list.length) return c.rates||null;
-  const r={at:now, list, full:!!(fx&&fx.rates&&btc&&btc.bitcoin)}; c.rates=r; lsSet(c); return r;
+  const order=["eur","usd","btc","gold","cnb"]; list.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));
+  const r={at:now, list, full:!!(((cfx&&cfx.EUR)||(fx&&fx.rates))&&btc&&btc.bitcoin)}; c.rates=r; lsSet(c); return r;
 }
 const fmt=(v,dec)=>Number(v).toLocaleString("cs-CZ",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 const time=t=>new Date(t).toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
@@ -53,7 +58,7 @@ function ratesHtml(R){
     const ch=x.prev? (x.v/x.prev-1)*100 : 0, cls=ch>0.005?"up":ch<-0.005?"down":"";
     return `<div class="rate"><div><b>${h(x.name)}</b><span class="small muted">${h(x.sub)}</span></div>
       <div class="rv"><b>${fmt(x.v,x.dec)} <span class="small muted">${x.unit}</span></b><span class="rch ${cls}">${ch>0?"▲":ch<0?"▼":"•"} ${fmt(Math.abs(ch),2)} %</span>${x.usd?`<span class="small muted">${fmt(x.usd,0)} USD</span>`:""}</div></div>`; }).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">EUR a USD: kurz ECB, změna proti předchozímu dni. BTC a zlato: změna za 24 h, zlato orientačně podle PAX Gold. Sazba ČNB: změna proti předchozí sazbě. Aktualizováno ${time(R.at)}.</p>`;
+    <p class="small muted" style="margin:8px 0 0">EUR a USD: oficiální kurz ČNB, změna proti předchozímu vyhlášenému kurzu. BTC a zlato: změna za 24 h, zlato orientačně podle PAX Gold. Sazba ČNB: změna proti předchozí sazbě. Aktualizováno ${time(R.at)}.</p>`;
 }
 
 /* ---------- Novinky ---------- */
@@ -129,7 +134,7 @@ function openIdea(id){
     <div class="row" style="gap:6px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn small" id="ideaCopy">Kopírovat text</button><button class="btn small" id="ideaTpl">Uložit do šablon zpráv</button></div>
     <h3>${h(i.who)} (${L.length})</h3>
     <div class="list" style="max-height:40vh;overflow:auto">${L.length? L.map(p=>`<a class="item" href="#/osoba/${p.id}"><span class="t"><b>${h(D.fullName(p))}</b><span class="small muted">${h(p.phone||"")}</span></span><span class="chip">otevřít</span></a>`).join("") : `<p class="muted small">Nikoho takového zatím v kontaktech nemáš.</p>`}</div>
-    <p class="small muted">Na kartě člověka klikni 💬 SMS / WhatsApp a vyber šablonu „${h(i.title)}“.</p>
+    <p class="small muted">Na kartě člověka klikni ${ic("message")} SMS / WhatsApp a vyber šablonu „${h(i.title)}“.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ideaClose">Zavřít</button></div>`, m=>{
   const ta=m.querySelector("#ideaText");
   m.querySelector("#ideaCopy").onclick=()=>{ const t=fill(ta.value,null).replace(/\{jmeno\}/g,""); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>APP.toast("Zkopírováno")).catch(()=>{ ta.select(); APP.toast("Označeno, zkopíruj Ctrl+C"); }); };
@@ -145,7 +150,7 @@ function openIdea(id){
 function blocks(){
   const c=window.PREVIEW? SAMPLE : lsGet();
   return {
-    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">↻</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<p class="muted small">Načítám…</p>`}</div></section>`,
+    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">${ic("refresh")}</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<p class="muted small">Načítám…</p>`}</div></section>`,
     ideas:`<section class="card side-card"><h2>Náměty k oslovení</h2>${ideasHtml()}</section>`,
     news:`<section class="card side-card"><h2>Novinky ze světa financí</h2><div id="mk-news">${c.news? newsHtml(c.news) : `<p class="muted small">Načítám…</p>`}</div></section>`
   };
