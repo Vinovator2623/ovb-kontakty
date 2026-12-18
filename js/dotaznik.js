@@ -11,7 +11,7 @@ const AREAS=[["prijmy","Zajištění příjmů","☂️"],["penze","Důchod","�
 const SML=["Životní pojištění","Penzijní spoření","Stavební spoření","Hypotéka / úvěr","Investice","Pojištění auta","Pojištění domácnosti"];
 function script(){
   const c=cfg(), me=meName()||"váš finanční poradce";
-  return `/* Dotazník před schůzkou – aplikace Kontakty OVB. Neupravuj, jen vlož a nasaď jako webovou aplikaci. */
+  return `/* Dotazník před schůzkou – aplikace OVB Hub. Neupravuj, jen vlož a nasaď jako webovou aplikaci. */
 const KEY=${JSON.stringify(c.key)};
 const ME=${JSON.stringify(me)};
 const AREAS=${JSON.stringify(AREAS)};

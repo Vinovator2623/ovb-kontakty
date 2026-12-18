@@ -309,7 +309,7 @@ function settingsView(open){
     <button class="btn danger" id="wipe">Smazat data z tohoto zařízení</button>
     <p class="small muted">Smaže jen kopii v tomto zařízení. Data na Google Disku zůstanou.</p>
   </div></details>
-  <p class="small muted" style="margin-top:16px">Moje kontakty OVB · verze 1.0 · aplikace běží samostatně, bez napojení na AI.</p>`;
+  <p class="small muted" style="margin-top:16px">OVB Hub · aplikace běží samostatně, bez napojení na AI.</p>`;
 }
 function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };

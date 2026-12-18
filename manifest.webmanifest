@@ -1,6 +1,6 @@
 {
-  "name": "Moje kontakty OVB",
-  "short_name": "Kontakty OVB",
+  "name": "OVB Hub",
+  "short_name": "OVB Hub",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
