@@ -22,9 +22,9 @@ const PAR={ year:2026,
   pre:{maxY:5, minY:2, min:14452}
 };
 const CALCS=[
-  ["invest","Investice","📈"],["cil","Kolik spořit na cíl","🎯"],["renta","Důchodová mezera","🪑"],["dps","DPS a DIP","🏦"],
-  ["duchod","Státní důchod","👴"],["predcasny","Předčasný důchod","⏩"],["predduchod","Předdůchod","🌅"],["invalid","Invalidní důchod","♿"],["nemoc","Nemocenská","🤒"],["nezam","Nezaměstnanost","💼"],
-  ["hypo","Hypotéka","🏠"],["hypo2","Rozjetá hypotéka","🏠",1],["hypo3","Hypotéka + investice","🏠",1]
+  ["invest","Investice",ic("trending")],["cil","Kolik spořit na cíl",ic("target")],["renta","Důchodová mezera",ic("armchair")],["dps","DPS a DIP",ic("landmark")],
+  ["duchod","Státní důchod",ic("wallet")],["predcasny","Předčasný důchod",ic("forward")],["predduchod","Předdůchod",ic("sunset")],["invalid","Invalidní důchod",ic("accessibility")],["nemoc","Nemocenská",ic("thermometer")],["nezam","Nezaměstnanost",ic("briefcase")],
+  ["hypo","Hypotéka",ic("home")],["hypo2","Rozjetá hypotéka",ic("home"),1],["hypo3","Hypotéka + investice",ic("home"),1]
 ];
 const HSUB=[["hypo","Nová hypotéka"],["hypo2","Rozjetá hypotéka"],["hypo3","Hypotéka + investice"]];
 const mlab=m=>{ if(!isFinite(m)) return "nikdy"; m=Math.round(m); const y=Math.floor(m/12), r=m%12; return ((y?y+" "+(y===1?"rok":y<5?"roky":"let"):"")+(y&&r?" a ":"")+(r?r+" měs.":""))||"0 měs."; };
@@ -275,7 +275,7 @@ function pdf(id){
 function view(id){
   id=id && C[id]? id : "invest"; const c=CALCS.find(x=>x[0]===id);
   return `<h1>Kalkulačky</h1><div class="tabs">${CALCS.filter(x=>!x[3]).map(([k,n,i])=>`<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}">${i} ${n}</button>`).join("")}</div>
-    <div class="card"><div class="row between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">${c[2]} ${c[1]}</h2><button class="btn" id="kPdf" title="Uložit výpočet jako PDF">⬇ PDF</button></div>${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div>
+    <div class="card"><div class="row between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">${c[2]} ${c[1]}</h2><button class="btn" id="kPdf" title="Uložit výpočet jako PDF">${ic("download")} PDF</button></div>${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div>
     <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p>`;
 }
 function bind(id){

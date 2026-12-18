@@ -4,7 +4,7 @@
 (function(){
 const h=D.esc, S=()=>STORE.settings();
 const CATS=[["analyza","Analýza"],["poradek","Poradenství"],["nabor","ÚR / nábor"],["servis","Doporučení a servis"],["jine","Ostatní"]];
-const ICON={pdf:"📕",doc:"📘",docx:"📘",ppt:"📙",pptx:"📙",xls:"📗",xlsx:"📗",jpg:"🖼",jpeg:"🖼",png:"🖼",link:"🔗"};
+const ICON={pdf:ic("file-text"),doc:ic("file-text"),docx:ic("file-text"),ppt:ic("presentation"),pptx:ic("presentation"),xls:ic("sheet"),xlsx:ic("sheet"),jpg:ic("image"),jpeg:ic("image"),png:ic("image"),link:ic("link")};
 const MIME={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
 const MAXMB=25;
 const teamDocs=()=>((TEAM.content()||{}).docs)||[];
@@ -17,9 +17,9 @@ const freeUrls=()=>{ urls.forEach(u=>URL.revokeObjectURL(u)); urls=[]; };
 function row(x){
   const isHidden=!x.own && hidden().has(x.id);
   const meta=x.own? (x.drive? "vlastní · "+(x.ext||"").toUpperCase()+(x.size?" · "+size(x.size):"") : "vlastní odkaz") : (x.ext||"").toUpperCase()+" · "+size(x.size||0);
-  return `<div class="item drow${isHidden?" muted":""}"><span style="font-size:22px">${ICON[x.ext]||"📄"}</span><a class="t" href="#" data-dview="${h(x.id)}" style="text-decoration:none;color:inherit"><b>${h(x.n)}</b><span class="small muted">${meta}${x.d?" · "+h(x.d):""}</span></a>
-    ${x.own&&!x.drive?"":`<button class="btn small" data-ddl="${h(x.id)}" title="Stáhnout">⬇</button>`}
-    ${x.own?`<button class="btn small danger" data-ddel="${h(x.id)}" title="Smazat">✕</button>`:isHidden?`<button class="btn small" data-dunhide="${h(x.id)}" title="Znovu zobrazit">↺</button>`:`<button class="btn small ghost" data-dhide="${h(x.id)}" title="Skrýt (jen u tebe)">✕</button>`}</div>`;
+  return `<div class="item drow${isHidden?" muted":""}"><span class="dic">${ICON[x.ext]||ic("file")}</span><a class="t" href="#" data-dview="${h(x.id)}" style="text-decoration:none;color:inherit"><b>${h(x.n)}</b><span class="small muted">${meta}${x.d?" · "+h(x.d):""}</span></a>
+    ${x.own&&!x.drive?"":`<button class="btn small" data-ddl="${h(x.id)}" title="Stáhnout">${ic("download")}</button>`}
+    ${x.own?`<button class="btn small danger" data-ddel="${h(x.id)}" title="Smazat">${ic("x")}</button>`:isHidden?`<button class="btn small" data-dunhide="${h(x.id)}" title="Znovu zobrazit">${ic("undo")}</button>`:`<button class="btn small ghost" data-dhide="${h(x.id)}" title="Skrýt (jen u tebe)">${ic("x")}</button>`}</div>`;
 }
 const loading=()=>!TEAM.content()? `<p class="muted small">Načítám dokumenty… Pokud se nenačtou, připoj se k internetu.</p>` : "";
 // seznam dokumentů pro danou kategorii; skryté jen když je zapnuté zobrazení
@@ -32,7 +32,7 @@ const hiddenNote=nh=>nh? `<p class="small muted" style="margin-top:10px">Skryté
 function view(cat){
   if(!TEAM.content()) TEAM.ready().then(()=>{ if(/^#\/(dokumenty|partneri)/.test(location.hash)) APP.render(); }).catch(()=>{});
   const q=D.norm(st.q), L=listFor(c=>!c.startsWith("p:") && (!cat||c===cat)), list=L.items.filter(x=>!q||D.norm(x.n+" "+(x.d||"")).includes(q));
-  return `<h1>Dokumenty</h1><p class="muted small">Podklady ke schůzkám pro celý tým a tvoje vlastní dokumenty. Klikni pro náhled, ⬇ stáhne originál, ✕ dokument skryje (jen u tebe). Dokumenty partnerů najdeš v sekci <a href="#/partneri">Partneři</a>.</p>
+  return `<h1>Dokumenty</h1><p class="muted small">Podklady ke schůzkám pro celý tým a tvoje vlastní dokumenty. Klikni pro náhled, ${ic("download")} stáhne originál, ${ic("x")} dokument skryje (jen u tebe). Dokumenty partnerů najdeš v sekci <a href="#/partneri">Partneři</a>.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><input id="docQ" placeholder="Hledat…" value="${h(st.q)}" style="flex:1;min-width:200px"><a class="btn" href="#/partneri">Partneři</a><button class="btn primary" id="docAdd">+ Přidat dokument</button></div>
   <div class="tabs"><button data-dcat="" class="${cat?"":"on"}">Vše</button>${CATS.map(([k,n])=>`<button data-dcat="${k}" class="${cat===k?"on":""}">${n}</button>`).join("")}</div>
   ${loading()}${CATS.filter(([k])=>!cat||cat===k).map(([k,n])=>{ const xs=list.filter(x=>x.cat===k); return xs.length?`<h3 style="margin:16px 0 6px">${n}</h3><div class="card list" style="padding:4px 12px">${xs.map(row).join("")}</div>`:""; }).join("")||(TEAM.content()?`<p class="muted">Nic nenalezeno.</p>`:"")}
@@ -80,7 +80,7 @@ function partnersView(key){
   const L=listFor(c=>c==="p:"+key), al=ALIAS[key]||[D.norm(p.n)];
   const clients=STORE.people().filter(x=>!x.deleted&&(x.products||[]).some(pr=>{ const i=D.norm(pr.institution||"")+" "; return al.some(w=>i.includes(w)); })).length;
   return `<div class="row"><a href="#/partneri" class="btn small ghost">← Partneři</a></div>
-    <div class="card" style="margin-top:8px"><div class="row between" style="gap:16px;align-items:center;flex-wrap:wrap"><div class="row" style="gap:16px;align-items:center;flex-wrap:wrap"><span class="plogo big">${p.logo?`<img src="img/partneri/${h(p.logo)}" alt="${h(p.n)}">`:""}</span><h1 style="margin:0">${h(p.n)}</h1></div><button class="btn small" id="pEdit">✎ Upravit popis</button></div>
+    <div class="card" style="margin-top:8px"><div class="row between" style="gap:16px;align-items:center;flex-wrap:wrap"><div class="row" style="gap:16px;align-items:center;flex-wrap:wrap"><span class="plogo big">${p.logo?`<img src="img/partneri/${h(p.logo)}" alt="${h(p.n)}">`:""}</span><h1 style="margin:0">${h(p.n)}</h1></div><button class="btn small" id="pEdit">${ic("pencil")} Upravit popis</button></div>
       <dl class="pinfo" style="margin:10px 0 0">${p.typ?`<dt>Typ</dt><dd>${h(p.typ)}</dd>`:""}${p.skup?`<dt>Skupina</dt><dd>${h(p.skup)}</dd>`:""}${p.web?`<dt>Web</dt><dd><a href="${h(p.web)}" target="_blank" rel="noopener">${h(p.web.replace(/^https?:\/\/(www\.)?/,""))}</a></dd>`:""}</dl>
       <ul style="margin:12px 0 0;padding-left:20px">${p.about.map(a=>`<li>${h(a)}</li>`).join("")}</ul>
       ${p.note?`<p style="margin:10px 0 0;white-space:pre-wrap"><b>Moje poznámky:</b> ${h(p.note)}</p>`:""}
@@ -117,7 +117,7 @@ async function download(x){
 async function preview(x){
   if(x.own && !x.drive){ window.open(x.f,"_blank","noopener"); return; }
   const img=["jpg","jpeg","png"].includes(x.ext), canPdf=x.ext==="pdf"||x.pdf;
-  APP.modal(`<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${h(x.n)}</h2><span class="row" style="gap:6px"><button class="btn" id="dOpen" disabled>↗ Otevřít</button><button class="btn primary" id="dDl">⬇ Stáhnout${x.pdf?" ("+x.ext.toUpperCase()+")":""}</button><button class="btn" id="dClose">Zavřít</button></span></div>
+  APP.modal(`<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${h(x.n)}</h2><span class="row" style="gap:6px"><button class="btn" id="dOpen" disabled>${ic("external")} Otevřít</button><button class="btn primary" id="dDl">${ic("download")} Stáhnout${x.pdf?" ("+x.ext.toUpperCase()+")":""}</button><button class="btn" id="dClose">Zavřít</button></span></div>
     <div id="dBody" class="docprev"><p class="muted">Načítám…</p></div>`, async c=>{
     c.closest(".modal").classList.add("wide");
     c.querySelector("#dClose").onclick=()=>{ freeUrls(); APP.close(); };
@@ -126,7 +126,7 @@ async function preview(x){
       const b=await blobOf(x, img? "orig" : (x.pdf?"pdf":"orig")), u=URL.createObjectURL(b); urls.push(u);
       const body=c.querySelector("#dBody"); if(!body) return;
       body.innerHTML= img? `<img src="${u}" alt="" style="max-width:100%;border-radius:10px;display:block;margin:auto">`
-        : canPdf? `<iframe src="${u}" title="${h(x.n)}" style="width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe><p class="small muted" style="margin:6px 0 0">Na mobilu, když se náhled nezobrazí, použij ↗ Otevřít.</p>`
+        : canPdf? `<iframe src="${u}" title="${h(x.n)}" style="width:100%;height:74vh;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe><p class="small muted" style="margin:6px 0 0">Na mobilu, když se náhled nezobrazí, použij ${ic("external")} Otevřít.</p>`
         : `<p>Tento typ souboru nejde zobrazit v aplikaci. Stáhni si ho.</p>`;
       const o=c.querySelector("#dOpen"); o.disabled=false; o.onclick=()=>window.open(u,"_blank");
     }catch(e){ const body=c.querySelector("#dBody"); if(body) body.innerHTML=`<p class="danger">Dokument se nepodařilo otevřít: ${h(errMsg(e))}</p>`; }

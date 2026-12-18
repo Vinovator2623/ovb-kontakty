@@ -195,7 +195,7 @@ function listEditor(key, title, hint){
   const arr=S()[key];
   return `<details class="sec" data-sec="${key}"><summary>${title} <span class="muted small">${arr.length}</span></summary><div class="in">
     ${hint?`<p class="small muted">${hint}</p>`:""}
-    <div class="editlist">${arr.map((x,i)=>`<div class="er"><input data-le="${key}" data-i="${i}" value="${h(x)}"><button class="btn small" data-up="${key}" data-i="${i}">↑</button><button class="btn small danger" data-ledel="${key}" data-i="${i}">✕</button></div>`).join("")}</div>
+    <div class="editlist">${arr.map((x,i)=>`<div class="er"><input data-le="${key}" data-i="${i}" value="${h(x)}"><button class="btn small" data-up="${key}" data-i="${i}" title="Nahoru">${ic("arrow-up")}</button><button class="btn small danger" data-ledel="${key}" data-i="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="new_${key}" class="grow" placeholder="Přidat…"><button class="btn" data-leadd="${key}">+ Přidat</button></div></div></details>`;
 }
 // Zmenší obrázek na max. rozměr a vrátí data URL (PNG, kvůli průhlednosti)
@@ -210,10 +210,10 @@ function settingsView(open){
     <p class="small muted">Přejmenuj, přidej, seřaď. U fáze můžeš vybrat, do kterého cíle se přesun započítá.</p>
     <div class="editlist">${P.stages.map((st,i)=>`<div class="er"><input data-stname="${role}" data-i="${i}" value="${h(st.name)}">
       <select data-stmetric="${role}" data-i="${i}" style="max-width:170px;min-height:36px;padding:4px"><option value="">nezapočítávat</option>${D.METRICS.map(m=>`<option value="${m.id}" ${st.metric===m.id?"selected":""}>${h(m.name)}</option>`).join("")}</select>
-      <button class="btn small" data-stup="${role}" data-i="${i}">↑</button><button class="btn small danger" data-stdel="${role}" data-i="${i}">✕</button></div>`).join("")}</div>
+      <button class="btn small" data-stup="${role}" data-i="${i}" title="Nahoru">${ic("arrow-up")}</button><button class="btn small danger" data-stdel="${role}" data-i="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="newst_${role}" class="grow" placeholder="Nová fáze…"><button class="btn" data-stadd="${role}">+ Přidat</button></div></div></details>`; };
   return `<h1>Nastavení</h1>
-  <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:24px">📺</span><span class="grow"><b>Obrazovka pro klienta</b><br><span class="small muted">Na tomhle zařízení ukáže klientovi analýzu, kterou vedeš na jiném zařízení (v analýze klikni na „Druhé zařízení“).</span></span><a class="btn primary" href="#/obrazovka">Otevřít</a></div>
+  <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:24px;display:inline-flex">${ic("monitor")}</span><span class="grow"><b>Obrazovka pro klienta</b><br><span class="small muted">Na tomhle zařízení ukáže klientovi analýzu, kterou vedeš na jiném zařízení (v analýze klikni na „Druhé zařízení“).</span></span><a class="btn primary" href="#/obrazovka">Otevřít</a></div>
   ${window.DOTAZNIK?DOTAZNIK.settings(open):""}
   <details class="sec" ${!open?"open":""}><summary>Synchronizace a přihlášení</summary><div class="in">
     <h3>Google účet (Disk + Tasks)</h3>
@@ -226,7 +226,7 @@ function settingsView(open){
       : `<p class="small muted">Napojení na Google ještě není nastavené (chybí ID v config.js). Data jsou zatím jen v tomto zařízení a připomínky vidíš na Přehledu.</p>`}
   </div></details>
 
-  <details class="sec" ${open==="sifrovani"||SYNC.status==="needkey"?"open":""}><summary>Šifrování dat na Google Disku ${SYNC.e2eEnabled()?"🔒 zapnuto":"– vypnuto"}</summary><div class="in">
+  <details class="sec" ${open==="sifrovani"||SYNC.status==="needkey"?"open":""}><summary>Šifrování dat na Google Disku ${SYNC.e2eEnabled()?ic("lock")+" zapnuto":"– vypnuto"}</summary><div class="in">
     ${SYNC.status==="needkey"? `<p style="color:var(--danger)"><b>Data na Disku jsou zašifrovaná.</b> Zadej šifrovací heslo, které sis zvolil na prvním zařízení.</p>
       <label>Šifrovací heslo</label><input type="password" id="e2eIn" autocomplete="current-password"><div class="row" style="margin-top:8px"><button class="btn primary" id="e2eUnlockBtn">Odemknout</button></div>`
     : SYNC.e2eEnabled()? `<p class="small">Soubor na Google Disku je zašifrovaný tvým šifrovacím heslem (AES-256). Bez hesla ho nikdo nepřečte, ani Google. Na dalším zařízení heslo zadáš jednou.</p><button class="btn danger" id="e2eOff">Vypnout šifrování</button>`
@@ -247,7 +247,7 @@ function settingsView(open){
       <div id="gcProg" class="small muted"></div>` : ""}`}
   </div></details>`; })()}
 
-  ${SYNC.account()?`<details class="sec" ${SYNC.orphanCount()?"open":""}><summary>Oprava fází procesu ${SYNC.orphanCount()?`<span style="color:var(--danger)">⚠ ${SYNC.orphanCount()}</span>`:""}</summary><div class="in">
+  ${SYNC.account()?`<details class="sec" ${SYNC.orphanCount()?"open":""}><summary>Oprava fází procesu ${SYNC.orphanCount()?`<span style="color:var(--danger)">${ic("alert")} ${SYNC.orphanCount()}</span>`:""}</summary><div class="in">
     <p class="small muted">${SYNC.orphanCount()? `${SYNC.orphanCount()}× je někdo přiřazený k fázi, která v nastavení neexistuje. Aplikace dohledá správné fáze ve starších verzích souboru na Google Disku.` : "Všichni lidé mají platnou fázi."}</p>
     <button class="btn ${SYNC.orphanCount()?"primary":""}" id="repairSt">Obnovit fáze ze starší verze</button></div></details>`:""}
 
@@ -276,7 +276,7 @@ function settingsView(open){
     <div id="bkList" class="list small muted">Načítám…</div>
     <div class="row" style="margin-top:8px"><button class="btn" id="bkNow">Zálohovat teď</button></div></div></details>`:""}
 
-  <h2 style="margin:20px 0 8px">✎ Režim úprav</h2>
+  <h2 style="margin:20px 0 8px">${ic("pencil")} Režim úprav</h2>
   ${EXTRA.settingsSection()}
   <details class="sec"><summary>Koho dnes oslovit a servis</summary><div class="in">
     <div class="grid g3"><div><label>„Bez kontaktu“ po (dnech)</label><input type="number" min="14" id="noCD" value="${s.noContactDays||90}"></div>
@@ -284,7 +284,7 @@ function settingsView(open){
     <div><label>Servis po (měsících)</label><input type="number" min="1" id="svcM" value="${s.serviceMonths||12}"></div></div></div></details>
   <p class="small muted" style="margin-top:0">Tady si upravíš, co aplikace nabízí. Změny se uloží hned a propíšou se na všechna zařízení.</p>
   <details class="sec" ${open==="odkazy"?"open":""}><summary>Odkazy na úvodní stránce</summary><div class="in">
-    <div class="editlist">${s.links.map((l,i)=>`<div class="er"><input data-lname="${i}" value="${h(l.name)}" style="max-width:220px"><input data-lurl="${i}" value="${h(l.url)}">${V.linkLogo(l)?`<img class="lthumb" src="${h(V.linkLogo(l))}" alt="">`:""}<label class="btn small" style="margin:0" title="Nahrát logo">🖼<input type="file" accept="image/*" data-llogo="${i}" class="hidden"></label>${V.linkLogo(l)?`<button class="btn small ghost" data-lnologo="${i}" title="Bez loga">⌫</button>`:""}<button class="btn small" data-lup="${i}">↑</button><button class="btn small danger" data-ldel="${i}">✕</button></div>`).join("")}</div>
+    <div class="editlist">${s.links.map((l,i)=>`<div class="er"><input data-lname="${i}" value="${h(l.name)}" style="max-width:220px"><input data-lurl="${i}" value="${h(l.url)}">${V.linkLogo(l)?`<img class="lthumb" src="${h(V.linkLogo(l))}" alt="">`:""}<label class="btn small" style="margin:0" title="Nahrát logo">${ic("image")}<input type="file" accept="image/*" data-llogo="${i}" class="hidden"></label>${V.linkLogo(l)?`<button class="btn small ghost" data-lnologo="${i}" title="Bez loga">${ic("backspace")}</button>`:""}<button class="btn small" data-lup="${i}" title="Nahoru">${ic("arrow-up")}</button><button class="btn small danger" data-ldel="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="nl_name" placeholder="Název" style="max-width:220px"><input id="nl_url" class="grow" placeholder="https://…"><button class="btn" id="lAdd">+ Přidat</button></div></div></details>
   ${pipe("klient")}${pipe("nabor")}
   <details class="sec" ${open==="cile"?"open":""}><summary>Měsíční cíle</summary><div class="in">
@@ -300,7 +300,7 @@ function settingsView(open){
   ${listEditor("decisions","Možnosti zájmu (chce / nechce)")}
   <details class="sec"><summary>Vlastní pole na kartě</summary><div class="in">
     <div class="editlist">${s.customFields.map((f,i)=>`<div class="er"><input data-cfname="${i}" value="${h(f.name)}"><select data-cftype="${i}" style="max-width:140px;min-height:36px;padding:4px">${[["text","text"],["number","číslo"],["date","datum"],["checkbox","ano/ne"],["select","výběr"]].map(([k,n])=>`<option value="${k}" ${f.type===k?"selected":""}>${n}</option>`).join("")}</select>
-      ${f.type==="select"?`<input data-cfopt="${i}" value="${h((f.options||[]).join(", "))}" placeholder="možnosti oddělené čárkou">`:""}<button class="btn small danger" data-cfdel="${i}">✕</button></div>`).join("")}</div>
+      ${f.type==="select"?`<input data-cfopt="${i}" value="${h((f.options||[]).join(", "))}" placeholder="možnosti oddělené čárkou">`:""}<button class="btn small danger" data-cfdel="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="ncf" class="grow" placeholder="Název nového pole"><button class="btn" id="cfAdd">+ Přidat</button></div></div></details>
   <details class="sec"><summary>Ostatní</summary><div class="in">
     <label>Výchozí připomenutí výročí (dní předem)</label><input type="number" id="remDays" min="0" value="${s.remindDays}">
@@ -351,7 +351,7 @@ function settingsBind(){
     try{ const n=await BDAY.removeAll((d,t)=>{ if(pg) pg.textContent=`Mažu ${d} / ${t}…`; }); if(pg) pg.textContent=`Smazáno u ${n} kontaktů.`; }catch(e){ gcErr(e); } });
   b("chPin",()=>pinChange());
   (async()=>{ const box=document.getElementById("bioBox"); if(!box) return;
-    if(BIO.enabled()){ box.innerHTML=`<p>✓ Zapnuto na tomto zařízení. Po otevření aplikace stačí přiložit prst nebo se podívat do kamery. PIN funguje dál.</p><button class="btn" id="bioOff">Vypnout</button>`; }
+    if(BIO.enabled()){ box.innerHTML=`<p>${ic("check")} Zapnuto na tomto zařízení. Po otevření aplikace stačí přiložit prst nebo se podívat do kamery. PIN funguje dál.</p><button class="btn" id="bioOff">Vypnout</button>`; }
     else if(await BIO.supported()){ box.innerHTML=`<p>Místo PINu můžeš aplikaci odemykat otiskem prstu nebo obličejem (Touch ID, Face ID, Windows Hello, otisk na Androidu). Zapíná se zvlášť na každém zařízení.</p><button class="btn primary" id="bioOn">Zapnout</button>`; }
     else { box.innerHTML=`<p>Tento prohlížeč nebo zařízení odemykání otiskem nenabízí (nebo v něm není nastavený otisk / Windows Hello). Na iPhonu otevři aplikaci z ikony na ploše.</p>`; }
     b("bioOff",()=>{ BIO.disable(); APP.toast("Odemykání otiskem vypnuto"); rerender(); });
@@ -381,7 +381,7 @@ function settingsBind(){
   if(cf) cf.onchange=async()=>{
     const texts=await Promise.all([...cf.files].map(f=>f.text().then(text=>({name:f.name,text}))));
     const rep=IMP.importCSV(STORE.state, texts); STORE.changed();
-    document.getElementById("impRep").innerHTML=rep.files.map(f=>f.error? `<div style="color:var(--danger)">${h(f.name)}: ${h(f.error)}</div>` : `<div>✓ ${h(f.name)}: ${f.rows} řádků → ${f.created} nových, ${f.merged} sloučeno s existujícími</div>`).join("")+`<div><b>Celkem nových ${rep.created}, sloučeno ${rep.merged}. V aplikaci je teď ${STORE.people().length} lidí.</b></div>`;
+    document.getElementById("impRep").innerHTML=rep.files.map(f=>f.error? `<div style="color:var(--danger)">${h(f.name)}: ${h(f.error)}</div>` : `<div>${ic("check")} ${h(f.name)}: ${f.rows} řádků → ${f.created} nových, ${f.merged} sloučeno s existujícími</div>`).join("")+`<div><b>Celkem nových ${rep.created}, sloučeno ${rep.merged}. V aplikaci je teď ${STORE.people().length} lidí.</b></div>`;
     cf.value="";
   };
   b("expJson",()=>download(`kontakty-zaloha-${D.today()}.json`, JSON.stringify({version:1,settings:s,people:STORE.state.people,events:STORE.state.events},null,1),"application/json"));
@@ -441,8 +441,8 @@ function pinScreen(mode, onDone){
     L.innerHTML=`<img src="icons/icon-192.png" alt=""><h2>${titles[cur]}</h2>
       <div class="pin-dots">${[...Array(Math.max(4,pin.length))].map((_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}</div>
       <div class="err">${err||""}</div>
-      <div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}</div>
-      ${cur==="unlock"&&BIO.enabled()?`<button class="btn bio" id="bioBtn">☝ Odemknout otiskem / obličejem</button>`:""}
+      <div class="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button data-k="${k}"${k==="⌫"?' aria-label="Smazat číslici"':""}>${k==="⌫"?ic("backspace"):k}</button>`).join("")}</div>
+      ${cur==="unlock"&&BIO.enabled()?`<button class="btn bio" id="bioBtn">${ic("scan")} Odemknout otiskem / obličejem</button>`:""}
       ${cur==="unlock"?`<button class="lnk" id="forgot">Zapomněl jsem PIN</button>`:""}
       <a class="lnk small" href="soukromi.html" target="_blank" rel="noopener" style="margin-top:10px;font-size:12px">Ochrana soukromí</a>`;
     const bb=L.querySelector("#bioBtn"); if(bb) bb.onclick=()=>bioTry(true);
@@ -494,7 +494,7 @@ function afterUnlock(){ setTimeout(autoRefresh,0);
 async function start(){
   if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   SYNC.init();
-  SYNC.onStatus(s=>{ const e=$("#syncState"); e.textContent={ok:"● Synchronizováno",syncing:"◌ Synchronizuji…",error:"▲ Chyba synchronizace",offline:"○ Offline",signedout:"○ Jen v zařízení",off:"○ Jen v zařízení",needtap:"◌ Ťukni pro synchronizaci",needkey:"🔒 Zadej šifrovací heslo"}[s]||""; });
+  SYNC.onStatus(s=>{ const e=$("#syncState"); e.innerHTML={ok:ic("check-circle")+" Synchronizováno",syncing:ic("refresh")+" Synchronizuji…",error:ic("alert")+" Chyba synchronizace",offline:ic("cloud-off")+" Offline",signedout:ic("smartphone")+" Jen v zařízení",off:ic("smartphone")+" Jen v zařízení",needtap:ic("refresh")+" Ťukni pro synchronizaci",needkey:ic("lock")+" Zadej šifrovací heslo"}[s]||""; });
   $("#syncState").onclick=()=>{ location.hash= SYNC.status==="needkey"? "#/nastaveni/sifrovani" : "#/nastaveni"; };
   // Přihlášení Google vypršelo → první ťuknutí kamkoli ho obnoví
   // a když vyprší do 15 minut, obnoví se předem při běžném ťuknutí, takže synchronizace nemusí čekat
@@ -503,7 +503,7 @@ async function start(){
   window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
   $("#fab").onclick=()=>APP.quickAdd();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
-    <a href="#/dokumenty"><span>▤</span>Dokumenty</a><a href="#/partneri"><span>◈</span>Partneři</a><a href="#/namitky"><span>❝</span>Námitky</a><a href="#/kalkulacky"><span>∑</span>Kalkulačky</a><a href="#/cile"><span>◎</span>Cíle</a><a href="#/mapa"><span>✺</span>Myšlenková mapa</a><a href="#/navod"><span>?</span>Návod</a><a href="#/nastaveni"><span>⚙</span>Nastavení</a>
+    <a href="#/dokumenty"><span>${ic("file-text")}</span>Dokumenty</a><a href="#/partneri"><span>${ic("building")}</span>Partneři</a><a href="#/namitky"><span>${ic("quote")}</span>Námitky</a><a href="#/kalkulacky"><span>${ic("calculator")}</span>Kalkulačky</a><a href="#/cile"><span>${ic("target")}</span>Cíle</a><a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a><a href="#/navod"><span>${ic("help")}</span>Návod</a><a href="#/nastaveni"><span>${ic("settings")}</span>Nastavení</a>
     <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") APP.close(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") APP.close(); });

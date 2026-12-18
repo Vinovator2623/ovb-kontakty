@@ -20,27 +20,28 @@
   <div id="shell" class="shell hidden">
     <nav class="nav" id="nav">
       <div class="brand"><img src="icons/icon-192.png" alt=""><span>Kontakty OVB</span></div>
-      <a href="#/" data-nav="home"><span class="ni">⌂</span><span>Přehled</span></a>
-      <a href="#/lide" data-nav="lide"><span class="ni">☰</span><span>Lidé</span></a>
-      <a href="#/proces" data-nav="proces"><span class="ni">▦</span><span>Proces</span></a>
-      <a href="#/volani" data-nav="volani"><span class="ni">☎</span><span>Volání</span></a>
-      <a href="#/dokumenty" data-nav="dokumenty" class="m-hide"><span class="ni">▤</span><span>Dokumenty</span></a>
-      <a href="#/partneri" data-nav="partneri" class="m-hide"><span class="ni">◈</span><span>Partneři</span></a>
-      <a href="#/namitky" data-nav="namitky" class="m-hide"><span class="ni">❝</span><span>Námitky</span></a>
-      <a href="#/kalkulacky" data-nav="kalkulacky" class="m-hide"><span class="ni">∑</span><span>Kalkulačky</span></a>
-      <a href="#/cile" data-nav="cile" class="m-hide"><span class="ni">◎</span><span>Cíle</span></a>
-      <a href="#/navod" data-nav="navod" class="m-hide"><span class="ni">?</span><span>Návod</span></a>
-      <a href="#/nastaveni" data-nav="nastaveni" class="m-hide"><span class="ni">⚙</span><span>Nastavení</span></a>
-      <a href="#" data-nav="vice" class="d-hide" id="moreBtn"><span class="ni">⋯</span><span>Více</span></a>
+      <a href="#/" data-nav="home"><span class="ni" data-ic="home"></span><span>Přehled</span></a>
+      <a href="#/lide" data-nav="lide"><span class="ni" data-ic="users"></span><span>Lidé</span></a>
+      <a href="#/proces" data-nav="proces"><span class="ni" data-ic="kanban"></span><span>Proces</span></a>
+      <a href="#/volani" data-nav="volani"><span class="ni" data-ic="phone"></span><span>Volání</span></a>
+      <a href="#/dokumenty" data-nav="dokumenty" class="m-hide"><span class="ni" data-ic="file-text"></span><span>Dokumenty</span></a>
+      <a href="#/partneri" data-nav="partneri" class="m-hide"><span class="ni" data-ic="building"></span><span>Partneři</span></a>
+      <a href="#/namitky" data-nav="namitky" class="m-hide"><span class="ni" data-ic="quote"></span><span>Námitky</span></a>
+      <a href="#/kalkulacky" data-nav="kalkulacky" class="m-hide"><span class="ni" data-ic="calculator"></span><span>Kalkulačky</span></a>
+      <a href="#/cile" data-nav="cile" class="m-hide"><span class="ni" data-ic="target"></span><span>Cíle</span></a>
+      <a href="#/navod" data-nav="navod" class="m-hide"><span class="ni" data-ic="help"></span><span>Návod</span></a>
+      <a href="#/nastaveni" data-nav="nastaveni" class="m-hide"><span class="ni" data-ic="settings"></span><span>Nastavení</span></a>
+      <a href="#" data-nav="vice" class="d-hide" id="moreBtn"><span class="ni" data-ic="more"></span><span>Více</span></a>
       <div class="sync" id="syncState" title="Stav synchronizace"></div>
     </nav>
     <main id="view" class="view"></main>
-    <button class="fab" id="fab" title="Rychle přidat kontakt" aria-label="Rychle přidat kontakt">+</button>
+    <button class="fab" id="fab" title="Rychle přidat kontakt" aria-label="Rychle přidat kontakt" data-ic="plus"></button>
   </div>
   <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
   <div id="toast" class="toast hidden"></div>
 
   <script src="config.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/version.js"></script>
   <script src="js/data.js"></script>
   <script src="js/typology.js"></script>

@@ -33,10 +33,10 @@ function refBox(p){
   const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isClientNow).length, co=list.filter(isCollabNow).length;
   return `<section class="card" style="margin-top:14px"><h2>Doporučení</h2>
     <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">Doporučil ho:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
-      <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">✕</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
+      <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">${ic("x")}</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
     <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:14px"><b>Koho doporučil on</b><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="refLink">+ Propojit existující kontakt</button><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></span></div>
     ${list.length?`<p class="small"><b>${list.length}</b> ${list.length===1?"doporučený kontakt":list.length<5?"doporučené kontakty":"doporučených kontaktů"}, z toho <b>${cl}</b> ${cl===1?"klient":cl>1&&cl<5?"klienti":"klientů"} a <b>${co}</b> ${co===1?"spolupracovník":co>1&&co<5?"spolupracovníci":"spolupracovníků"}.</p>
-      <div class="list">${list.map(x=>`<div class="item"><a class="t" href="#/osoba/${x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></a>${isMyClient(x)?`<span class="chip">klient</span>`:""}<button class="btn small ghost" data-refunlink="${x.id}" title="Odpojit">✕</button></div>`).join("")}</div>`
+      <div class="list">${list.map(x=>`<div class="item"><a class="t" href="#/osoba/${x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></a>${isMyClient(x)?`<span class="chip">klient</span>`:""}<button class="btn small ghost" data-refunlink="${x.id}" title="Odpojit">${ic("x")}</button></div>`).join("")}</div>`
       :`<p class="small muted">Zatím ti nikoho nedoporučil.</p>`}</section>`;
 }
 // Výběr kontaktu ze seznamu (hledání podle jména, telefonu, města)
@@ -60,7 +60,7 @@ function serviceBox(p){
   return `<section class="card" style="margin-top:14px"><h2>Výroční servis</h2>
     ${p.lastService?`<p class="small">Poslední servisní schůzka: <b>${D.fmtDate(p.lastService)}</b></p>`:""}
     ${due?`<p>Další servis: <b>${D.fmtDate(due)}</b> ${dd<0?`<span class="chip warn">po termínu ${-dd} d</span>`:dd<=30?`<span class="chip warn">za ${dd} d</span>`:""}</p>`:""}
-    <button class="btn" data-act="svcDone">✓ Servisní schůzka proběhla dnes</button></section>`;
+    <button class="btn" data-act="svcDone">${ic("check")} Servisní schůzka proběhla dnes</button></section>`;
 }
 function bindPerson(p){
   const b=(n,f)=>document.querySelectorAll(`[data-act="${n}"]`).forEach(x=>x.onclick=f);
@@ -87,7 +87,7 @@ function todayItems(){
     (p.products||[]).filter(D.prodActive).forEach(pr=>{ const n=V.nextAnniv(pr.anniversary); if(n && D.daysTo(n)<=14) add(p,{k:"ann"+pr.id, txt:`Výročí ${pr.type} ${D.daysTo(n)===0?"dnes":"za "+D.daysTo(n)+" d"}`},"vyroci",3); });
     const sd=serviceDue(p); if(sd && D.daysTo(sd)<=14) add(p,{k:"svc", txt:`Výroční servis ${D.daysTo(sd)<0?"po termínu":"do "+D.fmtDate(sd)}`},"servis",4);
   });
-  BDAY.upcoming(1).forEach(e=>add(e.p,{k:e.kind, txt:(e.kind==="bday"?"🎂 Narozeniny":"🌸 Svátek")+(e.inDays===0?" dnes":" zítra")},e.kind==="bday"?"narozeniny":"svatek",2));
+  BDAY.upcoming(1).forEach(e=>add(e.p,{k:e.kind, ic:e.kind==="bday"?"cake":"flower", txt:(e.kind==="bday"?"Narozeniny":"Svátek")+(e.inDays===0?" dnes":" zítra")},e.kind==="bday"?"narozeniny":"svatek",2));
   if(window.GROW) GROW.todayExtra(add);
   // Dlouho bez kontaktu (jen lidé v procesu, kteří nemají „NECHCE“ a nemají naplánovaný kontakt)
   const quiet=people.filter(p=>(p.roles.klient||p.roles.nabor) && ["klient","nabor"].some(r=>p.roles[r]&&D.interestOf(p,r)!=="NECHCE") && !(p.nextContact && p.nextContact>t) && !out.has(p.id))
@@ -100,9 +100,9 @@ function todayCard(){
   return `<section class="card todaycard" style="margin-bottom:14px"><div class="row between"><h2>Koho dnes oslovit ${items.length?`<span class="muted small">(${items.length})</span>`:""}</h2><a class="small" href="#/navod">jak to funguje</a></div>
     ${items.length? `<div class="list">${items.map(e=>{ const p=e.p;
       return `<div class="item todo"><span class="dot ${p.personality&&p.personality.type||""}"></span><span class="t"><a href="#/osoba/${p.id}"><b>${h(D.fullName(p))}</b></a>
-        <span class="row" style="gap:4px">${e.reasons.map(r=>`<span class="chip ${r.cls||"grey"}">${h(r.txt)}</span>`).join("")}</span></span>
-        <span class="row acts" style="gap:4px;justify-content:flex-end">${telOf(p)?`<button class="btn small primary" data-call="${p.id}" title="Zavolat">📞</button><button class="btn small" data-tmsg="${p.id}|sms|${e.tpl}" title="SMS / WhatsApp">💬</button>`:""}${p.email?`<button class="btn small" data-tmsg="${p.id}|email|${e.tpl}" title="E-mail">✉</button>`:""}
-        <button class="btn small ghost" data-tdone="${e.reasons.map(r=>r.key).join(",")}" title="Hotovo / dnes už ne">✓</button></span></div>`; }).join("")}</div>
+        <span class="row" style="gap:4px">${e.reasons.map(r=>`<span class="chip ${r.cls||"grey"}">${r.ic?ic(r.ic)+" ":""}${h(r.txt)}</span>`).join("")}</span></span>
+        <span class="row acts" style="gap:4px;justify-content:flex-end">${telOf(p)?`<button class="btn small primary" data-call="${p.id}" title="Zavolat">${ic("phone")}</button><button class="btn small" data-tmsg="${p.id}|sms|${e.tpl}" title="SMS / WhatsApp">${ic("message")}</button>`:""}${p.email?`<button class="btn small" data-tmsg="${p.id}|email|${e.tpl}" title="E-mail">${ic("mail")}</button>`:""}
+        <button class="btn small ghost" data-tdone="${e.reasons.map(r=>r.key).join(",")}" title="Hotovo / dnes už ne">${ic("check")}</button></span></div>`; }).join("")}</div>
       ${quietTotal>(+S().quietPerDay||5)?`<p class="small muted" style="margin-top:6px">Dalších ${quietTotal-(+S().quietPerDay||5)} lidí je dlouho bez kontaktu. Ukážu je postupně v dalších dnech.</p>`:""}`
     : `<p class="muted small">Na dnešek nic. Můžeš projít Myšlenkovou mapu a vymyslet nové kontakty.</p>`}</section>`;
 }
@@ -141,7 +141,7 @@ function compose(p, ch, tplId){
     <div id="mSubjW"><label>Předmět e-mailu</label><input id="mSubj"></div>
     <label>Text (můžeš upravit)</label><textarea id="mBody" rows="9"></textarea>
     ${!me.name?`<p class="small muted">Tip: své jméno, telefon a e-mail do podpisu nastavíš v Nastavení → Můj profil.</p>`:""}
-    <div class="row" style="margin-top:12px;flex-wrap:wrap">${telOf(p)?`<button class="btn primary" data-send="sms">SMS</button><button class="btn" data-send="wa">WhatsApp</button>`:""}${p.email?`<button class="btn primary" data-send="email">✉ E-mail</button>`:`<span class="small muted">E-mail u kontaktu chybí.</span>`}<button class="btn" data-send="copy">Kopírovat</button><span class="grow"></span><button class="btn ghost" id="mClose">Zavřít</button></div>`,
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">${telOf(p)?`<button class="btn primary" data-send="sms">SMS</button><button class="btn" data-send="wa">WhatsApp</button>`:""}${p.email?`<button class="btn primary" data-send="email">${ic("mail")} E-mail</button>`:`<span class="small muted">E-mail u kontaktu chybí.</span>`}<button class="btn" data-send="copy">Kopírovat</button><span class="grow"></span><button class="btn ghost" id="mClose">Zavřít</button></div>`,
   c=>{
     const sel=c.querySelector("#mTpl"), sub=c.querySelector("#mSubj"), body=c.querySelector("#mBody");
     const load=()=>{ const t=list.find(x=>x.id===sel.value)||{subject:"",body:""}; sub.value=fill(t.subject,p); body.value=fill(t.body,p); };
@@ -189,7 +189,7 @@ function settingsSection(){
     <p class="small muted">V textu můžeš použít: {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Doplní se samy.</p>
     <p class="small muted">Tvoje jméno, telefon a e-mail do podpisu se berou z části Můj profil (poradce) výše.</p>
     <h3>Šablony</h3>
-    <div class="list">${list.map((t,i)=>`<div class="item"><span class="t"><b>${h(t.name)}</b><span class="small muted">${t.ch==="email"?"E-mail":"SMS / WhatsApp"} · ${h(t.body.slice(0,70))}…</span></span><span class="row" style="gap:4px"><button class="btn small" data-tpledit="${i}">Upravit</button><button class="btn small ghost" data-tpldel="${i}">✕</button></span></div>`).join("")}</div>
+    <div class="list">${list.map((t,i)=>`<div class="item"><span class="t"><b>${h(t.name)}</b><span class="small muted">${t.ch==="email"?"E-mail":"SMS / WhatsApp"} · ${h(t.body.slice(0,70))}…</span></span><span class="row" style="gap:4px"><button class="btn small" data-tpledit="${i}">Upravit</button><button class="btn small ghost" data-tpldel="${i}" title="Smazat">${ic("x")}</button></span></div>`).join("")}</div>
     <div class="row" style="margin-top:8px"><button class="btn small primary" id="tplNew">+ Nová šablona</button><button class="btn small" id="tplDef">Doplnit doporučené</button></div>
   </div></details>`;
 }
@@ -228,7 +228,7 @@ function statsCard(gbj, bjNow, daysLeft){
   let plan="";
   const rem=Math.max(0,gbj-bjNow);
   if(!gbj) plan=`<p class="small muted">Nastav si cíl BJ v Nastavení → Měsíční cíle a spočítám, kolik lidí oslovit.</p>`;
-  else if(rem===0) plan=`<p><b>Cíl BJ je splněný.</b> 👏</p>`;
+  else if(rem===0) plan=`<p><b>Cíl BJ je splněný.</b> ${ic("sparkles")}</p>`;
   else if(!avg || !A || !O || !P) plan=`<p class="small muted">Na výpočet zatím nemám dost dat. Potřebuju za posledních 6 měsíců aspoň nějaké oslovení, analýzu a sjednaný produkt s BJ.</p>`;
   else{
     const nP=Math.ceil(rem/avg), nA=Math.ceil(nP/(P/A)), nO=Math.ceil(nA/(A/O)), wk=Math.max(1,daysLeft/7);

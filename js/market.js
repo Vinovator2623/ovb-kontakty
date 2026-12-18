@@ -129,7 +129,7 @@ function openIdea(id){
     <div class="row" style="gap:6px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn small" id="ideaCopy">Kopírovat text</button><button class="btn small" id="ideaTpl">Uložit do šablon zpráv</button></div>
     <h3>${h(i.who)} (${L.length})</h3>
     <div class="list" style="max-height:40vh;overflow:auto">${L.length? L.map(p=>`<a class="item" href="#/osoba/${p.id}"><span class="t"><b>${h(D.fullName(p))}</b><span class="small muted">${h(p.phone||"")}</span></span><span class="chip">otevřít</span></a>`).join("") : `<p class="muted small">Nikoho takového zatím v kontaktech nemáš.</p>`}</div>
-    <p class="small muted">Na kartě člověka klikni 💬 SMS / WhatsApp a vyber šablonu „${h(i.title)}“.</p>
+    <p class="small muted">Na kartě člověka klikni ${ic("message")} SMS / WhatsApp a vyber šablonu „${h(i.title)}“.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ideaClose">Zavřít</button></div>`, m=>{
   const ta=m.querySelector("#ideaText");
   m.querySelector("#ideaCopy").onclick=()=>{ const t=fill(ta.value,null).replace(/\{jmeno\}/g,""); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>APP.toast("Zkopírováno")).catch(()=>{ ta.select(); APP.toast("Označeno, zkopíruj Ctrl+C"); }); };
@@ -145,7 +145,7 @@ function openIdea(id){
 function blocks(){
   const c=window.PREVIEW? SAMPLE : lsGet();
   return {
-    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">↻</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<p class="muted small">Načítám…</p>`}</div></section>`,
+    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">${ic("refresh")}</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<p class="muted small">Načítám…</p>`}</div></section>`,
     ideas:`<section class="card side-card"><h2>Náměty k oslovení</h2>${ideasHtml()}</section>`,
     news:`<section class="card side-card"><h2>Novinky ze světa financí</h2><div id="mk-news">${c.news? newsHtml(c.news) : `<p class="muted small">Načítám…</p>`}</div></section>`
   };

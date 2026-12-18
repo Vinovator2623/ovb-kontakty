@@ -369,7 +369,7 @@ function docHtml(P, ex){
 let cur=null, saveT=null, prevT=null;
 const F=(path,label,val,o)=>{ o=o||{}; return `<div ${o.wide?'style="grid-column:1/-1"':""}><label>${label}</label>${o.ta?`<textarea data-pf="${path}" rows="${o.ta}" placeholder="${h(o.ph||"")}">${h(val??"")}</textarea>`:`<input data-pf="${path}" value="${h(val??"")}" ${o.type?`type="${o.type}"`:""} ${o.txt?"":'inputmode="decimal"'} placeholder="${h(o.ph||"")}">`}</div>`; };
 const SEL=(path,label,val,opts)=>`<div><label>${label}</label><select data-pf="${path}">${opts.map(([v,n])=>`<option value="${h(v)}" ${String(val)===String(v)?"selected":""}>${h(n)}</option>`).join("")}</select></div>`;
-const DEL=(list,i)=>`<button class="btn small danger" data-ldel="${list}|${i}" title="Odebrat">✕</button>`;
+const DEL=(list,i)=>`<button class="btn small danger" data-ldel="${list}|${i}" title="Odebrat">${ic("x")}</button>`;
 function listView(p){
   const plans=(p.plans||[]).slice().sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)));
   return `<div class="row"><a href="#/osoba/${p.id}" class="btn small ghost">← ${h(D.fullName(p))}</a></div>
@@ -383,7 +383,7 @@ function editor(p,P){
   const sec=(id,title,body,open)=>`<details class="sec" data-fps="${id}" ${open?"open":""}><summary>${title}</summary><div class="in">${body}</div></details>`;
   const kidsN=P.people.filter(x=>x.kind!=="parent");
   const pen=a=>{ const r=pension(a); return r? `Odhad státního důchodu: <b>${kc(r.total)}</b> (základní ${nf(r.zv)} + procentní ${nf(r.pv)}${r.vy?" + výchovné "+nf(r.vy):""}), odchod ${r.R}, ${r.yrs} let pojištění.` : "Pro odhad důchodu vyplň hrubou mzdu."; };
-  return `<div class="row noprint"><a href="#/plan/${p.id}" class="btn small ghost">← Plány</a><span class="grow"></span><button class="btn" id="fpPrev">👁 Náhled</button><button class="btn primary" id="fpExp">⬇ Export do PDF</button></div>
+  return `<div class="row noprint"><a href="#/plan/${p.id}" class="btn small ghost">← Plány</a><span class="grow"></span><button class="btn" id="fpPrev">${ic("eye")} Náhled</button><button class="btn primary" id="fpExp">${ic("download")} Export do PDF</button></div>
   <h1 style="margin-top:8px">${h(P.title)}</h1>
   <div class="fpform">
   ${sec("zakl","1. Základ a titulka",`<div class="grid g2">${F("title","Název plánu",P.title,{txt:1})}${F("date","Datum",P.date,{type:"date",txt:1})}${F("names","Jména na titulce",P.names,{txt:1,ph:"Jan a Petra Novákovi"})}${F("subtitle","Podtitul",P.subtitle,{txt:1,ph:"s dcerou Emičkou"})}
@@ -436,7 +436,7 @@ function setPath(o,path,v){ const k=path.split("."); let x=o; for(let i=0;i<k.le
 
 /* náhled a export v iframe (izolované styly, tiskne jen plán) */
 function frameModal(P, ex, title, after){
-  APP.modal(`<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${title}</h2><span class="row">${ex&&!ex.preview?`<button class="btn" id="fpWin" title="Pro iPhone/iPad, když tisk z okna nefunguje">↗ Otevřít samostatně</button><button class="btn primary" id="fpPrint">⬇ Uložit jako PDF</button>`:""}<button class="btn" id="fpClose">Zavřít</button></span></div>
+  APP.modal(`<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">${title}</h2><span class="row">${ex&&!ex.preview?`<button class="btn" id="fpWin" title="Pro iPhone/iPad, když tisk z okna nefunguje">${ic("external")} Otevřít samostatně</button><button class="btn primary" id="fpPrint">${ic("download")} Uložit jako PDF</button>`:""}<button class="btn" id="fpClose">Zavřít</button></span></div>
     <iframe id="fpFrame" style="width:100%;height:75vh;border:1px solid var(--line);border-radius:10px;background:#c9ced6"></iframe>`, c=>{
     c.closest(".modal")&&c.closest(".modal").classList.add("wide");
     const f=c.querySelector("#fpFrame"); f.srcdoc=docHtml(P, ex);
