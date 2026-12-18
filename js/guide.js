@@ -140,7 +140,7 @@ function navod(){
   ${S("nastaveni","9. Nastavení a režim úprav",`<ul>
     <li><b>Synchronizace</b>: přihlášení Google, ruční synchronizace, volba seznamu v Google Tasks.</li>
     <li><b>Šifrování na Disku</b>: soubor na Google Disku zašifruješ vlastním heslem. Heslo si zapiš, bez něj data z Disku nikdo neobnoví.</li>
-    <li><b>Vzhled</b>: světlý / tmavý režim. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
+    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) a vypínače animací, konfet a vibrací. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
     <li><b>Záloha</b>: „Stáhnout zálohu (JSON)“ občas ulož do počítače. Export do CSV otevřeš v Excelu.</li>
     <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
     ${F("nastaveni","Nastavení a režim úprav")}`)}
