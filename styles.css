@@ -134,8 +134,14 @@ h3{font-size:15px;margin:14px 0 6px}
 .toggle input{width:20px;height:20px;min-height:0}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;margin:0;color:var(--text);cursor:pointer;font-size:13px}
-.checks input{width:16px;height:16px;min-height:0}
-.checks label.on{background:var(--accent2);border-color:var(--accent)}
+.checks input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.checks label{position:relative}
+.checks label.on{background:#16A34A;border-color:#16A34A;color:#fff;font-weight:600}.checks label.on svg.ic{color:#fff}
+.checks.logos label.lg{padding:4px 10px;background:#fff;height:40px;border-radius:10px}.checks.logos label.lg img{height:26px;max-width:96px;object-fit:contain;display:block}
+.checks.logos label.lg.on{background:#fff;border:2px solid #16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.25)}
+.checks label:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.msel{position:relative}.msel>button{width:100%;text-align:left;justify-content:space-between;display:flex;align-items:center;gap:6px;min-height:42px}.msel .pop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:320px;overflow:auto}.msel .pop label{display:flex;gap:8px;align-items:center;padding:6px 4px;margin:0;color:var(--text);cursor:pointer}.msel .pop input{width:18px;height:18px;min-height:0}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
 .prod{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .prod:last-child{border:0}
 
@@ -322,3 +328,5 @@ svg.ic{display:inline-block;flex:none;vertical-align:-.2em;color:var(--icc,curre
 .dic{display:inline-flex;color:var(--muted)}.dic .ic{width:22px;height:22px}
 .pad button .ic{width:26px;height:26px;vertical-align:middle}
 .sync .ic{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+
+.instlogo{height:18px;max-width:80px;object-fit:contain;vertical-align:-4px;margin-left:6px;background:#fff;border-radius:4px;padding:1px 3px}

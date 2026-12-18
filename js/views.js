@@ -130,14 +130,16 @@ function homeBind(){
 }
 
 /* ---------- LIDÉ ---------- */
-let lideState={role:"klient", stage:"", cat:"", interest:"", q:"", sort:"name"};
+let lideState={role:"klient", stage:[], cat:[], interest:[], gender:[], q:"", sort:"name", open:""};
 function lide(){
   const s=lideState, role=s.role;
   let list=STORE.people();
   if(role!=="vse") list=list.filter(p=>p.roles[role]);
-  if(role!=="vse" && s.stage) list=list.filter(p=>p.roles[role].stage===s.stage);
-  if(s.cat) list=list.filter(p=>p.category===s.cat);
-  if(s.interest) list=list.filter(p=>{ const want=s.interest==="-"?"":s.interest; return role!=="vse"? D.interestOf(p,role)===want : ["klient","nabor"].some(r=>p.roles[r]&&D.interestOf(p,r)===want); });
+  // Vícenásobný filtr: v rámci jedné skupiny stačí jedna shoda (nebo), mezi skupinami musí platit všechny (a)
+  if(role!=="vse" && s.stage.length) list=list.filter(p=>s.stage.includes(p.roles[role].stage));
+  if(s.cat.length) list=list.filter(p=>s.cat.includes(p.category||"-"));
+  if(s.gender.length) list=list.filter(p=>s.gender.includes(D.genderOf(p)||"-"));
+  if(s.interest.length) list=list.filter(p=>s.interest.some(i=>{ const want=i==="-"?"":i; return role!=="vse"? D.interestOf(p,role)===want : ["klient","nabor"].some(r=>p.roles[r]&&D.interestOf(p,r)===want); }));
   if(s.q){ const ids=new Set(searchPeople(s.q).map(p=>p.id)); list=list.filter(p=>ids.has(p.id)); }
   const by={ name:(a,b)=>(a.lastName+a.firstName).localeCompare(b.lastName+b.firstName,"cs"), next:(a,b)=>(a.nextContact||"9").localeCompare(b.nextContact||"9"), new:(a,b)=>b.createdAt.localeCompare(a.createdAt) };
   list.sort(by[s.sort]);
@@ -147,17 +149,30 @@ function lide(){
   <div class="tabs">${[["klient","Klienti"],["nabor","Nábor"],["vse","Všichni"]].map(([k,n])=>`<button data-role="${k}" class="${role===k?"on":""}">${n} (${k==="vse"?STORE.people().length:STORE.people().filter(p=>p.roles[k]).length})</button>`).join("")}</div>
   <div class="search"><input id="lq" type="search" placeholder="Hledat…" value="${h(s.q)}"></div>
   <div class="grid g3" style="margin-bottom:12px">
-    ${role!=="vse"?`<select id="fStage"><option value="">Všechny fáze</option>${stages.map(x=>`<option value="${x.id}" ${s.stage===x.id?"selected":""}>${h(x.name)}</option>`).join("")}</select>`:""}
-    <select id="fCat"><option value="">Všechny kategorie</option>${S().categories.map(c=>`<option ${s.cat===c?"selected":""}>${h(c)}</option>`).join("")}</select>
-    <select id="fInt"><option value="">Zájem: vše</option>${S().decisions.map(c=>`<option ${s.interest===c?"selected":""}>${h(c)}</option>`).join("")}<option value="-" ${s.interest==="-"?"selected":""}>neuvedeno</option></select>
+    ${role!=="vse"?msel("stage","Fáze",stages.map(x=>[x.id,x.name,icStage(x.name)])):""}
+    ${msel("cat","Kategorie",S().categories.map(c=>[c,c]).concat([["-","bez kategorie"]]))}
+    ${msel("interest","Zájem",S().decisions.map(c=>[c,c]).concat([["-","neuvedeno"]]))}
+    ${msel("gender","Pohlaví",[["m","Muž",ic("user",null,"#3B82F6")],["z","Žena",ic("user",null,"#EC4899")],["-","nezjištěno"]])}
     <select id="fSort"><option value="name" ${s.sort==="name"?"selected":""}>Řadit: příjmení</option><option value="next" ${s.sort==="next"?"selected":""}>Řadit: další kontakt</option><option value="new" ${s.sort==="new"?"selected":""}>Řadit: nejnovější</option></select>
   </div>
+  ${(()=>{ const act=[["stage",stages.map(x=>[x.id,x.name])],["cat",S().categories.map(c=>[c,c]).concat([["-","bez kategorie"]])],["interest",S().decisions.map(c=>[c,c]).concat([["-","zájem neuveden"]])],["gender",[["m","Muž"],["z","Žena"],["-","pohlaví nezjištěno"]]]].flatMap(([k,opts])=>s[k].map(v=>[k,v,(opts.find(o=>o[0]===v)||[v,v])[1]]));
+    return act.length? `<div class="fchips">${act.map(([k,v,n])=>`<button class="chip" data-funset="${k}|${h(v)}" title="Zrušit">${h(n)} ${ic("x",null,false)}</button>`).join("")}<button class="chip grey" data-fclear="1">Zrušit filtry</button></div>` : ""; })()}
   <div class="card"><div class="small muted" style="margin-bottom:6px">${list.length} lidí</div><div class="list">${list.map(p=>personRow(p)).join("")||`<p class="muted">Nikdo tu není.</p>`}</div></div>`;
 }
+function msel(k, label, opts){
+  const s=lideState, sel=s[k], names=opts.filter(o=>sel.includes(o[0])).map(o=>o[1]);
+  return `<div class="msel" data-msel="${k}"><button class="btn" type="button" data-mtog="${k}"><span>${h(label)}: ${sel.length? (sel.length>1? `${sel.length} vybrané` : h(names[0]||sel[0])) : "vše"}</span>${ic(s.open===k?"chevron-up":"chevron-down",null,false)}</button>
+    ${s.open===k?`<div class="pop">${opts.map(([v,n,i])=>`<label><input type="checkbox" data-mopt="${k}" value="${h(v)}" ${sel.includes(v)?"checked":""}>${i||""} ${h(n)}</label>`).join("")}</div>`:""}</div>`;
+}
+document.addEventListener("click",e=>{ if(!lideState.open || !/^#\/lide/.test(location.hash)) return; if(!e.target.closest(".msel")){ lideState.open=""; APP.render(); } });
 function lideBind(){
-  document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ lideState.role=b.dataset.role; lideState.stage=""; APP.render(); });
+  document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{ lideState.role=b.dataset.role; lideState.stage=[]; APP.render(); });
   const set=(id,k)=>{ const e=document.getElementById(id); if(e) e.onchange=()=>{ lideState[k]=e.value; APP.render(); }; };
-  set("fStage","stage"); set("fCat","cat"); set("fInt","interest"); set("fSort","sort");
+  set("fSort","sort");
+  document.querySelectorAll("[data-mtog]").forEach(b=>b.onclick=()=>{ const k=b.dataset.mtog; lideState.open= lideState.open===k? "" : k; APP.render(); });
+  document.querySelectorAll("[data-mopt]").forEach(i=>i.onchange=()=>{ const k=i.dataset.mopt, a=lideState[k]; if(i.checked){ if(!a.includes(i.value)) a.push(i.value); } else lideState[k]=a.filter(x=>x!==i.value); APP.render(); });
+  document.querySelectorAll("[data-funset]").forEach(b=>b.onclick=()=>{ const [k,...v]=b.dataset.funset.split("|"); lideState[k]=lideState[k].filter(x=>x!==v.join("|")); APP.render(); });
+  document.querySelectorAll("[data-fclear]").forEach(b=>b.onclick=()=>{ ["stage","cat","interest","gender"].forEach(k=>lideState[k]=[]); APP.render(); });
   const q=document.getElementById("lq"); let tm; q.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ lideState.q=q.value; APP.render(); const n=document.getElementById("lq"); if(!n) return; n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
 }
 
@@ -247,7 +262,7 @@ function personOverview(p){
   return `<div class="grid g2">
   <section class="card"><h2>Údaje</h2><dl class="kv">
     ${row("Telefon",h(p.phone))}${row("E-mail",h(p.email))}${row("Město",h(p.city))}${row("Adresa",h(p.address))}
-    ${row("Firma / škola",h(p.company))}${row("Status",h(p.status))}${row("Kategorie",h(p.category))}
+    ${row("Firma / škola",h(p.company))}${row("Status",h(p.status))}${row("Pohlaví",D.GENDER[D.genderOf(p)]? D.GENDER[D.genderOf(p)]+(p.gender?"":` <span class="small muted">(odhad podle jména)</span>`) : "")}${row("Kategorie",h(p.category))}
     ${row("Povaha",(p.tags||[]).map(t=>`<span class="chip grey">${h(t)}</span>`).join(" "))}${row("Zájem – klient",p.roles.klient?h(D.interestOf(p,"klient")):"")}${row("Zájem – nábor",p.roles.nabor?h(D.interestOf(p,"nabor")):"")}${cf}
     ${row("Přidán",D.fmtDate(p.createdAt))}
   </dl>${p.notes?`<h3>Poznámky</h3><div style="white-space:pre-wrap">${h(p.notes)}</div>`:""}</section>
@@ -269,7 +284,7 @@ function personOverview(p){
 }
 function personPortfolio(p){
   const card=pr=>{ const act=D.prodActive(pr), n=act? nextAnniv(pr.anniversary) : null;
-    return `<div class="prod ${act?"":"inactive"}"><span class="pic">${icProd(pr.type)}</span><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?`<span class="muted">· ${h(pr.institution)}</span>`:""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
+    return `<div class="prod ${act?"":"inactive"}"><span class="pic">${icProd(pr.type)}</span><div class="grow"><b>${h(pr.type)}</b> ${pr.institution?(D.instLogo(pr.institution)?`<img class="instlogo" src="${D.instLogo(pr.institution)}" alt="${h(pr.institution)}" title="${h(pr.institution)}">`:`<span class="muted">· ${h(pr.institution)}</span>`):""}${+pr.bj?` <b class="bj">${D.fmtBJ(+pr.bj)} BJ</b>`:""}
       <div class="row" style="gap:4px;margin-top:4px"><span class="chip ${pr.origin==="moje"?"":"grey"}">${pr.origin==="moje"?"Sjednáno mnou":"Stávající (jinde)"}</span>
       ${act? "" : `<span class="chip warn">${h(D.PROD_STATUS[pr.status]||pr.status)}${pr.endDate?" "+D.fmtDate(pr.endDate):""}</span>`}
       ${n?`<span class="chip k">výročí ${D.fmtDate(n)}</span>`:""}${act&&pr.fixEnd?`<span class="chip ${D.daysTo(pr.fixEnd)<=183?"warn":"grey"}">konec fixace ${D.fmtDate(pr.fixEnd)}</span>`:""}${pr.remind&&n?`<span class="small muted">připomenout ${pr.remindDays??S().remindDays} dní předem</span>`:""}</div>

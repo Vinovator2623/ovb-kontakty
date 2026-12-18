@@ -8,6 +8,14 @@ const fmtDate = iso => { if(!iso) return ""; const [y,m,d]=iso.slice(0,10).split
 const daysTo = iso => Math.round((new Date(iso+"T12:00:00") - new Date(today()+"T12:00:00"))/86400000);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+// Pohlaví: ručně zvolené p.gender ("m"/"z"), jinak odhad podle příjmení (-ová, -á) a jména (-a)
+const genderOf = p => { if(!p) return ""; if(p.gender==="m"||p.gender==="z") return p.gender; const N=s=>String(s||"").toLowerCase().trim(); const l=N(p.lastName), f=N(p.firstName);
+  if(l){ if(/(ová|á)$/.test(l)) return "z"; return /(a|e)$/.test(f)&&!/^(nikola|saša|honza|jirka|míla|láďa|ilja)$/.test(f)? "z" : "m"; }
+  return f? (/(a|e)$/.test(f)? "z" : "m") : ""; };
+const GENDER={m:"Muž", z:"Žena"};
+// Loga institucí (img/partneri) podle názvu
+const INST_LOGOS=[[/allianz/,"allianz"],[/amundi/,"amundi"],[/burin|raiffeisen stav/,"burinka"],[/conseq/,"conseq"],[/cpp|podnikatelsk/,"cpp"],[/csob|hypotecni/,"csob"],[/ceska sporitelna|^cs\b|stavebni sporitelna cs/,"cs"],[/direct/,"direct"],[/generali/,"generali"],[/\bkb\b|komercni/,"kb"],[/kooperativ/,"kooperativa"],[/mbank/,"mbank"],[/metlife/,"metlife"],[/modra pyramid|mpss/,"mpss"],[/\bnn\b/,"nn"],[/raiffeisen/,"raiffeisen"],[/unicredit/,"unicredit"],[/uniqa/,"uniqa"],[/youplus/,"youplus"],[/profi ?fp/,"profifp"]];
+const instLogo = t => { const n=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); const m=INST_LOGOS.find(([re])=>re.test(n)); return m? "img/partneri/logo_"+m[1]+".png" : ""; };
 const phoneKey = s => String(s||"").replace(/\D/g,"").slice(-9);
 
 // Metriky, ze kterých se počítají měsíční cíle
@@ -144,5 +152,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, GOAL_METRICS, interestOf, defaultSettings, newPerson, fullName, initials };
+window.D = { genderOf, GENDER, instLogo, closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, GOAL_METRICS, interestOf, defaultSettings, newPerson, fullName, initials };
 })();

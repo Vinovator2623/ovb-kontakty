@@ -81,6 +81,8 @@ const P={
   repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   circle:'<circle cx="12" cy="12" r="10"/>',
   coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  "chevron-down":'<path d="m6 9 6 6 6-6"/>',
+  "chevron-up":'<path d="m18 15-6-6-6 6"/>',
   briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'
 };
 /* ic("phone") → SVG ikona; velikost podle okolního písma (1.15em), třída .ic ve styles.css */
@@ -97,7 +99,7 @@ function ic(name, cls, color){
 }
 /* Ikona podle textu (druh produktu, fáze procesu, cíl). Fáze i produkty si uživatel může přejmenovat, proto podle klíčových slov. */
 const N=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const PROD=[[/zivot|rizik/,"heart-pulse"],[/pece|dlouhodob/,"hand-heart"],[/havarij|pov|auto/,"car"],[/odpovednost/,"scale"],[/majet|domacnost|nemovit/,"home"],[/dps|penzij|duchod/,"piggy"],[/dip/,"armchair"],[/investic|fond/,"trending"],[/stavebni|sporeni/,"coins"],[/hypot/,"key"],[/uver|refin|pujck/,"card"]];
+const PROD=[[/zivot|rizik/,"heart-pulse"],[/pece|dlouhodob/,"hand-heart"],[/odpovednost/,"scale"],[/havarij|\bpov\b|auto/,"car"],[/majet|domacnost|nemovit/,"home"],[/dps|penzij|duchod/,"piggy"],[/dip/,"armchair"],[/investic|fond/,"trending"],[/stavebni|sporeni/,"coins"],[/hypot/,"key"],[/uver|refin|pujck/,"card"]];
 const STAGE=[[/servis|klient\b|klient \(/,"star"],[/spolupracovnik/,"handshake"],[/kurz/,"graduation"],[/chce|nechce|mozna|rozhod/,"vote"],[/doporuc|reseni/,"lightbulb"],[/ur probehl|^ur$|uvodni/,"presentation"],[/analyz.*probehl|^analyz/,"clipboard"],[/pozvan|pozvani/,"calendar"],[/znovu/,"phone-again"],[/oslov/,"phone-out"],[/novy kontakt|nove kontakty|kontakt/,"user-plus"],[/produkt|sjednan/,"check-circle"]];
 const MET={novy_kontakt:"user-plus",osloveni:"phone-out",osloveni_znovu:"phone-again",pozvani_analyza:"calendar",analyza:"clipboard",pozvani_ur:"calendar",ur:"presentation",kurz:"graduation",spolupracovnik:"handshake",produkt:"check-circle",bj:"coins"};
 const pick=(L,t,d)=>{ t=N(t); const m=L.find(([re])=>re.test(t)); return m? m[1] : d; };

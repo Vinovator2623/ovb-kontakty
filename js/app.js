@@ -73,6 +73,7 @@ const APP = {
       <div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>
       <div><label>Město</label><input id="f_city" value="${h(p.city)}"></div><div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>
       <div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div><div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>
+      <div><label>Pohlaví</label><select id="f_gender"><option value="">Automaticky${p.firstName||p.lastName?` (${D.GENDER[D.genderOf(Object.assign({},p,{gender:""}))]||"?"})`:""}</option><option value="m" ${p.gender==="m"?"selected":""}>Muž</option><option value="z" ${p.gender==="z"?"selected":""}>Žena</option></select></div><div></div>
       <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div>
       <div><label>Doporučil ho</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div></div>
       <datalist id="dl_ppl">${STORE.people().filter(x=>x.id!==p.id).map(x=>`<option value="${h(D.fullName(x))}">${h(x.phone||x.category||"")}</option>`).join("")}</datalist>
@@ -88,7 +89,7 @@ const APP = {
       const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
       c.querySelector("#pSave").onclick=()=>{
         const g=id=>c.querySelector("#f_"+id).value.trim();
-        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","category","notes"].forEach(k=>data[k]=g(k));
+        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","gender","category","notes"].forEach(k=>data[k]=g(k));
         if(!data.firstName && !data.lastName && !data.phone){ APP.toast("Vyplň aspoň jméno nebo telefon"); return; }
         if(!isNew){ const dup=IMP.findMatch(STORE.people().filter(x=>x.id!==p.id), data); if(dup && !confirmBox(`Pozor, podobný kontakt už existuje: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto uložit?`)) return; }
         else { const dup=IMP.findMatch(STORE.people(), data); if(dup && !confirmBox(`Tento kontakt už asi máš: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto vytvořit nový?`)) return; }
@@ -144,7 +145,7 @@ const APP = {
     const isNew=prodId==="new"; const pr= isNew? {id:D.uid(), type:"", institution:"", origin:"moje", anniversary:"", remind:true, remindDays:S().remindDays, note:"", taskId:"", bj:"", status:"aktivni", endDate:"", addedAt:D.today()} : Object.assign({}, p.products.find(x=>x.id===prodId));
     APP.modal(`<h2>${isNew?"Přidat produkt":"Upravit produkt"}</h2>
       <label>Typ produktu</label><div class="checks" id="ptype">${S().products.map(t=>`<label class="${pr.type===t?"on":""}"><input type="radio" name="pt" value="${h(t)}" ${pr.type===t?"checked":""}>${icProd(t)} ${h(t)}</label>`).join("")}</div>
-      <label>Instituce</label><div class="checks" id="pinst">${S().institutions.map(t=>`<label class="${pr.institution===t?"on":""}"><input type="radio" name="pi" value="${h(t)}" ${pr.institution===t?"checked":""}>${h(t)}</label>`).join("")}</div>
+      <label>Instituce</label><div class="checks logos" id="pinst">${S().institutions.map(t=>{ const lg=D.instLogo(t); return `<label class="${pr.institution===t?"on":""}${lg?" lg":""}" title="${h(t)}"><input type="radio" name="pi" value="${h(t)}" ${pr.institution===t?"checked":""}>${lg?`<img src="${lg}" alt="${h(t)}">`:h(t)}</label>`; }).join("")}</div>
       <label>Původ</label><div class="checks"><label class="${pr.origin==="moje"?"on":""}"><input type="radio" name="po" value="moje" ${pr.origin==="moje"?"checked":""}>Sjednáno mnou</label><label class="${pr.origin!=="moje"?"on":""}"><input type="radio" name="po" value="stavajici" ${pr.origin!=="moje"?"checked":""}>Stávající portfolio (jinde)</label></div>
       <div class="grid g2"><div><label>Počet BJ za produkt</label><input type="text" id="p_bj" inputmode="decimal" autocomplete="off" value="${h(pr.bj??"")}" placeholder="např. 12"></div>
       <div><label>Stav</label><select id="p_st">${Object.entries(D.PROD_STATUS).map(([k,n])=>`<option value="${k}" ${(pr.status||"aktivni")===k?"selected":""}>${n}</option>`).join("")}</select></div></div>
