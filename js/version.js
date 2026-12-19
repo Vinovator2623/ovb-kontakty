@@ -1,6 +1,9 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.12", date:"2026-12-19", items:[
+    "Kalkulačka DPS a DIP: volba pravidel podle novely Lepší penzijko (zatím návrh, v Senátu, navržená účinnost 1. 4. 2027) a věk. Do 30 let 40 % z vkladu (max. 680 Kč), děti do 18 let od vkladu 100 Kč, od 30 let beze změny.",
+    "Poznámky v kalkulačkách zkrácené, upozornění na nezaručené výnosy jen jednou."]},
   {v:"3.11", date:"2026-12-19", items:[
     "Kalkulačky ve stylu finančního plánu a analýzy: barva podle oblasti, pastelová hlavička s ilustrací, výsledky na kartičkách s velkými čísly.",
     "PDF z kalkulačky pro klienta: A4 ve stylu finančního plánu s logem ProfiFP a tvým kontaktem, podrobné tabulky na další straně.",
