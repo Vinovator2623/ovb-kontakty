@@ -469,3 +469,36 @@ a.item.swr::after{left:-60px;color:#3b82f6}
 @media (prefers-reduced-motion: reduce){ .fabmenu button,.fxcele{animation:none} }
 @media (max-width:820px){ .badges{grid-template-columns:repeat(3,1fr);gap:8px} .badge{padding:10px 4px} .badge b{font-size:11.5px} .rings{grid-template-columns:repeat(3,1fr)} .ring .rw{width:84px;height:84px} }
 @media (max-width:600px){ .item[data-sw] .t{flex:1 1 0;min-width:0} .item[data-sw]>.row{padding-left:46px} .item[data-sw] .av{width:32px;height:32px;font-size:12px} }
+/* ===== Kalkulačky ve stylu finančního plánu a analýzy (3.11) ===== */
+.kp{--navy:#1B2A5C;--blue:#1BA3D9;--blues:#E2F2FA;--coral:#E76F51;--corals:#FCEBE5;--violet:#7B6CB0;--violets:#EEEBF7;--teal:#2A9D8F;--teals:#E2F3F0;--amber:#E39B2D;--ambers:#FCF1DF;--sun:#F4C152;--skin:#F2C9A5;--red:#D9614C;--ksoft:#F6F7FA}
+:root[data-theme="dark"] .kp{--navy:#dfe6ff;--blues:#14324a;--corals:#43251f;--violets:#2a2547;--teals:#173a37;--ambers:#3d2f1a;--ksoft:rgba(255,255,255,.05)}
+@media (prefers-color-scheme: dark){ :root[data-theme="auto"] .kp{--navy:#dfe6ff;--blues:#14324a;--corals:#43251f;--violets:#2a2547;--teals:#173a37;--ambers:#3d2f1a;--ksoft:rgba(255,255,255,.05)} }
+.kp h1,.kp h2,.kp .ksub{font-family:'Playfair Display',Georgia,serif;color:var(--navy);font-weight:600;letter-spacing:-.01em}
+.f1{fill:var(--c)}.f2{fill:var(--cs)}.fn{fill:#1B2A5C}.fw{fill:#fff}.fs{fill:#F4C152}.fk{fill:#F2C9A5}.fr{fill:#E76F51}
+#kArt{position:absolute;width:0;height:0;overflow:hidden}
+.ktabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.ktabs button{display:flex;align-items:center;gap:8px;flex:none;border:0;border-radius:999px;padding:5px 14px 5px 5px;background:var(--card);border:1px solid var(--line);cursor:pointer;font:inherit;font-size:14px;color:var(--text);white-space:nowrap}
+.ktabs .kti{width:28px;height:28px;flex:none;border-radius:50%;background:var(--cs);padding:3px}
+.ktabs button.on{background:var(--cs);color:var(--navy);font-weight:700;border-color:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.kp .ksheet{padding:0;overflow:hidden;--sec:var(--c)}
+.kp .ksheet:hover{transform:none!important}
+.khead{background:var(--cs);padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom-right-radius:56px}
+.khead .kht{flex:1}
+.khead .kn{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:2px 10px;border-radius:10px}
+.khead h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:8px 0 0}
+.khead p{margin:6px 0 12px;max-width:60ch;opacity:.85}
+.khead .kill{width:92px;height:92px;flex:none}
+.kin{padding:16px 22px 20px}
+.kp .ksub{font-size:19px;margin:20px 0 6px}
+.kp .kres{gap:10px;margin-top:14px}
+.kp .kres div{background:var(--ksoft);border:0;border-radius:14px;padding:12px 14px}
+.kp .kres span{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--muted)}
+.kp .kres b{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;color:var(--navy);line-height:1.2}
+.kp .kres .big{background:var(--cs)} .kp .kres .big b{font-size:26px;color:var(--navy)}
+.kp #kBody{--accent:var(--c);--navy2:#1B2A5C}
+:root[data-theme="dark"] .kp #kBody{--navy2:#9fb3ff}
+.kp .ktable summary{font-family:'Playfair Display',Georgia,serif;color:var(--navy);font-size:17px}
+.kp .ksubtabs button.on{background:var(--c);border-color:var(--c)}
+@media (max-width:640px){ .khead{padding:16px;border-bottom-right-radius:36px} .khead .kill{width:64px;height:64px;align-self:flex-start} .kin{padding:12px 14px 16px} }
+.khead .kill{background:#fff;border-radius:50%;padding:12px;box-shadow:0 8px 20px -10px rgba(27,42,92,.35)}
+.ktabs .kti{background:#fff;box-shadow:inset 0 0 0 1px var(--cs)}

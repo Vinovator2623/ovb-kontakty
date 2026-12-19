@@ -26,6 +26,24 @@ const CALCS=[
   ["duchod","Státní důchod",ic("wallet")],["predcasny","Předčasný důchod",ic("forward")],["predduchod","Předdůchod",ic("sunset")],["invalid","Invalidní důchod",ic("accessibility")],["nemoc","Nemocenská",ic("thermometer")],["nezam","Nezaměstnanost",ic("briefcase")],
   ["hypo","Hypotéka",ic("home")],["hypo2","Rozjetá hypotéka",ic("home"),1],["hypo3","Hypotéka + investice",ic("home"),1]
 ];
+// Styl finančního plánu: barva kapitoly, ilustrace (FPTPL.icons), oblast a krátký popis
+const KMETA={
+  invest:["blue","chart","Investice","Kolik naspoříš pravidelným i jednorázovým investováním a co ti to může vyplácet."],
+  cil:["teal","target","Spoření na cíl","Kolik měsíčně odkládat, abys měl peníze na svůj cíl včas."],
+  renta:["violet","chair","Důchod","Kolik bude chybět mezi státním důchodem a příjmem, na který jsi zvyklý."],
+  dps:["violet","piggy","Důchod","Státní příspěvek, příspěvek zaměstnavatele a daňová úleva na penzijko a DIP."],
+  duchod:["violet","wallet","Důchod","Odhad státního starobního důchodu a věku odchodu do důchodu."],
+  predcasny:["violet","hourglass","Důchod","O kolik se sníží důchod při odchodu před řádným věkem."],
+  predduchod:["violet","cal","Důchod","Kolik naspořit v penzijku, aby šlo jít do předdůchodu."],
+  invalid:["coral","shield","Zajištění příjmu","Jaký invalidní důchod by stát vyplácel a kolik by chybělo do příjmu."],
+  nemoc:["coral","umbrella","Zajištění příjmu","Kolik dostaneš od státu při pracovní neschopnosti a o kolik přijdeš."],
+  nezam:["coral","wallet","Zajištění příjmu","Podpora v nezaměstnanosti a jak dlouho by vydržela rezerva."],
+  hypo:["amber","house","Bydlení","Měsíční splátka, úroky celkem a průběh splácení nové hypotéky."],
+  hypo2:["amber","house","Bydlení","Zbývající dluh, refixace a mimořádné splátky u hypotéky, kterou už splácíš."],
+  hypo3:["amber","house","Bydlení","Porovnání: mimořádně splácet hypotéku, nebo rozdíl investovat."]
+};
+const ill=(id,cls)=>`<svg class="${cls||"kill"}" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function ensureArt(){ if(!document.getElementById("kArt") && window.FPTPL){ const d=document.createElement("div"); d.id="kArt"; d.setAttribute("aria-hidden","true"); d.innerHTML=FPTPL.icons; document.body.appendChild(d); } }
 const HSUB=[["hypo","Nová hypotéka"],["hypo2","Rozjetá hypotéka"],["hypo3","Hypotéka + investice"]];
 const mlab=m=>{ if(!isFinite(m)) return "nikdy"; m=Math.round(m); const y=Math.floor(m/12), r=m%12; return ((y?y+" "+(y===1?"rok":y<5?"roky":"let"):"")+(y&&r?" a ":"")+(r?r+" měs.":""))||"0 měs."; };
 const whenM=m=>{ const d=new Date(); d.setMonth(d.getMonth()+Math.round(m)); return (d.getMonth()+1)+"/"+d.getFullYear(); };
@@ -239,44 +257,62 @@ const C={
 
 /* ---------- export do PDF (tisk) ---------- */
 function printDoc(id){
-  const c=CALCS.find(x=>x[0]===id), src=document.getElementById("kBody"); if(!src) return "";
+  const c=CALCS.find(x=>x[0]===id), M=KMETA[id]||KMETA.invest, src=document.getElementById("kBody"); if(!src || !window.FPTPL) return "";
   const b=src.cloneNode(true);
   b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : (e.value||e.placeholder||"–");
     const d=document.createElement("div"); d.className="kv"; d.innerHTML=`<span>${h(lab?lab.textContent:"")}</span><b>${h(txt)}</b>`; e.parentNode.replaceWith(d); });
-  b.querySelectorAll("details").forEach(d=>d.setAttribute("open",""));
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${h(c[1])}</title><style>
-    @page{size:A4;margin:14mm}
-    :root{--accent:#18a36b;--accent2:#e9f7f0;--navy2:#173b63;--line:#dde4ec;--muted:#5d6b7a;--danger:#c8402f;--warn:#d9822b;--bg:#f6f8fb}
-    body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#16212e;font-size:12px;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    h1{font-size:20px;margin:0 0 2px;color:#0f2a4a} .meta{color:#5d6b7a;margin-bottom:12px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px}
-    .kv span{display:block;color:#5d6b7a;font-size:10.5px} .kv b{font-size:13px}
-    .ksub{font-size:13px;margin:12px 0 6px;color:#0f2a4a}
-    .kres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-    .kres div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;break-inside:avoid}
-    .kres span{display:block;font-size:10.5px;color:#5d6b7a} .kres b{font-size:14px} .kres .big{background:var(--accent2)} .kres .big b{color:var(--accent)}
-    .kchart{width:100%;height:auto;margin-top:12px;color:#5d6b7a;break-inside:avoid} .klegend span{margin-right:14px} .klegend i{display:inline-block;width:18px;margin-right:5px;vertical-align:middle}
-    details{margin-top:12px} summary{font-weight:700;font-size:13px;list-style:none;margin-bottom:4px} summary::-webkit-details-marker{display:none}
-    table.t{width:100%;border-collapse:collapse;font-size:11px} table.t td,table.t th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left} table.t.num td:not(:first-child),table.t.num th:not(:first-child){text-align:right}
-    tr{break-inside:avoid} .small{font-size:10.5px} .muted{color:#5d6b7a} button{display:none}
-    .foot{margin-top:14px;font-size:10px;color:#5d6b7a;border-top:1px solid var(--line);padding-top:6px}
-  </style></head><body><h1>${c[2]} ${h(c[1])}</h1><div class="meta">Modelový výpočet ze dne ${new Date().toLocaleDateString("cs-CZ")}</div>${b.innerHTML}
-  <div class="foot">Výsledky jsou orientační a nenahrazují výpočet instituce ani smluvní dokumentaci. Výnosy nejsou zaručené. Parametry státních dávek platí pro rok ${PAR.year}.</div></body></html>`;
+  b.querySelectorAll("button,.tabs").forEach(e=>e.remove());
+  const det=[...b.querySelectorAll("details")]; det.forEach(d=>{ d.setAttribute("open",""); d.remove(); });
+  const me=(window.EXTRA&&EXTRA.meOf())||{}, adv=[me.name,me.phone,me.email].filter(Boolean).map(h).join(" · "), dt=new Date().toLocaleDateString("cs-CZ");
+  let pg=0; const foot=()=>`<div class="foot"><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"><span>Modelový výpočet · ${dt}${adv?" · "+adv:""}</span><span class="pg">${++pg}</span></div>`;
+  const st=`--c:var(--${M[0]});--cs:var(--${M[0]}s)`;
+  const css=FPTPL.css+`
+    .pin{--accent:var(--c);--accent2:var(--cs);--navy2:var(--navy);--warn:var(--amber);--danger:var(--red);--bg:#F6F7FA}
+    .pin .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm 4mm;margin-bottom:2mm}
+    .kv{background:#fff;border:.35mm solid var(--line);border-radius:3mm;padding:2mm 3mm}
+    .kv span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;line-height:1.3}
+    .kv b{font-size:10.5pt;color:var(--navy)}
+    .ksub,.flow h3{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:5mm 0 2.5mm;font-weight:600}
+    .kres{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:4mm}
+    .kres div{background:#F6F7FA;border-radius:4mm;padding:3.5mm 4mm;break-inside:avoid}
+    .kres span{display:block;font-size:7.3pt;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;line-height:1.3}
+    .kres b{font-family:'Playfair Display',serif;font-size:15pt;color:var(--navy);font-weight:600;line-height:1.25}
+    .kres .big{background:var(--cs)} .kres .big b{font-size:18pt}
+    .kchart{width:100%;height:auto;margin-top:5mm;color:var(--muted);display:block} .kchart text{font-family:Inter,sans-serif}
+    .klegend{font-size:8pt;color:var(--muted)} .klegend span{margin-right:5mm} .klegend i{display:inline-block;width:6mm;margin-right:1.5mm;vertical-align:middle}
+    .small{font-size:8pt} .muted{color:var(--muted)} p.small{margin-top:3mm}
+    .head svg.ill{background:#fff;border-radius:50%;padding:4mm;width:42mm;height:42mm}
+    .page.flow{height:auto;min-height:297mm;overflow:visible;padding-top:14mm;padding-bottom:26mm}
+    .flow summary{list-style:none;font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:2mm 0 3mm} .flow summary::-webkit-details-marker{display:none}
+    .flow table{font-size:8.5pt} .flow table.num td:not(:first-child),.flow table.num th:not(:first-child){text-align:right} .flow tr{break-inside:avoid}`;
+  const head=`<div class="head"><span class="num">${h(M[2].toUpperCase())}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p><svg class="ill" viewBox="0 0 64 64"><use href="#i-${M[1]}"/></svg></div>`;
+  const disc=`<p class="note">Výsledky jsou orientační a nenahrazují výpočet instituce ani smluvní dokumentaci. Výnosy nejsou zaručené. Parametry státních dávek platí pro rok ${PAR.year}.</p>`;
+  let out=`<section class="page" style="${st}">${head}<div class="pin">${b.innerHTML}${disc}</div>${foot()}</section>`;
+  if(det.length) out+=`<section class="page flow" style="${st}"><div class="pin">${det.map(d=>d.outerHTML).join("")}</div>${foot()}</section>`;
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${h(c[1])}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>${css}</style></head><body>${FPTPL.icons}${out}</body></html>`;
 }
+function fitPages(doc){ const mm=doc.defaultView.innerWidth? 96/25.4 : 3.78;
+  doc.querySelectorAll(".page:not(.flow) .pin").forEach(pin=>{ const pgEl=pin.closest(".page"), avail=pgEl.clientHeight-pin.offsetTop-26*mm, hh=pin.scrollHeight; if(hh>avail) pin.style.zoom=Math.max(.55, avail/hh).toFixed(3); }); }
 function pdf(id){
   const html=printDoc(id); if(!html) return;
   let f=document.getElementById("kPrintFrame"); if(f) f.remove();
-  f=document.createElement("iframe"); f.id="kPrintFrame"; f.title="Tisk"; f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  f=document.createElement("iframe"); f.id="kPrintFrame"; f.title="Tisk"; f.style.cssText="position:fixed;right:0;bottom:0;width:820px;height:600px;border:0;opacity:0;pointer-events:none";
   document.body.appendChild(f);
-  f.onload=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } };
+  f.onload=()=>{ const w=f.contentWindow, d=w.document; void d.body.offsetHeight; const go=()=>{ try{ fitPages(d); w.focus(); w.print(); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } };
+    let done=false; const once=()=>{ if(!done){ done=true; go(); } }; if(d.fonts&&d.fonts.ready) d.fonts.ready.then(once); setTimeout(once,2500); };
   f.srcdoc=html;
 }
 
 function view(id){
-  id=id && C[id]? id : "invest"; const c=CALCS.find(x=>x[0]===id);
-  return `<h1>Kalkulačky</h1><div class="tabs">${CALCS.filter(x=>!x[3]).map(([k,n,i])=>`<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}">${i} ${n}</button>`).join("")}</div>
-    <div class="card"><div class="row between" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0">${c[2]} ${c[1]}</h2><button class="btn" id="kPdf" title="Uložit výpočet jako PDF">${ic("download")} PDF</button></div>${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div>
-    <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p>`;
+  id=id && C[id]? id : "invest"; const c=CALCS.find(x=>x[0]===id), M=KMETA[id]||KMETA.invest; ensureArt();
+  return `<div class="kp" style="--c:var(--${M[0]});--cs:var(--${M[0]}s)"><h1>Kalkulačky</h1>
+    <div class="ktabs">${CALCS.filter(x=>!x[3]).map(([k,n])=>{ const m=KMETA[k]; return `<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}" style="--c:var(--${m[0]});--cs:var(--${m[0]}s)">${ill(m[1],"kti")}${n}</button>`; }).join("")}</div>
+    <div class="card ksheet"><div class="khead"><div class="kht"><span class="kn">${h(M[2])}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p>
+      <button class="btn" id="kPdf" title="Uložit výpočet jako PDF ve stylu finančního plánu">${ic("download")} PDF pro klienta</button></div>${ill(M[1])}</div>
+    <div class="kin">${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div></div>
+    <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p></div>`;
 }
 function bind(id){
   id=id && C[id]? id : "invest";
