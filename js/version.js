@@ -1,6 +1,7 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.10.1", date:"2026-12-19", items:["Kurzy a novinky při načítání zase ukazují „Načítám…“ místo blikajících pruhů."]},
   {v:"3.10", date:"2026-12-19", items:[
     "Nový moderní vzhled: barevné pozadí s logem OVB, poloprůhledné karty s barevnou linkou podle sekce, modrý panel OVB a plovoucí lišta na mobilu.",
     "Přehled tě zdraví podle denní doby a ukazuje sérii dní v řadě, kdy jsi něco udělal pro OVB (víkend bez aktivity sérii nepřeruší).",
