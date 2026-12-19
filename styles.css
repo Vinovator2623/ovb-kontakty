@@ -436,11 +436,6 @@ input,select,textarea{border-radius:12px;background:var(--card)}
 .fxcele svg{color:#fbbf24;width:26px;height:26px}
 .fxcele.out{opacity:0;transform:translateX(-50%) translateY(-10px);transition:all .5s}
 @keyframes fxpop{from{opacity:0;transform:translateX(-50%) scale(.7)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-/* Načítací kostra */
-.skel i{display:block;height:34px;border-radius:10px;margin:8px 0;background:linear-gradient(90deg,rgba(15,42,74,.06) 25%,rgba(15,42,74,.12) 50%,rgba(15,42,74,.06) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite}
-.skel i:nth-child(2){width:85%}.skel i:nth-child(3){width:92%}.skel i:nth-child(4){width:70%}
-@keyframes skel{to{background-position:-200% 0}}
-:root[data-theme="dark"] .skel i{background-image:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 75%)}
 /* Odznaky */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(15,42,74,.03)}

@@ -150,9 +150,9 @@ function openIdea(id){
 function blocks(){
   const c=window.PREVIEW? SAMPLE : lsGet();
   return {
-    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">${ic("refresh")}</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<div class="skel" aria-label="Načítám"><i></i><i></i><i></i><i></i></div>`}</div></section>`,
+    rates:`<section class="card side-card"><div class="row between"><h2>Kurzy</h2><button class="btn small ghost" data-mreload title="Načíst znovu">${ic("refresh")}</button></div><div id="mk-rates">${c.rates? ratesHtml(c.rates) : `<p class="muted small">Načítám…</p>`}</div></section>`,
     ideas:`<section class="card side-card"><h2>Náměty k oslovení</h2>${ideasHtml()}</section>`,
-    news:`<section class="card side-card"><h2>Novinky ze světa financí</h2><div id="mk-news">${c.news? newsHtml(c.news) : `<div class="skel" aria-label="Načítám"><i></i><i></i><i></i><i></i></div>`}</div></section>`
+    news:`<section class="card side-card"><h2>Novinky ze světa financí</h2><div id="mk-news">${c.news? newsHtml(c.news) : `<p class="muted small">Načítám…</p>`}</div></section>`
   };
 }
 function bind(force){
