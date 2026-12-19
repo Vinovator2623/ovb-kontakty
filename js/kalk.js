@@ -88,6 +88,9 @@ const SAVE_SER=[{k:"v",n:"hodnota",c:"var(--accent)",fill:1,w:3},{k:"paid",n:"vl
 const SAVE_COLS=[["paid","Vloženo celkem"],["gain","Výnos",r=>r.v-r.paid],["v","Hodnota"]];
 
 const stateDps=own=>own<500? 0 : Math.min(340, Math.round(Math.min(own,1700)/5));
+// Novela „Lepší penzijko“ (sněmovní tisk 285, Sněmovna 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027):
+// do 30. narozenin 40 % z vkladu (strop vkladu 1 700 Kč → max. 680 Kč), do 18 let nárok už od 100 Kč, od 30 let beze změny.
+const stateDpsNew=(own,age)=>{ const young=age!=null && age<30, minV=age!=null && age<18? 100 : 500; return own<minV? 0 : Math.round(Math.min(own,1700)*(young?0.4:0.2)); };
 // důchodový věk podle reformy 2024 (orientačně): ročník do 1965 → 65, pak +1 měsíc za ročník, od 1989 → 67
 function retireAge(by){ by=num(by); if(by<=1965) return {y:65,m:0}; const add=Math.min(24, by-1965); return {y:65+Math.floor(add/12), m:add%12}; }
 function redDaily(d){ const [a,b,c]=PAR.nem.rh; return Math.min(d,a)*0.9 + Math.max(0,Math.min(d,b)-a)*0.6 + Math.max(0,Math.min(d,c)-b)*0.3; }
@@ -115,7 +118,7 @@ const C={
         w? [`Měsíční výběr po ${nf(w)} let`,kc(wd)+" / měs.",1] : null])}
       ${chart(x.rows, SAVE_SER, num(o.pause)? {mark:Math.ceil(yrs), markLabel:"konec vkladů"} : null)}
       ${yearTable(x.rows, SAVE_COLS)}
-      ${note("Stejné vzorce jako Excel Investiční kalkulačka: investuje se placená částka ÷ (1 + poplatek), vklad na začátku každého období, měsíční výnos odvozený z ročního. Modelové výnosy: akciové fondy 8 %, realitní fond 7 %, DPS dynamická 6 %, konzervativní 4 % ročně. Výnosy nejsou zaručené."+(dip?" DIP: odpočet max. 48 000 Kč ročně, společný limit s DPS a životním pojištěním, daň 15 %. Vrácená daň se nepřičítá k investici, je to peníz navíc.":""))}`; },
+      ${note("Vklad na začátku každého období, investuje se částka po odečtení poplatku. Modelové výnosy: akciové fondy 8 %, realitní fond 7 %, DPS dynamická 6 %, konzervativní 4 % ročně."+(dip?" DIP: odpočet max. 48 000 Kč ročně, společný limit s DPS a životním pojištěním, daň 15 %. Vrácená daň se nepřičítá k investici, je to peníz navíc.":""))}`; },
   cil(){ const t=num(V("c_t",2000000)), y=num(V("c_y",30)), r=num(V("c_r",6)), have=num(V("c_h",0));
     const haveF=have*Math.pow(1+r/100,y), need=Math.max(0,t-haveF), m=FIN.needPay(need,y,r), x=FIN.invest({pay:m, years:y, rate:r, have});
     const ages=[10,20,30,40].map(yy=>[yy, FIN.needPay(t,yy,r)]);
@@ -124,7 +127,7 @@ const C={
       ${chart(x.rows, SAVE_SER)}
       <table class="t" style="margin-top:10px"><tr><th>Když začneš</th><th>Měsíčně na ${nf(t)} Kč</th></tr>${ages.map(([a,b])=>`<tr><td>${a} let před cílem</td><td>${kc(b)}</td></tr>`).join("")}</table>
       ${yearTable(x.rows, SAVE_COLS, {closed:1})}
-      ${note("Čím dřív začneš, tím víc práce udělá výnos. Vklad na začátku měsíce, stejně jako v Excel kalkulačce. Výnosy nejsou zaručené.")}`; },
+      ${note("Čím dřív začneš, tím víc práce udělá výnos. Vklad na začátku měsíce.")}`; },
   renta(){ const want=num(V("r_w",30000)), st=num(V("r_s",20000)), y=num(V("r_y",30)), pay=num(V("r_p",20)), inf=num(V("r_i",2)), r=num(V("r_r",6)), rp=num(V("r_rp",4)), have=num(V("r_h",0));
     const gap=Math.max(0,want-st), gapF=gap*Math.pow(1+inf/100,y), rr=FIN.prate(rp,12), n=pay*12, cap= rr? gapF*(1-Math.pow(1+rr,-n))/rr : gapF*n;
     const haveF=have*Math.pow(1+r/100,y), need=Math.max(0,cap-haveF), m=FIN.needPay(need,y,r), x=FIN.invest({pay:m, years:y, rate:r, have});
@@ -132,19 +135,31 @@ const C={
       ${res([["Chybí měsíčně (dnes)",kc(gap)],["Chybí měsíčně (v roce odchodu)",kc(gapF)],["Potřebný kapitál",kc(cap),1],have? ["Naspořené do důchodu vyroste na",kc(haveF)] : null,have? ["Zbývá naspořit",kc(need)] : null,["Odkládat měsíčně",kc(m),1]])}
       ${chart(x.rows, SAVE_SER)}
       ${yearTable(x.rows, SAVE_COLS, {closed:1})}
-      ${note("Odhad státního důchodu spočítá kalkulačka Státní důchod. Naspořené peníze počítám se stejným výnosem jako spoření. Výnosy nejsou zaručené.")}`; },
+      ${note("Odhad státního důchodu spočítá kalkulačka Státní důchod. Naspořené peníze počítám se stejným výnosem jako spoření.")}`; },
   dps(){ const o=num(V("d_o",1700)), e=num(V("d_e",0)), y=num(V("d_y",30)), r=V("d_r",6), dip=num(V("d_dip",0)), rd=V("d_rd",8), fd=V("d_df",0);
     const hv=V("d_h",0), hd=V("d_hd",0), pause=V("d_p",0), rP=V("d_rp","");
-    const st=stateDps(o), ded=Math.min(PAR.dip.limit, Math.max(0,o-1700)*12 + dip*12), tax=ded*PAR.dip.tax/100, taxT=tax*y;
-    const a=FIN.invest({pay:o+e+st, years:y, rate:r, have:hv, pause, rateP:rP}), b=FIN.invest({pay:dip, years:y, rate:rd, fee:fd, have:hd, pause, rateP:rP});
-    const rows=a.rows.map((x,i)=>({y:x.y, pause:x.pause, paid:x.paid+(b.rows[i]||{}).paid, v:x.v+(b.rows[i]||{}).v}));
-    return `<div class="grid g3">${inp("d_o","Vlastní vklad DPS (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_h","Už naspořeno v DPS (Kč)",0)}${inp("d_dip","DIP vlastní (Kč/měs.)",0)}${inp("d_df","Vstupní poplatek DIP (%)",0)}${inp("d_hd","Už naspořeno v DIP (Kč)",0)}${inp("d_y","Doba vkladů (let)",30)}${inp("d_r","Výnos DPS (%)",6)}${inp("d_rd","Výnos DIP (%)",8)}${inp("d_p","Období bez vkladů (let)",0)}${inp("d_rp","Výnos bez vkladů (%)","",{ph:"stejný jako při spoření"})}</div>
-      ${res([["Státní příspěvek",kc(st)+" / měs."],["Odpočet ze základu daně",kc(ded)+" / rok"],["Daň zpět",kc(tax)+" / rok"],["Vráceno od státu celkem",kc(taxT)],
+    const law=V("d_law","nove"), ageS=V("d_a",""), age=ageS===""? null : num(ageS), nw=law==="nove";
+    // státní příspěvek: podle novely se mění v 18 a ve 30 letech (počítá se po celých letech)
+    const ded=Math.min(PAR.dip.limit, Math.max(0,o-1700)*12 + dip*12), tax=ded*PAR.dip.tax/100, taxT=tax*y;
+    const ph=[]; if(nw && age!=null){ let t=0; for(const lim of [18,30,999]){ const len=Math.max(0, Math.min(y, lim-age)-t); if(len>0){ ph.push({len, st:stateDpsNew(o, age+t)}); t+=len; } } }
+    else ph.push({len:y, st: nw? stateDpsNew(o,null) : stateDps(o)});
+    for(let i=ph.length-1;i>0;i--) if(ph[i].st===ph[i-1].st){ ph[i-1].len+=ph[i].len; ph.splice(i,1); }
+    let a=null, base=0, off=0;
+    ph.forEach((f,i)=>{ const last=i===ph.length-1, x=FIN.invest({pay:o+e+f.st, years:f.len, rate:r, have: a? a.endSave : hv, pause: last? pause : 0, rateP:rP});
+      const rows=a? x.rows.slice(1).map(z=>({y:z.y+off, pause:z.pause, paid:z.paid-a.endSave+base, v:z.v})) : x.rows;
+      a={endSave:x.endSave, end:x.end, rows:(a? a.rows:[]).concat(rows)}; base=a.rows.filter(z=>!z.pause).slice(-1)[0].paid; off+=f.len; });
+    const stT=ph.reduce((t,f)=>t+f.st*12*f.len,0), st1=ph[0].st, stYoung=ph.some(f=>f.st>340);
+    let acc=0; const stTiles=ph.map((f,i)=>{ const from=age!=null? age+acc : null; acc+=f.len; return [ph.length>1? (i===0? `Státní příspěvek do ${age+acc} let` : `Státní příspěvek od ${from} let`) : "Státní příspěvek", kc(f.st)+" / měs.", f.st>340]; });
+    const b=FIN.invest({pay:dip, years:y, rate:rd, fee:fd, have:hd, pause, rateP:rP});
+    const rows=a.rows.map((x,i)=>({y:x.y, pause:x.pause, paid:x.paid+((b.rows[i]||b.rows[b.rows.length-1])||{}).paid, v:x.v+((b.rows[i]||b.rows[b.rows.length-1])||{}).v}));
+    return `<div class="grid g3">${inp("d_law","Pravidla státního příspěvku","nove",{sel:[["nove","Lepší penzijko (návrh, od 4/2027)"],["dnes","Současná (2026)"]]})}${inp("d_a","Věk při začátku spoření","",{ph:"např. 25"})}${inp("d_o","Vlastní vklad DPS (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_h","Už naspořeno v DPS (Kč)",0)}${inp("d_dip","DIP vlastní (Kč/měs.)",0)}${inp("d_df","Vstupní poplatek DIP (%)",0)}${inp("d_hd","Už naspořeno v DIP (Kč)",0)}${inp("d_y","Doba vkladů (let)",30)}${inp("d_r","Výnos DPS (%)",6)}${inp("d_rd","Výnos DIP (%)",8)}${inp("d_p","Období bez vkladů (let)",0)}${inp("d_rp","Výnos bez vkladů (%)","",{ph:"stejný"})}</div>
+      ${nw && age==null?`<p class="small" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do 30 let.</p>`:""}
+      ${res([...stTiles,["Odpočet ze základu daně",kc(ded)+" / rok"],["Daň zpět",kc(tax)+" / rok"],["Vráceno od státu celkem",kc(taxT)],
         ["DPS na konci",kc(a.end),1],["DIP na konci",kc(b.end)],["Celkem + vrácená daň",kc(a.end+b.end+taxT),1],
-        ["Vlastní vklady celkem",kc((o+dip)*12*y)],["Státní příspěvky celkem",kc(st*12*y)],e? ["Od zaměstnavatele celkem",kc(e*12*y)] : null])}
+        ["Vlastní vklady celkem",kc((o+dip)*12*y)],["Státní příspěvky celkem",kc(stT)],e? ["Od zaměstnavatele celkem",kc(e*12*y)] : null])}
       ${chart(rows, SAVE_SER, num(pause)? {mark:Math.ceil(y), markLabel:"konec vkladů"} : null)}
       ${yearTable(rows, [["paid","Vloženo vč. státu a zaměstn."],["gain","Výnos",r=>r.v-r.paid],["v","DPS + DIP"]])}
-      ${note("Stejné vzorce jako Excel Investiční kalkulačka (vklad na začátku měsíce). Státní příspěvek: 20 % z vkladu od 500 Kč, max. 340 Kč (při vkladu 1 700 Kč). Odpočet: vklad DPS nad 1 700 Kč měsíčně + DIP, dohromady max. 48 000 Kč ročně, daň 15 %. Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění).")}`; },
+      ${note((nw? "Lepší penzijko (novela schválená Sněmovnou 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027): do 30. narozenin státní příspěvek 40 % z vkladu, nejvýše z 1 700 Kč (max. 680 Kč měsíčně). Do 18 let nárok už od vkladu 100 Kč, jinak od 500 Kč. Od 30 let beze změny: 20 %, max. 340 Kč. Kalkulačka počítá vyšší příspěvek po celých letech do 30. Novela dále ruší poplatek za zhodnocení a poplatek za správu omezuje na 0,5 % ročně. Do 36 let půjde po 10 letech spoření jednou vybrat až třetinu vlastních vkladů a jejich výnosu." : "Současná pravidla: státní příspěvek 20 % z vkladu od 500 Kč, max. 340 Kč (při vkladu 1 700 Kč).")+" Vklad na začátku měsíce. Odpočet: vklad DPS nad 1 700 Kč měsíčně + DIP, dohromady max. 48 000 Kč ročně, daň 15 %. Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění).")}`; },
   duchod(){ const by=num(V("p_b",1990)), g=num(V("p_g",45000)), yrs=V("p_y",""), kids=num(V("p_k",0));
     const ra=retireAge(by), auto=Math.max(0,ra.y-20), p=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs, kids});
     const empty=!num(yrs);
