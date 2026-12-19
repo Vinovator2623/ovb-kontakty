@@ -776,7 +776,10 @@ function viewK(){
   const c=CH[S.ch];
   return `<div class="kfull"><button class="btn" onclick="kFull()">⛶ Celá obrazovka</button></div><div class="sheet" style="${cv(c.c)}">${head(c,S.ch)}<div class="body solo" id="mon">${pic(c.k,true)}</div></div>`;
 }
-function render(){if(KLIENT){$('app').innerHTML=viewK();return}for(const x of 'ABC')$('v'+x).classList.toggle('on',S.v==x);$('app').innerHTML=S.v=='A'?viewA():S.v=='B'?viewB():viewC()}
+// pruh kapitol si při přepnutí drží posunutí (jinak by skočil zpět doleva)
+function keepScroll(fn){const sel='.chaps,.vtabs,.rank',old=[...document.querySelectorAll(sel)].map(e=>e.scrollLeft);fn();
+  document.querySelectorAll(sel).forEach((e,i)=>{if(old[i]!=null)e.scrollLeft=old[i];const on=e.querySelector('.on');if(on){const r=on.getBoundingClientRect(),q=e.getBoundingClientRect();if(r.left<q.left)e.scrollLeft-=q.left-r.left+16;else if(r.right>q.right)e.scrollLeft+=r.right-q.right+16;}})}
+function render(){keepScroll(()=>{if(KLIENT){$('app').innerHTML=viewK();return}for(const x of 'ABC')$('v'+x).classList.toggle('on',S.v==x);$('app').innerHTML=S.v=='A'?viewA():S.v=='B'?viewB():viewC()})}
 function live(){
   const c=CH[S.ch];const p=$('pic');if(p)p.innerHTML=pic(c.k,S.v=='A'&&S.mode=='klient');
   const t=$('tip');if(t)t.innerHTML=tip(c.k);const m=$('mon');if(m)m.innerHTML=pic(c.k,true);

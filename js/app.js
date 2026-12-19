@@ -23,6 +23,8 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
+    // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
+    const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
     document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
@@ -43,6 +45,7 @@ const APP = {
     else { v.innerHTML=V.home(); V.homeBind(); }
     const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
     CALLS.bindAll();
+    v.querySelectorAll(".ktabs,.tabs").forEach((e,i)=>{ if(hs[i]) e.scrollLeft=hs[i]; const on=e.querySelector(".on"); if(on){ const a=on.getBoundingClientRect(), q=e.getBoundingClientRect(); if(a.left<q.left) e.scrollLeft-=q.left-a.left+16; else if(a.right>q.right) e.scrollLeft+=a.right-q.right+16; } });
     if(window.FX) FX.after();
   },
 

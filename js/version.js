@@ -1,6 +1,10 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.11", date:"2026-12-19", items:[
+    "Kalkulačky ve stylu finančního plánu a analýzy: barva podle oblasti, pastelová hlavička s ilustrací, výsledky na kartičkách s velkými čísly.",
+    "PDF z kalkulačky pro klienta: A4 ve stylu finančního plánu s logem ProfiFP a tvým kontaktem, podrobné tabulky na další straně.",
+    "Posunutý pruh záložek (kalkulačky, kapitoly analýzy) zůstane po přepnutí na stejném místě."]},
   {v:"3.10.1", date:"2026-12-19", items:["Kurzy a novinky při načítání zase ukazují „Načítám…“ místo blikajících pruhů."]},
   {v:"3.10", date:"2026-12-19", items:[
     "Nový moderní vzhled: barevné pozadí s logem OVB, poloprůhledné karty s barevnou linkou podle sekce, modrý panel OVB a plovoucí lišta na mobilu.",
