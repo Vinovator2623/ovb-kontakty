@@ -283,6 +283,7 @@ function settingsView(open){
     <div class="row" style="margin-top:8px"><button class="btn" id="bkNow">Zálohovat teď</button></div></div></details>`:""}
 
   <h2 style="margin:20px 0 8px">${ic("pencil")} Režim úprav</h2>
+  ${OVBN.settingsSection()}
   ${EXTRA.settingsSection()}
   <details class="sec"><summary>Koho dnes oslovit a servis</summary><div class="in">
     <div class="grid g3"><div><label>„Bez kontaktu“ po (dnech)</label><input type="number" min="14" id="noCD" value="${s.noContactDays||90}"></div>
@@ -378,7 +379,7 @@ function settingsBind(){
     APP.toast("Šifruji…"); try{ await SYNC.e2eEnable(a); APP.toast(SYNC.status==="ok"?"Šifrování zapnuto, data na Disku jsou zašifrovaná":"Zapnuto, nahraje se při další synchronizaci"); }catch(e){ APP.toast("Chyba: "+e.message); } rerender(); });
   b("e2eUnlockBtn",async()=>{ APP.toast("Ověřuji heslo…"); try{ await SYNC.e2eUnlock(document.getElementById("e2eIn").value); APP.toast("Odemčeno"); }catch(e){ APP.toast(/decrypt|operation/i.test(e.message)||e.name==="OperationError"?"Špatné heslo":"Chyba: "+e.message); } rerender(); });
   b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
-  FX.bindSettings(rerender);
+  FX.bindSettings(rerender); OVBN.bindSettings(rerender);
   on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} });
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });

@@ -54,7 +54,7 @@ const LINK_LOGOS=[[/(^|\.)ovb(portal)?\.cz$/,"img/odkazy/ovb.svg"],[/(^|\.)(prof
 function linkLogo(l){ if(l.logo) return l.logo; if(l.noLogo) return ""; let host=""; try{ host=new URL(l.url).hostname.replace(/^www\./,""); }catch(e){} const m=LINK_LOGOS.find(([re])=>re.test(host)); return m? m[1] : ""; }
 /* Přehled: vlastní pořadí a skrytí karet (settings.homeLayout = {order:[], hidden:[]}) */
 const HOME_BLOCKS=[["weekrev","Týden v číslech (pá–ne)",1],["links","Odkazy",1],["week","Dnes a tento týden",1],["close","Uzávěrka a BJ",1],["plan","Plán na dnes",1],["today","Koho dnes oslovit",1],["goals","Cíle měsíce",0],["funK","Proces – klienti",0],["funN","Proces – nábor",0]];
-const SIDE_BLOCKS=[["rates","Kurzy",1],["ideas","Náměty k oslovení",1],["news","Novinky ze světa financí",1]];
+const SIDE_BLOCKS=[["ovb","Z OVB: příležitosti a akce",1],["rates","Kurzy",1],["ideas","Náměty k oslovení",1],["news","Novinky ze světa financí",1]];
 const LAYOUTS={main:[HOME_BLOCKS,"homeLayout"], side:[SIDE_BLOCKS,"sideLayout"]};
 let homeEdit=false;
 function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach((x,i)=>{ if(o.includes(x)) return; const prev=ids.slice(0,i).reverse().find(y=>o.includes(y)); o.splice(prev? o.indexOf(prev)+1 : 0, 0, x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
@@ -115,7 +115,7 @@ function home(){
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <div class="row" style="justify-content:flex-end;margin:-6px 0 8px"><button class="btn small ghost" id="hlEdit">${homeEdit?ic("check")+" Hotovo":ic("settings")+" Upravit rozložení"}</button></div>
   <div class="homegrid"><div class="hmain">${homeLayoutHtml(BL,"main")}</div>
-  <aside class="hside">${homeLayoutHtml(MARKET.blocks(),"side")}</aside></div>
+  <aside class="hside">${homeLayoutHtml(Object.assign(MARKET.blocks(),{ovb:OVBN.block()}),"side")}</aside></div>
 `;
 }
 function homeBind(){
@@ -124,7 +124,7 @@ function homeBind(){
   const save=(kind,order,hidden)=>{ S()[LAYOUTS[kind][1]]={order, hidden:[...hidden]}; STORE.settingsChanged(); APP.render(); };
   document.querySelectorAll("[data-hlmove]").forEach(b=>b.onclick=()=>{ const [kind,id,d]=b.dataset.hlmove.split("|"), {order,hidden}=homeOrder(kind), i=order.indexOf(id), j=i+(+d); if(j<0||j>=order.length) return; [order[i],order[j]]=[order[j],order[i]]; save(kind,order,hidden); });
   document.querySelectorAll("[data-hlhide]").forEach(b=>b.onclick=()=>{ const [kind,id]=b.dataset.hlhide.split("|"), {order,hidden}=homeOrder(kind); hidden.has(id)? hidden.delete(id) : hidden.add(id); save(kind,order,hidden); });
-  MARKET.bind();
+  MARKET.bind(); OVBN.bind();
   const vl=document.getElementById("verLink"); if(vl) vl.onclick=e=>{ e.preventDefault(); APP.showChanges(); };
   const i=document.getElementById("homeSearch"), r=document.getElementById("homeResults");
   i.addEventListener("input",()=>{ const res=searchPeople(i.value); r.classList.toggle("hidden",!i.value); r.innerHTML=res.length? `<div class="list">${res.slice(0,30).map(p=>personRow(p)).join("")}</div>` : `<p class="muted">Nic nenalezeno.</p>`; });
