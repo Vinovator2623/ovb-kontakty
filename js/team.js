@@ -30,7 +30,7 @@ const unwrap=async(raw, h)=>new Uint8Array(await dec(await aes(raw), hex(h)));
 const CR={hex, tohex, b64, unb64, norm, enc, dec, aes, deriveRaw, tagOf, unwrap, rand:n=>crypto.getRandomValues(new Uint8Array(n))};
 
 /* ---- meta a ověření ---- */
-async function getMeta(fresh){ if(meta && !fresh) return meta; let r; try{ r=await fetch(BASE+"meta.json",{cache:"no-cache"}); }catch(e){ throw new Error("meta offline"); } if(!r.ok) throw new Error("meta "+r.status); meta=await r.json(); return meta; }
+async function getMeta(fresh){ if(meta && !fresh) return meta; let r; try{ r=await fetch(BASE+"meta.json?t="+Date.now(),{cache:"no-store"}); }catch(e){ throw new Error("meta offline"); } if(!r.ok) throw new Error("meta "+r.status); meta=await r.json(); return meta; }
 async function check(k){ try{ await dec(k, hex((await getMeta()).check)); return true; }catch(e){ if(e&&e.message&&/meta/.test(e.message)) throw e; return false; } }
 const isOffline=e=>/meta/.test((e&&e.message)||"");
 // Najde v meta záznam pro osobní klíč a odemkne klíč obsahu. Vrací true / důvod neúspěchu.
@@ -53,6 +53,7 @@ async function fromStore(){
   const s=lsGet(LS), k=lsGet(LK); if(!s && !k) return false;
   let m; try{ m=await getMeta(); }catch(e){ if(s){ await useStored(); return true; } return false; } // offline: věříme uloženému klíči
   try{
+    if(m.v!==2 && k){ if(s){ await useStored(); return true; } reason="wait"; return false; } // osobní kódy už běží, jen zastaralá kopie meta
     if(m.v!==2){ const kk=await aes(unb64(s||"")); if(await check(kk)){ key=kk; return true; } lsSet(LS,null); return false; }
     if(!k){ lsSet(LS,null); reason="personal"; return false; } // zařízení se starým společným kódem
     const r=await openWith(unb64(k), m); if(r===true) return true;
@@ -68,14 +69,14 @@ async function tryCode(code){
 }
 
 /* ---- zamykací obrazovka ---- */
-const MSG={personal:"Aplikace teď používá osobní kódy. Požádej svého vedoucího o svůj kód.", paused:"Tvůj přístup je pozastavený. Ozvi se svému vedoucímu.", expired:"Platnost tvého přístupu skončila. Ozvi se svému vedoucímu.", bad:"Neplatný kód"};
+const MSG={wait:"Přístup se právě aktualizuje. Zkus aplikaci za pár minut znovu otevřít, kód zadávat nemusíš.", personal:"Aplikace teď používá osobní kódy. Požádej svého vedoucího o svůj kód.", paused:"Tvůj přístup je pozastavený. Ozvi se svému vedoucímu.", expired:"Platnost tvého přístupu skončila. Ozvi se svému vedoucímu.", bad:"Neplatný kód"};
 function screen(done){
   const L=document.getElementById("lock"); L.classList.remove("hidden");
   const draw=err=>{ const google=window.SYNC && SYNC.configured && SYNC.configured(); L.innerHTML=`<img src="icons/icon-192.png" alt=""><h2>Přístupový kód</h2>
     <p class="small" style="max-width:300px;text-align:center;opacity:.85;margin:0 0 12px">Aplikaci mohou používat jen schválení členové týmu. Svůj kód dostaneš od vedoucího. Zadáváš ho jen jednou.</p>
     <input id="teamCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" style="max-width:260px;text-align:center;font-size:20px;letter-spacing:2px">
     <div class="err">${err||""}</div><button class="btn primary" id="teamGo" style="min-width:200px">Pokračovat</button>
-    ${google?`<button class="btn ghost" id="teamG" style="min-width:200px;margin-top:10px">Už aplikaci používám jinde · přihlásit Googlem</button>`:""}`;
+    ${google?`<button class="btn ghost" id="teamG" style="min-width:200px;margin-top:10px;color:#fff;border:1px solid rgba(255,255,255,.45);background:transparent">Už aplikaci používám jinde · přihlásit Googlem</button>`:""}`;
     const i=L.querySelector("#teamCode"), go=L.querySelector("#teamGo"); setTimeout(()=>i.focus(),50);
     const fin=()=>{ L.innerHTML=""; done(); };
     const sub=async()=>{ if(!norm(i.value)) return; go.disabled=true; go.textContent="Ověřuji…";
@@ -110,7 +111,7 @@ async function viaGoogle(fin, draw){
   }catch(e){ draw(e.message? "Přihlášení se nepovedlo: "+e.message : "Přihlášení se nepovedlo"); }
 }
 
-async function loadContent(){ const r=await fetch(BASE+"content.bin",{cache:"no-cache"}); if(!r.ok) throw new Error("content "+r.status); content=JSON.parse(new TextDecoder().decode(await dec(key, await r.arrayBuffer())));
+async function loadContent(){ const r=await fetch(BASE+"content.bin?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error("content "+r.status); content=JSON.parse(new TextDecoder().decode(await dec(key, await r.arrayBuffer())));
   fkey=content.fk? await aes(unb64(content.fk)) : key; return content; }
 const TEAM={
   // Zavolá done(), až je přístup odemčený (hned, pokud už kód na zařízení je)
