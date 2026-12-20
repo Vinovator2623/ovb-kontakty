@@ -1,11 +1,11 @@
 /* Efekty vzhledu (3.10): pozadí, pozdrav, animace, napočítání čísel, kroužky cílů, konfety, vibrace,
    série dní, odznaky, tažení řádků na mobilu, nabídka tlačítka +, barevné iniciály.
-   Nastavení efektů platí jen pro toto zařízení (localStorage ovbk.fx, vlastní obrázek ovbk.fxImg). */
+   Nastavení efektů je v localStorage ovbk.fx a od 3.14 se přes nastavení (settings.ui) přenese na další zařízení; vlastní obrázek ovbk.fxImg zůstává jen v zařízení. */
 (function(){
 const h=s=>D.esc(s), S=()=>STORE.settings();
 const DEF={anim:1, confetti:1, vibrate:1, bg:"ovb"};
 function cfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem("ovbk.fx")||"{}"); }catch(e){} return Object.assign({},DEF,c); }
-function set(k,v){ const c=cfg(); c[k]=v; try{ localStorage.setItem("ovbk.fx",JSON.stringify(c)); }catch(e){} apply(); }
+function set(k,v){ const c=cfg(); c[k]=v; try{ localStorage.setItem("ovbk.fx",JSON.stringify(c)); }catch(e){} apply(); UIPREF.push(); }
 const reduced=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
 const animOn=()=>cfg().anim && !reduced();
 
@@ -187,5 +187,14 @@ function init(){ apply(); hook(); swipe(); setInterval(()=>{ document.documentEl
   document.addEventListener("click",e=>{ if(e.target.closest("[data-ncdone]")) buzz(); },true); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 
+// Vzhled a efekty na všech vlastních zařízeních: zápis do nastavení, převzetí po synchronizaci
+const ls=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+window.UIPREF={
+  push(){ if(!window.STORE||!STORE.isUnlocked()) return; S().ui={theme:ls("ovbk.theme")||"light", fx:cfg()}; STORE.settingsChanged(); },
+  pull(){ const u=S().ui; if(!u) return; let ch=false;
+    if(u.theme && u.theme!==(ls("ovbk.theme")||"light")){ try{ localStorage.setItem("ovbk.theme",u.theme); }catch(e){} document.documentElement.dataset.theme=u.theme; ch=true; }
+    if(u.fx){ const f=Object.assign({},u.fx); if(f.bg==="own" && !ls("ovbk.fxImg")) f.bg="ovb"; if(JSON.stringify(Object.assign({},DEF,f))!==JSON.stringify(cfg())){ try{ localStorage.setItem("ovbk.fx",JSON.stringify(f)); }catch(e){} apply(); ch=true; } }
+    return ch; }
+};
 window.FX={cfg, greet, ring, streakChip, badgesCard, avatar, fabMenu, after, buzz, celebrate, settingsHtml, bindSettings, vocative};
 })();

@@ -111,6 +111,7 @@ function home(){
   return `
   <div class="row between"><div><h1 style="margin-bottom:2px" class="fxhello">${h(FX.greet())}</h1><div class="row small" style="gap:10px">${FX.streakChip()}<a href="#" id="verLink" class="small muted" style="text-decoration:none">Přehled · verze ${h(VER.VERSION)} · co je nového</a></div></div><div class="row"><a class="btn small" href="#/navod">${ic("help")} Návod</a><a class="btn small" href="#/nastaveni">${ic("settings")} Nastavení</a></div></div>
   <div class="today small">${nd.length?`Dnes má svátek <b>${nd.map(h).join(", ")}</b>`:"Dnes nemá svátek nikdo z kalendáře"}${bdays.filter(e=>e.inDays===0).length?` · <b>${bdays.filter(e=>e.inDays===0).map(e=>h(D.fullName(e.p))+" "+ic(e.kind==="bday"?"cake":"flower")).join(", ")}</b>`:""}</div>
+  ${annCard()}
   <div class="search"><input id="homeSearch" type="search" placeholder="Hledat jméno, telefon, firmu, poznámku…" autocomplete="off"></div>
   <div id="homeResults" class="card hidden" style="margin-bottom:14px"></div>
   <div class="row" style="justify-content:flex-end;margin:-6px 0 8px"><button class="btn small ghost" id="hlEdit">${homeEdit?ic("check")+" Hotovo":ic("settings")+" Upravit rozložení"}</button></div>
@@ -118,8 +119,11 @@ function home(){
   <aside class="hside">${homeLayoutHtml(Object.assign(MARKET.blocks(),{ovb:OVBN.block()}),"side")}</aside></div>
 `;
 }
+function annCard(){ const seen=new Set(S().annSeen||[]), L=(TEAM.inbox()||[]).filter(a=>!seen.has(a.id)); if(!L.length) return "";
+  return L.map(a=>`<section class="card anncard"><div class="row between" style="gap:8px"><b>${ic("megaphone")} ${h(a.title)}</b><button class="btn small ghost" data-annok="${h(a.id)}" title="Přečteno">${ic("check")}</button></div>${a.text?`<div class="small" style="white-space:pre-line;margin-top:4px">${h(a.text)}</div>`:""}<div class="small muted" style="margin-top:4px">${h(D.fmtDate(a.date))}</div></section>`).join(""); }
 function homeBind(){
   EXTRA.bindToday();
+  document.querySelectorAll("[data-annok]").forEach(b=>b.onclick=()=>{ const s=S(); s.annSeen=[...new Set([...(s.annSeen||[]), b.dataset.annok])].slice(-200); STORE.settingsChanged(); APP.render(); });
   const he=document.getElementById("hlEdit"); if(he) he.onclick=()=>{ homeEdit=!homeEdit; APP.render(); };
   const save=(kind,order,hidden)=>{ S()[LAYOUTS[kind][1]]={order, hidden:[...hidden]}; STORE.settingsChanged(); APP.render(); };
   document.querySelectorAll("[data-hlmove]").forEach(b=>b.onclick=()=>{ const [kind,id,d]=b.dataset.hlmove.split("|"), {order,hidden}=homeOrder(kind), i=order.indexOf(id), j=i+(+d); if(j<0||j>=order.length) return; [order[i],order[j]]=[order[j],order[i]]; save(kind,order,hidden); });

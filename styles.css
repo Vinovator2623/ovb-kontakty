@@ -510,3 +510,7 @@ a.item.swr::after{left:-60px;color:#3b82f6}
 .ovbi:last-child{border-bottom:0}
 .ovbi summary{cursor:pointer;list-style:none;line-height:1.35}
 .ovbi summary::-webkit-details-marker{display:none}
+
+/* 3.14 Správa týmu, oznámení */
+.adm-u .t{flex:1 1 0}
+.anncard{border-left:4px solid var(--accent);margin-bottom:12px}

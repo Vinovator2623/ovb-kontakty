@@ -1,6 +1,13 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.14", date:"2026-12-20", items:[
+    "Osobní kódy: každý má svůj vlastní přístupový kód. Společný týmový kód přestal platit, nový kód ti dá tvůj vedoucí.",
+    "Další zařízení: na zamykací obrazovce ťukni na „Už aplikaci používám jinde · přihlásit Googlem“. Přístup, nastavení i vzhled se přenesou samy, kód podruhé zadávat nemusíš.",
+    "Barevný režim a efekty se teď přenášejí na všechna tvoje zařízení (vlastní obrázek pozadí zůstává jen v zařízení).",
+    "Oznámení od vedoucího se zobrazí nahoře na Přehledu, ťuknutím na fajfku ho skryješ.",
+    "Zprávy z OVB (příležitosti a akce) teď vidí celý tým, nic se nenastavuje.",
+    "Pro vedoucího: Nastavení → Správa týmu (uživatelé, osobní kódy, pozastavení, platnost, poznámky, oznámení pro vybrané lidi)."]},
   {v:"3.13", date:"2026-12-20", items:[
     "Nová karta Z OVB: tržní příležitosti, akce a eventy a novinky z Finreportu. Na GitHubu jsou zašifrované, přečte je jen tvoje aplikace.",
     "Nastavení → Zprávy z OVB: vytvoření klíče a zkopírování veřejného klíče."]},

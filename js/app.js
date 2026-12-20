@@ -25,7 +25,7 @@ const APP = {
     const r=parts[0]||"home", v=$("#view");
     // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
     const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","admin","dokumenty","namitky","kalkulacky","partneri"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -41,6 +41,7 @@ const APP = {
     else if(r==="dokumenty"){ v.innerHTML=DOCS.view(parts[1]); DOCS.bind(parts[1]); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
+    else if(r==="admin"){ v.innerHTML=ADMIN.view(); ADMIN.bind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
     else { v.innerHTML=V.home(); V.homeBind(); }
     const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
@@ -257,7 +258,7 @@ function settingsView(open){
     <button class="btn ${SYNC.orphanCount()?"primary":""}" id="repairSt">Obnovit fáze ze starší verze</button></div></details>`:""}
 
   <details class="sec"><summary>Vzhled</summary><div class="in">
-    <label>Barevný režim (platí pro toto zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
+    <label>Barevný režim (přenese se i na tvoje další zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
   ${FX.settingsHtml()}
   </div></details>
 
@@ -283,6 +284,7 @@ function settingsView(open){
     <div class="row" style="margin-top:8px"><button class="btn" id="bkNow">Zálohovat teď</button></div></div></details>`:""}
 
   <h2 style="margin:20px 0 8px">${ic("pencil")} Režim úprav</h2>
+  ${ADMIN.settingsLink()}
   ${OVBN.settingsSection()}
   ${EXTRA.settingsSection()}
   <details class="sec"><summary>Koho dnes oslovit a servis</summary><div class="in">
@@ -380,7 +382,7 @@ function settingsBind(){
   b("e2eUnlockBtn",async()=>{ APP.toast("Ověřuji heslo…"); try{ await SYNC.e2eUnlock(document.getElementById("e2eIn").value); APP.toast("Odemčeno"); }catch(e){ APP.toast(/decrypt|operation/i.test(e.message)||e.name==="OperationError"?"Špatné heslo":"Chyba: "+e.message); } rerender(); });
   b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
   FX.bindSettings(rerender); OVBN.bindSettings(rerender);
-  on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} });
+  on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} UIPREF.push(); });
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
   on("#remDays","change",e=>{ s.remindDays=Math.max(0,+e.value||0); sv(); });
@@ -520,6 +522,7 @@ async function start(){
     else if(STORE.isUnlocked()){ if(Date.now()-hiddenAt > (S().lockMinutes||5)*60000 && hiddenAt) lock(); else SYNC.sync(); }
   });
   window.addEventListener("online",()=>SYNC.sync());
+  SYNC.onStatus(st=>{ if((st==="ok"||st==="needkey") && STORE.isUnlocked()){ TEAM.afterSync(); if(st==="ok") UIPREF.pull(); } });
   let repairTried=false;
   SYNC.onStatus(async st=>{ if(st==="ok" && !repairTried && STORE.isUnlocked() && SYNC.orphanCount()>0){ repairTried=true;
     try{ const r=await SYNC.repairStages(); if(r.fixed) APP.toast(`Obnovil jsem fáze u ${r.fixed} přiřazení`); APP.refresh(); }catch(e){ repairTried=false; } } });

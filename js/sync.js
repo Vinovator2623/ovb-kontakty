@@ -375,6 +375,17 @@ const SYNC = {
     STORE.state.sync.e2e={enabled:true, changedAt:D.now(), salt:file.salt, iter:file.iter, key};
     await STORE.persist(); return this.sync();
   },
+  // Nové zařízení (zamykací obrazovka): přihlásit Googlem a přečíst nastavení z Disku, bez zápisu a bez lokálních dat
+  async peekRemote(){
+    await G.request();
+    const q=encodeURIComponent(`appProperties has { key='ovbk' and value='data' } and trashed=false`);
+    const l=await api(`${DRIVE}/files?q=${q}&fields=files(id)&orderBy=modifiedTime desc&spaces=drive`);
+    const id=l.files&&l.files[0]&&l.files[0].id; if(!id) return null;
+    localStorage.setItem(LS_FILE,id);
+    const t=await (await api(`${DRIVE}/files/${id}?alt=media`,null,true)).text(); let o=null; try{ o=t? JSON.parse(t) : null; }catch(e){ return null; }
+    if(o && o.ovbkEncrypted) return {encrypted:true, open:async pass=>(await decryptPayload(o, await deriveRaw(pass, o.salt, o.iter))).settings||{}};
+    return o? {settings:o.settings||{}} : null;
+  },
   async e2eDisable(){ STORE.state.sync.e2e=Object.assign({}, STORE.state.sync.e2e, {enabled:false, changedAt:D.now()}); await STORE.persist(); return this.sync(); },
   // Po vypršení přihlášení: první ťuknutí kamkoli v aplikaci ho obnoví (okno Google se mihne a zavře)
   async tapRefresh(){ try{ await G.request(); await this.sync(); }catch(e){ lastError=e.message; setStatus("needtap"); } }

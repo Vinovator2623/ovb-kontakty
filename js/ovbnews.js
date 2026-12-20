@@ -14,10 +14,13 @@ async function genKey(){
   const priv=await crypto.subtle.exportKey("jwk",k.privateKey), pub=await crypto.subtle.exportKey("jwk",k.publicKey);
   S().ovbKey={priv, pub:{kty:pub.kty, n:pub.n, e:pub.e, alg:pub.alg}, created:D.now()}; STORE.settingsChanged();
 }
+// Klíče: od 3.14 týmové (v týmovém obsahu, dostane je každý aktivní člen), jinak vlastní z nastavení
+async function teamKeys(){ try{ const c=window.TEAM && (TEAM.content() || await TEAM.ready()); return (c && c.newsKeys)||[]; }catch(e){ return []; } }
 async function decrypt(blob){
-  const key=S().ovbKey; if(!key) throw new Error("nokey");
-  const priv=await crypto.subtle.importKey("jwk", key.priv, ALG, false, ["decrypt"]);
-  const raw=await crypto.subtle.decrypt({name:"RSA-OAEP"}, priv, ub64(blob.ek));
+  const keys=[...(await teamKeys()), ...(S().ovbKey? [S().ovbKey.priv] : [])]; if(!keys.length) throw new Error("nokey");
+  let raw=null;
+  for(const jwk of keys){ try{ const priv=await crypto.subtle.importKey("jwk", jwk, ALG, false, ["decrypt"]); raw=await crypto.subtle.decrypt({name:"RSA-OAEP"}, priv, ub64(blob.ek)); break; }catch(e){} }
+  if(!raw) throw new Error("badkey");
   const aes=await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   const pt=await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64(blob.iv)}, aes, ub64(blob.ct));
   return JSON.parse(new TextDecoder().decode(pt));
@@ -30,7 +33,7 @@ async function load(){
 }
 const visible=items=>{ const t=D.today(); return (items||[]).filter(x=>!(x.until && x.until<t) && !(x.type==="akce" && x.date && (x.dateTo||x.date)<t)); };
 function listHtml(d){
-  if(err==="nokey") return `<p class="small muted">Zprávy jsou šifrované. Nastav klíč v <a href="#/nastaveni">Nastavení → Zprávy z OVB</a>.</p>`;
+  if(err==="nokey") return `<p class="small muted">Zprávy jsou šifrované. Odemknou se, jakmile správce zapne osobní kódy.</p>`;
   if(err==="badkey") return `<p class="small muted">Zprávy nejdou odemknout tímhle klíčem. Zkontroluj Nastavení → Zprávy z OVB.</p>`;
   const L=visible(d&&d.items); if(!L.length) return `<p class="small muted">Zatím nic nového.</p>`;
   return Object.keys(TYPES).map(t=>{ const xs=L.filter(x=>x.type===t).sort((a,b)=>t==="akce"? String(a.date||"").localeCompare(String(b.date||"")) : String(b.added||"").localeCompare(String(a.added||"")));
@@ -41,6 +44,7 @@ function block(){ return `<section class="card side-card"><h2>Z OVB: příležit
 function bind(){ load().then(d=>{ cache=d; err=""; }).catch(e=>{ err=e.message; cache={items:[]}; }).then(()=>{ const el=document.getElementById("ovbn"); if(el) el.innerHTML=listHtml(cache); }); }
 
 function settingsSection(){ const k=S().ovbKey;
+  if(window.TEAM && TEAM.personal && TEAM.personal()) return `<details class="sec"><summary>Zprávy z OVB (šifrované)</summary><div class="in"><p class="small">Tržní příležitosti a akce z Finreportu jsou šifrované pro celý tým. Klíč k nim máš díky svému osobnímu kódu, nic nastavovat nemusíš.</p></div></details>`;
   return `<details class="sec"><summary>Zprávy z OVB (šifrované)</summary><div class="in">
     <p class="small">Tržní příležitosti a akce z Finreportu jsou na GitHubu zašifrované. Přečíst je umí jen aplikace s tvým klíčem. Klíč se uloží do nastavení a přes Google Disk se přenese na tvoje další zařízení.</p>
     ${k? `<p class="small">${ic("check-circle")} Klíč je nastavený (${h(D.fmtDate(String(k.created||"").slice(0,10)))}).</p>

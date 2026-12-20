@@ -70,7 +70,8 @@ function navod(){
     <li><b>${ic("download")} PDF</b> u každé kalkulačky otevře tisk. Zvol <b>Uložit jako PDF</b> a pošli výpočet klientovi.</li>
     <li>Dávky (nemocenská, nezaměstnanost, důchod) mají parametry pro rok 2026 a každý rok v lednu se aktualizují. Výsledky jsou orientační.</li></ul>`)}
   ${S("dokumenty","Dokumenty, Partneři a přístupový kód",`<ul>
-    <li>Při prvním spuštění na novém zařízení aplikace chce <b>přístupový kód</b> týmu. Dá ti ho vedoucí. Zadáváš ho jen jednou, pak už jen PIN.</li>
+    <li>Při prvním spuštění aplikace chce tvůj <b>osobní přístupový kód</b>. Dá ti ho vedoucí. Zadáváš ho jen jednou, pak už jen PIN.</li>
+    <li>Na <b>dalším zařízení</b> kód zadávat nemusíš: ťukni na „Už aplikaci používám jinde · přihlásit Googlem“ a přihlas se stejným Google účtem. Přenese se přístup, nastavení i vzhled. Když máš zapnuté šifrování dat na Disku, aplikace se zeptá na šifrovací heslo.</li>
     <li>V menu <b>Dokumenty</b> jsou podklady ke schůzkám podle typu schůzky. Klikni pro náhled, ${ic("download")} stáhne originál (Word, PowerPoint, PDF).</li>
     <li>V menu <b>Partneři</b> jsou loga, informace o společnostech a jejich dokumenty (produktové listy, podmínky, školení).</li>
     <li><b>+ Přidat dokument</b> nahraje tvůj soubor na tvůj Google Disk (složka aplikace / Dokumenty), nebo uloží odkaz. Vidíš ho jen ty, na všech svých zařízeních. Jde to i u partnera.</li>
