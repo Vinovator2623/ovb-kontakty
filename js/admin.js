@@ -104,7 +104,7 @@ function view(){
   const T=[["lide","Uživatelé"],["ozn","Oznámení"],["nast","Nastavení"]];
   return `<div class="row between"><h1>Správa týmu</h1><a class="btn small ghost" href="#/nastaveni">Zpět</a></div>
   <p class="small muted" style="margin-top:-6px">Vidíš jen jména, Google účty a kódy. Do dat uživatelů nevidíš.</p>
-  ${adm.boot?`<div class="card" style="border-left:4px solid var(--warn,#d9822b)"><b>Osobní kódy zatím nejsou zapnuté.</b><p class="small">Přidej uživatele a pak ťukni na <b>Uložit a zveřejnit</b>. Tím se zapnou osobní kódy a společný kód přestane platit. Lidé, které nepřidáš, se do aplikace nedostanou.</p></div>`:""}
+  ${adm.boot?`<div class="card" style="border-left:4px solid var(--warn,#d9822b)"><b>Osobní kódy zatím nejsou zapnuté.</b> <span class="small muted">(Jen pro vedoucího týmu, bez jeho GitHub tokenu se nic neuloží.)</span><p class="small">Přidej uživatele a pak ťukni na <b>Uložit a zveřejnit</b>. Tím se zapnou osobní kódy a společný kód přestane platit. Lidé, které nepřidáš, se do aplikace nedostanou.</p></div>`:""}
   <div class="tabs" style="margin:8px 0">${T.map(([k,n])=>`<button class="${tab===k?"on":""}" data-atab="${k}">${n}</button>`).join("")}</div>
   ${tab==="lide"? `<div class="card list" style="padding:4px 12px">${adm.users.map(userRow).join("")||`<p class="muted small">Zatím nikdo.</p>`}</div><button class="btn" id="admAdd" style="margin-top:8px">${ic("plus")} Přidat uživatele</button>`
   : tab==="ozn"? `<p class="small muted">Oznámení uvidí vybraní lidé na Přehledu. Dorazí po zveřejnění.</p><div class="card list" style="padding:4px 12px">${(adm.ann||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(annRow).join("")||`<p class="muted small">Žádná oznámení.</p>`}</div><button class="btn" id="annAdd" style="margin-top:8px">${ic("plus")} Nové oznámení</button>`
@@ -177,8 +177,8 @@ function bind(){
     catch(e){ busy=""; APP.toast("Nepovedlo se: "+e.message); }
     APP.render(); });
 }
-// Odkaz v Nastavení: správce, nebo (před zapnutím osobních kódů) ten, kdo má uložený GitHub token
-function settingsLink(){ if(!(TEAM.isAdmin() || window.PREVIEW || (!TEAM.personal() && (tok() || S().ovbKey)))) return "";
+// Odkaz v Nastavení: správce; před zapnutím osobních kódů ho vidí každý (bez GitHub tokenu vedoucího se ale nic uložit nedá)
+function settingsLink(){ if(!(TEAM.isAdmin() || window.PREVIEW || !TEAM.personal())) return "";
   return `<a class="btn" href="#/admin" style="display:flex;justify-content:center;gap:8px;margin:10px 0">${ic("users")} Správa týmu</a>`; }
 window.ADMIN={view, bind, settingsLink, _publish:publish, _load:load, _state:()=>adm, newCode};
 })();
