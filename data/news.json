@@ -1,6 +1,18 @@
 {
-"updated": "2026-12-21T15:43:14+00:00",
+"updated": "2026-12-21T23:05:55+00:00",
 "items": [
+{
+"t": "Sousedé bránili průjezdu přes svůj pozemek. U soudu rozhodl zápis v katastru",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/sousede-branili-prujezdu-pres-svuj-pozemek-u-soudu-rozhodl-zapis-v-katastru/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-21"
+},
+{
+"t": "Česká skupina DRFG přebírá v Polsku nemovitosti za 1,2 miliardy korun. Mezi nájemci je vlastník Biedronky i Kärcher",
+"src": "E15",
+"url": "https://www.e15.cz/tiskove-zpravy/ceska-skupina-drfg-prebira-v-polsku-nemovitosti-za-1-2-miliardy-korun-mezi-najemci-je-vlastnik-biedronky-i-karcher-1438328",
+"d": "2026-12-21"
+},
 {
 "t": "Regulace cen benzinu a nafty skončí s rokem 2026, oznámila Schillerová",
 "src": "Peníze.cz",
@@ -8,7 +20,7 @@
 "d": "2026-12-21"
 },
 {
-"t": "Zálohy OSVČ i paušální daň od roku 2027 rostou. Kdo musí v lednu měnit trvalý příkaz?",
+"t": "Zálohy OSVČ i paušální daň od roku 2027 rostou. Kdo musí v lednu měnit trvalý příkaz?",
 "src": "E15",
 "url": "https://www.e15.cz/finexpert/danove-priznani/zalohy-osvc-i-pausalni-dan-od-roku-2027-rostou-kdo-musi-v-lednu-menit-trvaly-prikaz-1438285",
 "d": "2026-12-21"
@@ -44,18 +56,6 @@
 "d": "2026-12-21"
 },
 {
-"t": "Kdy mají americké burzy v roce 2026 zavřeno? Přehled svátků a obchodních hodin",
-"src": "E15",
-"url": "https://www.e15.cz/statni-svatky-usa-burza-oteviraci-doba",
-"d": "2026-12-21"
-},
-{
-"t": "AI agenti se vymkli kontrole a chystali svatbu. Vstup OpenAI na burzu se komplikuje",
-"src": "E15",
-"url": "https://www.e15.cz/nazory-a-analyzy/ai-agenti-se-vymkli-kontrole-a-chystali-svatbu-vstup-openai-na-burzu-se-komplikuje-1438301",
-"d": "2026-12-21"
-},
-{
 "t": "Platby za jistič porostou. Neplatíte zbytečně moc?",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/bydleni/501716-platby-za-jistic-porostou-neplatite-zbytecne-moc",
@@ -83,18 +83,6 @@
 "t": "Před 35 lety vláda zastropovala ceny kaprů",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/domaci/pred-35-lety-vlada-zastropovala-ceny-kapru-380633",
-"d": "2026-12-20"
-},
-{
-"t": "Uzbeckou ekonomiku táhne zlato. Těžba má během čtyř let vzrůst o třetinu",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/uzbeckou-ekonomiku-tahne-zlato-tezba-ma-behem-ctyr-let-vzrust-o-tretinu.A261217_150705_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-20"
-},
-{
-"t": "Česko má přes 260 tisíc investičních bytů. Na trhu sílí vliv realitních influencerů",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/pocet-investicnich-bytu-cr-flat-zone.A261216_164715_ekonomika_rie#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-20"
 },
 {
@@ -170,15 +158,21 @@
 "d": "2026-12-15"
 },
 {
-"t": "Velký přehled změn v roce 2027: Vyšší odvody, nová pravidla pro důchody i více peněz z dohod bez zdanění",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/velky-prehled-zmen-v-roce-2027-vyssi-odvody-nova-pravidla-pro-duchody-i-vice-penez-na-dohody/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-14"
-},
-{
 "t": "Na budoucích eurobankovkách budou motivy ptáků a řek",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/svet/na-budoucich-eurobankovkach-budou-motivy-ptaku-a-rek-380477",
+"d": "2026-12-14"
+},
+{
+"t": "Nových hypoték v listopadu ubylo, průměrná splátka přesáhla 27 tisíc",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/ekonomika/novych-hypotek-v-listopadu-ubylo-prumerna-splatka-presahla-27-tisic-380468",
+"d": "2026-12-14"
+},
+{
+"t": "Putin chce změnit zákon a udržet si „velmi cennou“ šéfku centrální banky",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/svet/putin-chce-zmenit-zakon-a-udrzet-si-velmi-cennou-sefku-centralni-banky-380395",
 "d": "2026-12-14"
 }
 ]
