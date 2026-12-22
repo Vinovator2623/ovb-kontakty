@@ -428,5 +428,5 @@ function bind(){
   v.querySelector("#nvDemo").onclick=()=>{ const n=demo(); rer(); APP.toast(n? (Object.values(sel).some(Boolean)? "Vyplněno testovacími údaji" : "Vyplněn jen základ – zaškrtni produkty a dej Test znovu") : "Všechno už je vyplněné"); };
   counts(v);
 }
-window.NAVRH={view, bind, wipe, filled, _demo:demo, _text:text, _doc:docPlan, _docSimple:docSimple};
+window.NAVRH={_S:SECTIONS, _G:GROUPS, view, bind, wipe, filled, _demo:demo, _text:text, _doc:docPlan, _docSimple:docSimple};
 })();

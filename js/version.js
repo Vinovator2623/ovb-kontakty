@@ -1,6 +1,12 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.15", date:"2026-12-22", items:[
+    "Nová stránka Podklady k návrhu (v menu i ve Více): zaškrtneš produkty (pojištění, úvěry, investice a penze) a ukážou se jen otázky, které pro návrh potřebuješ zjistit od klienta.",
+    "Nic se neukládá: vyplněné údaje drží jen otevřená stránka. Ven je dostaneš přes PDF (barevné nebo jednoduché) nebo tlačítkem Kopírovat.",
+    "Výběry ze seznamu s možností „jiné“ a upřesněním, částky u dalších příjmů a výdajů po položkách. Aplikace sama sečte příjmy, výdaje a kolik zbývá.",
+    "V PDF je uvedeno, kdo podklady zpracoval (z tvého profilu).",
+    "Tlačítko Test předvyplní zvolené oblasti smyšlenými údaji, ať si můžeš formulář a PDF vyzkoušet."]},
   {v:"3.14", date:"2026-12-20", items:[
     "Osobní kódy: každý má svůj vlastní přístupový kód. Společný týmový kód přestal platit, nový kód ti dá tvůj vedoucí.",
     "Další zařízení: na zamykací obrazovce ťukni na „Už aplikaci používám jinde · přihlásit Googlem“. Přístup, nastavení i vzhled se přenesou samy, kód podruhé zadávat nemusíš.",

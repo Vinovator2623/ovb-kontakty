@@ -63,6 +63,10 @@ function navod(){
     <li><b>Zapracování</b> nového spolupracovníka: zaškrtávací seznam na jeho kartě, kroky upravíš v Nastavení.</li>
     <li><b>Hypotéka</b>: vyplň konec fixace, aplikace ti včas připomene refixaci. <b>Mezery v krytí</b> ukážou, co klientovi chybí.</li>
     <li><b>${ic("note")} Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
+  ${S("navrh","Podklady k návrhu",`<ul>
+    <li>V menu <b>Podklady k návrhu</b> (na mobilu Více) zaškrtneš produkty a ukážou se jen otázky, které pro návrh potřebuješ zjistit.</li>
+    <li><b>Nic se neukládá.</b> Údaje drží jen otevřená stránka, po zavření aplikace nebo <b>Vymazat</b> zmizí. Ven je dostaneš přes <b>PDF</b> (barevné nebo jednoduché) nebo <b>Kopírovat</b>.</li>
+    <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
