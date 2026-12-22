@@ -66,7 +66,8 @@ function navod(){
   ${S("navrh","Podklady k návrhu",`<ul>
     <li>V menu <b>Podklady k návrhu</b> (na mobilu Více) zaškrtneš produkty a ukážou se jen otázky, které pro návrh potřebuješ zjistit.</li>
     <li><b>Nic se neukládá.</b> Údaje drží jen otevřená stránka, po zavření aplikace nebo <b>Vymazat</b> zmizí. Ven je dostaneš přes <b>PDF</b> (barevné nebo jednoduché) nebo <b>Kopírovat</b>.</li>
-    <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li></ul>`)}
+    <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li>
+    <li><b>Prázdné otázky</b>: vybereš oblasti a stáhneš prázdný formulář k tisku, nebo si otázky zkopíruješ jako text do e-mailu či WhatsAppu. Vlastní šablony zprávy si uložíš tlačítkem <b>Uložit jako šablonu</b>, místo <b>{otázky}</b> se doplní otázky.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
     <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>

@@ -1,6 +1,11 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.17", date:"2026-12-23", items:[
+    "Podklady k návrhu → Prázdné otázky: vybereš oblasti a stáhneš prázdný formulář k tisku (PDF přehledný nebo jednoduchý, každá oblast na vlastním listu).",
+    "Text pro e-mail / WhatsApp: jen otázky vybraných oblastí, můžeš je upravit a zkopírovat.",
+    "Vlastní šablony zpráv: ulož si vlastní text (třeba tykání) a místo {otázky} se doplní otázky. Šablony se ukládají, proto do nich nepiš údaje klienta.",
+    "Opraveno: dlouhý kontakt „Zpracoval“ už v PDF nepřesahuje hlavičku a texty jsou čitelné v tmavém režimu."]},
   {v:"3.16", date:"2026-12-22", items:[
     "Nová kalkulačka Bonita (Hypotéka → Bonita): spočítá LTV, DTI, DSTI a rozpočet domácnosti podle pravidel a doporučení ČNB, nejvyšší úvěr v mezích a potřebný příjem.",
     "Kalkulačky mají přehlednější částky: hlavní výsledky velké nahoře, zbytek v řádcích. U DPS a DIP je rozdělené, co platíš, co přidá stát a co vydělá výnos.",
