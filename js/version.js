@@ -1,6 +1,12 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.16", date:"2026-12-22", items:[
+    "Nová kalkulačka Bonita (Hypotéka → Bonita): spočítá LTV, DTI, DSTI a rozpočet domácnosti podle pravidel a doporučení ČNB, nejvyšší úvěr v mezích a potřebný příjem.",
+    "Kalkulačky mají přehlednější částky: hlavní výsledky velké nahoře, zbytek v řádcích. U DPS a DIP je rozdělené, co platíš, co přidá stát a co vydělá výnos.",
+    "Otazník u odborných pojmů a zkratek: po kliknutí vyjede rámeček s vysvětlením. V PDF se nezobrazuje.",
+    "Tlačítko Upravit pořadí: karty kalkulaček si seřadíš podle sebe, první se otevírá jako výchozí.",
+    "Noví uživatelé mají obecné základní kategorie „Odkud lidi znám“. Tvoje stávající kategorie se nemění."]},
   {v:"3.15", date:"2026-12-22", items:[
     "Nová stránka Podklady k návrhu (v menu i ve Více): zaškrtneš produkty (pojištění, úvěry, investice a penze) a ukážou se jen otázky, které pro návrh potřebuješ zjistit od klienta.",
     "Nic se neukládá: vyplněné údaje drží jen otevřená stránka. Ven je dostaneš přes PDF (barevné nebo jednoduché) nebo tlačítkem Kopírovat.",

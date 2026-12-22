@@ -60,7 +60,7 @@ function defaultSettings(){
       ]}
     },
     decisions: ["CHCE","MOŽNÁ","ZATÍM NE","NECHCE"],
-    categories: ["Škola","ČVUT","Kolej","Intr","Střední","Základka","Přátelé","Známý","Rodina","Doporučení","Klient","Práce","Osobní"],
+    categories: ["Rodina","Přátelé","Škola","Práce","Známý","Doporučení","Klient","Ostatní"],
     statuses: ["student","zaměstnanec","OSVČ","učitel","důchodce","rodičovská","nezaměstnaný"],
     tags: ["klidný","sympaťák","aktivní","živý","mrtvý","tichý","drbna","menší drbna"],
     products: ["Životní / rizikové pojištění","Dlouhodobá péče","Majetek (domácnost, nemovitost)","Odpovědnost","POV + havarijní (auto)","DPS (penzijko)","DIP","Investice","Stavební spoření","Hypotéka","Úvěr / refinancování"],

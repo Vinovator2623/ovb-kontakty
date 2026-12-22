@@ -69,8 +69,10 @@ function navod(){
     <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
+    <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>
+    <li><b>Otazník</b> u pojmu ukáže krátké vysvětlení.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
-    <li>Hypotéka má podkarty: <b>Rozjetá hypotéka</b> (kolik zbývá, kdy splatíš, refixace, mimořádná splátka) a <b>Hypotéka + investice</b> (mimořádné splátky proti investování).</li>
+    <li>Hypotéka má podkarty: <b>Bonita</b> (jestli úvěr vyhoví pravidlům a doporučením ČNB), <b>Rozjetá hypotéka</b> (kolik zbývá, kdy splatíš, refixace, mimořádná splátka) a <b>Hypotéka + investice</b> (mimořádné splátky proti investování).</li>
     <li><b>${ic("download")} PDF</b> u každé kalkulačky otevře tisk. Zvol <b>Uložit jako PDF</b> a pošli výpočet klientovi.</li>
     <li>Dávky (nemocenská, nezaměstnanost, důchod) mají parametry pro rok 2026 a každý rok v lednu se aktualizují. Výsledky jsou orientační.</li></ul>`)}
   ${S("dokumenty","Dokumenty, Partneři a přístupový kód",`<ul>
