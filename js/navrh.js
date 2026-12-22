@@ -243,10 +243,13 @@ function bind(){
   v.querySelectorAll("[data-nf]").forEach(e=>{ const up=()=>{ val[e.dataset.nf]=e.value; counts(v); }; e.addEventListener("input",up); e.addEventListener("change",up); });
   v.querySelectorAll("[data-ny]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const id=g.dataset.ny, on=val[id]===b.dataset.yv; val[id]=on?"":b.dataset.yv; g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",!on&&x===b)); counts(v); }));
   v.querySelectorAll("[data-nm]").forEach(c=>c.onchange=()=>{ const id=c.dataset.nm; val[id]=[...v.querySelectorAll(`[data-nm="${id}"]:checked`)].map(x=>x.value); counts(v); });
-  v.querySelector("#nvWipe").onclick=()=>{ if(!filled() && !Object.values(sel).some(Boolean)) return; if(confirm("Vymazat všechno vyplněné?")){ wipe(); APP.render(); window.scrollTo(0,0); APP.toast("Vymazáno"); } };
+  v.querySelector("#nvWipe").onclick=()=>{ if(!filled() && !Object.values(sel).some(Boolean)) return;
+    APP.modal(`<h2>Vymazat formulář?</h2><p class="muted">Všechno vyplněné zmizí. Vrátit to nejde.</p><div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="nvN">Zpět</button><button class="btn danger" id="nvY">Vymazat</button></div>`, c=>{
+      c.querySelector("#nvN").onclick=APP.close;
+      c.querySelector("#nvY").onclick=()=>{ APP.close(); wipe(); APP.render(); window.scrollTo(0,0); APP.toast("Vymazáno"); }; }); };
   v.querySelector("#nvCopy").onclick=async()=>{ if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; } try{ await navigator.clipboard.writeText(text()); APP.toast("Zkopírováno – vlož, kam potřebuješ"); }catch(e){ APP.toast("Kopírování se nepovedlo"); } };
   v.querySelector("#nvPdf").onclick=pdf;
   counts(v);
 }
-window.NAVRH={view, bind, wipe, filled, _text:text};
+window.NAVRH={view, bind, wipe, filled, _text:text, _doc:printDoc};
 })();
