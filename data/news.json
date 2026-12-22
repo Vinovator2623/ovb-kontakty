@@ -1,40 +1,142 @@
 {
-"updated": "2026-12-20T20:09:18+00:00",
+"updated": "2026-12-22T19:26:21+00:00",
 "items": [
+{
+"t": "Creditas má znovu problémy, bankovnictví je nedostupné",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/mobilni-bankovnictvi/501882-creditas-ma-znovu-problemy-bankovnictvi-je-nedostupne",
+"d": "2026-12-22"
+},
+{
+"t": "Z české banky záhadně zmizely miliony, stopy vedou do ciziny",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/bezne-ucty/501872-z-ceske-banky-zahadne-odtekly-miliony-stopy-vedou-do-ciziny",
+"d": "2026-12-22"
+},
+{
+"t": "Český e-shop čelil útoku hackerů. Unikla jména, adresy i čísla bankovních účtů",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/banky-a-ucty/velky-cesky-e-shop-celil-utoku-hackeru-unikla-jmena-adresy-i-cisla-bankovnich-uctu-1438365",
+"d": "2026-12-22"
+},
+{
+"t": "Zisky z investic už neutajíte. Finanční úřady mají nově data i o kryptoměnách",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/dan-z-prijmu-fyzickych-osob/501866-zisky-z-investic-uz-neutajite-financni-urady-maji-nove-data-i-o-kryptomenach",
+"d": "2026-12-22"
+},
+{
+"t": "Hackerský útok na banku. Lidem zmizelo z účtů 12 milionů",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/finance-a-bankovnictvi/hackersky-utok-na-fio-banku-lidem-zmizelo-z-uctu-12-milionu-1438362",
+"d": "2026-12-22"
+},
+{
+"t": "Víc za benzin a naftu neplaťte. Stropy cen pohonných hmot na 23. prosince",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doprava/501865-vic-za-benzin-a-naftu-nedavejte-stropy-cen-pohonnych-hmot-na-stredu-23-prosince",
+"d": "2026-12-22"
+},
+{
+"t": "Superdávka na bydlení se zvýší. V těchto městech si lidé polepší nejvíc",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/superdavka-na-bydleni-se-zvysi-v-techto-mestech-si-lide-polepsi-nejvic.A261222_083222_ekonomika_pzak#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-22"
+},
+{
+"t": "Brusel poslal Ukrajině dalších 245 miliard korun. Většina peněz půjde na obranu",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/obrana-a-zbrojni-prumysl/brusel-poslal-ukrajine-dalsich-245-miliard-korun-vetsina-penez-pujde-na-obranu-1438357",
+"d": "2026-12-22"
+},
+{
+"t": "Více než čtvrtina Čechů nadělí pod stromeček hotovost",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/spotrebitel/501858-vice-nez-ctvrtina-cechu-nadeli-pod-stromecek-hotovost",
+"d": "2026-12-22"
+},
+{
+"t": "Technologické akcie se odrážejí ode dna, Anthropic vstupuje do elitní stovky a Německo láká český kapitál",
+"src": "E15",
+"url": "https://www.e15.cz/investicni-newsletter/technologicke-akcie-se-odrazeji-ode-dna-anthropic-vstupuje-do-elitni-stovky-a-nemecko-laka-cesky-kapital-1438340",
+"d": "2026-12-22"
+},
+{
+"t": "Brusel schválil financování nových bloků v Dukovanech, stát firmě půjčí",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/brusel-schvalil-financovani-dukovan-cesko-tak-splnilo-jednu-z-klicovych-podminek.A261222_120823_ekonomika_hyk#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-22"
+},
+{
+"t": "Santa Elon. Musk rozdává dětem v USA akcie SpaceX za miliardy dolarů",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/musk-a-spacex-rozdavaji-akcie-milionum-americkych-deti.A261222_111808_eko-zahranicni_ijan#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-22"
+},
+{
+"t": "Musk rozdává americkým dětem akcie SpaceX za miliardy dolarů. Rodiče ale musejí udělat jeden krok",
+"src": "E15",
+"url": "https://www.e15.cz/zahranicni/musk-rozdava-americkym-detem-akcie-spacex-za-miliardy-dolaru-rodice-ale-museji-udelat-jeden-krok-1438346",
+"d": "2026-12-22"
+},
+{
+"t": "Kvůli problémům s výplatou dávek končí šéf Úřadu práce ČR",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501833-kvuli-problemum-s-vyplatou-davek-konci-sef-uradu-prace-cr",
+"d": "2026-12-22"
+},
+{
+"t": "Nestíháme to kontrolovat. Brusel navrhuje další poplatek za zásilky z Číny",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/nestihame-to-kontrolovat-brusel-navrhuje-dalsi-poplatek-za-zasilky-z-ciny/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-22"
+},
+{
+"t": "Superdávka mění pravidla. Kdo dostane víc na bydlení?",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/501813-superdavka-normativy-bydleni-2027",
+"d": "2026-12-22"
+},
+{
+"t": "Co si jako žena přát od Ježíška? Řekněte si o peníze",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/investice/501735-co-si-jako-zena-prat-od-jeziska-darek-co-nestoji-moc-a-dlouho-vydrzi",
+"d": "2026-12-22"
+},
+{
+"t": "Daňové úlevy i tisícová podpora. Do se vyplatí stihnout do konce roku 2026",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/konec-roku-2026-dane-prispevky-pojistovny-osvc-prehled-terminu.A261214_094325_domaci_vanky#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-22"
+},
+{
+"t": "Kvíz: Kupujete nemovitost? Víte, na co si dát pozor?",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/kupujete-nemovitost-vite-na-co-si-dat-pozor.A261217_140652_ekonomika_vok#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-21"
+},
+{
+"t": "Sousedé bránili průjezdu přes svůj pozemek. U soudu rozhodl zápis v katastru",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/sousede-branili-prujezdu-pres-svuj-pozemek-u-soudu-rozhodl-zapis-v-katastru/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-21"
+},
+{
+"t": "Dražší kapr a brambory, levnější řízek. Jak se mění ceny štědrovečerní večeře",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/drazsi-kapr-a-brambory-levnejsi-rizek-jak-se-meni-ceny-stedrovecerni-vecere.A261221_151650_ekonomika_ven#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2026-12-21"
+},
+{
+"t": "Důchody čeká chaos. Pravidla se změní dvakrát. Komu se spíš vyplatí čekat na novou legislativu a komu ne?",
+"src": "Měšec.cz",
+"url": "https://www.mesec.cz/clanky/duchody-ceka-chaos-pravidla-se-zmeni-dvakrat-komu-se-spis-vyplati-cekat-na-novou-legislativu-a-komu-ne/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-20"
+},
 {
 "t": "Před 35 lety vláda zastropovala ceny kaprů",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/domaci/pred-35-lety-vlada-zastropovala-ceny-kapru-380633",
-"d": "2026-12-20"
-},
-{
-"t": "Už se ví, kdy pilulky na hubnutí dorazí do Česka, řemeslníci stojí tisíce na hodinu a bytová výstavba má nový trend",
-"src": "E15",
-"url": "https://www.e15.cz/videoporady/co-vam-ne-uteklo/uz-se-vi-kdy-pilulky-na-hubnuti-dorazi-do-ceska-remeslnici-stoji-tisice-na-hodinu-a-bytova-vystavba-ma-novy-trend-1438281",
-"d": "2026-12-20"
-},
-{
-"t": "Uzbeckou ekonomiku táhne zlato. Těžba má během čtyř let vzrůst o třetinu",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/uzbeckou-ekonomiku-tahne-zlato-tezba-ma-behem-ctyr-let-vzrust-o-tretinu.A261217_150705_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-20"
-},
-{
-"t": "Tvůrce ChatGPT může letos prodělat bilion korun. Investoři začínají pochybovat o jeho schopnosti splácet dluhy",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/technologie-a-media/tvurce-chatgpt-muze-letos-prodelat-bilion-korun-investori-zacinaji-pochybovat-o-jeho-schopnosti-splacet-dluhy-1438284",
-"d": "2026-12-20"
-},
-{
-"t": "Česko má přes 260 tisíc investičních bytů. Na trhu sílí vliv realitních influencerů",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/pocet-investicnich-bytu-cr-flat-zone.A261216_164715_ekonomika_rie#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-20"
-},
-{
-"t": "Na lyže za tisícovku i za sedm tisíc denně. Žebříček porovnal střediska v Evropě",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/spotrebitel/501730-na-lyze-za-tisicovku-i-za-sedm-tisic-denne-zebricek-porovnal-strediska-v-evrope",
 "d": "2026-12-20"
 },
 {
@@ -44,70 +146,10 @@
 "d": "2026-12-20"
 },
 {
-"t": "Wall Street věří ve velký obrat. Americké akcie mají podle investičních bank příští rok posílit o pětinu",
-"src": "E15",
-"url": "https://www.e15.cz/nazory-a-analyzy/wall-street-veri-ve-velky-obrat-americke-akcie-maji-podle-investicnich-bank-pristi-rok-posilit-o-petinu-1438248",
-"d": "2026-12-20"
-},
-{
-"t": "Schillerová zvažuje daň z bytů. Podle ekonomů by část zaplatili i nájemníci",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/schillerova-zvazuje-dan-z-bytu-podle-ekonomu-by-cast-zaplatili-i-najemnici.A261208_121208_ekonomika_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-19"
-},
-{
-"t": "Nákupy z Temu a Sheinu můžou znovu zdražit. Brusel navrhuje další poplatek",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/nakupy/501729-nakupy-z-temu-a-sheinu-muzou-znovu-zdrazit-brusel-navrhuje-dalsi-poplatek",
-"d": "2026-12-19"
-},
-{
-"t": "Propad na burze je váš spojenec. Nakupujete levněji, vysvětluje ekonomka",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/duchody-propad-na-burze-spojenec-levneji-partners-rozstrel-simpartlova.A261218_114829_ekonomika_vov#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-19"
-},
-{
-"t": "Na strojku za pár tisíc vytěžil přes tři miliony. Krádeže krypta na rekordu",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/kryptomeny/501725-na-strojku-za-par-tisic-vytezil-pres-tri-miliony-kradeze-krypta-letos-na-rekordu",
-"d": "2026-12-19"
-},
-{
 "t": "Nože Mikov se slevou až 84 % a vánoční zboží v ASKO za třetinu ceny",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/noze-mikov-se-slevou-az-84-a-vanocni-zbozi-v-asko-za-tretinu-ceny/?utm_source=rss&utm_medium=text&utm_campaign=rss",
 "d": "2026-12-19"
-},
-{
-"t": "Začínal jako řidič, dnes má v Mostě 45 bytů. Při koupi rozhoduje i vchod, říká investor",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/investice/501723-zacinal-jako-ridic-dnes-ma-v-moste-45-bytu-pri-koupi-rozhoduje-i-vchod-rika-investor",
-"d": "2026-12-19"
-},
-{
-"t": "Ženy žijí déle. Z požehnání se může stát finanční past",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/investice/501412-zeny-ziji-dele-z-pozehnani-se-muze-stat-financni-past",
-"d": "2026-12-19"
-},
-{
-"t": "Česká pošta zruší výběry hotovosti kartou na pobočkách. Kromě jedné banky",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/501727-ceska-posta-zrusi-vybery-hotovosti-kartou-na-pobockach-krome-jedne-banky",
-"d": "2026-12-18"
-},
-{
-"t": "Thajsko zdraží turistům dovolenou. Vláda schválila vstupní poplatek",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/spotrebitel/501717-thajsko-zdrazi-turistum-dovolenou-vlada-schvalila-vstupni-poplatek",
-"d": "2026-12-18"
-},
-{
-"t": "Ceny pohonných hmot na čtvrtý adventní víkend a pondělí",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/doprava/501706-ceny-pohonnych-hmot-na-ctvrty-adventni-vikend-a-pondeli",
-"d": "2026-12-18"
 },
 {
 "t": "Podvodník se vydává za bankéře? Banka vám nově vrátí peníze, které jste mu sami poslali",
@@ -138,48 +180,6 @@
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/svet/az-ctvrtina-svetoveho-hdp-eu-podepsala-s-indii-dohodu-o-volnem-obchodu-380537",
 "d": "2026-12-16"
-},
-{
-"t": "Velký test vánočních stromků: Kolik stojí nákup, doprava a lze se obejít bez auta? Srovnali jsme ceny",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/velky-test-vanocnich-stromku-kolik-stoji-nakup-doprava-a-lze-se-obejit-bez-auta-srovnali-jsme-ceny/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-16"
-},
-{
-"t": "Otec daroval nemovitosti lékařce. Dcera měla rok na odvolání daru",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/otec-daroval-nemovitosti-lekarce-dcera-mela-rok-na-odvolani-daru/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-15"
-},
-{
-"t": "Velký přehled změn v roce 2027: Vyšší odvody, nová pravidla pro důchody i více peněz z dohod bez zdanění",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/velky-prehled-zmen-v-roce-2027-vyssi-odvody-nova-pravidla-pro-duchody-i-vice-penez-na-dohody/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-14"
-},
-{
-"t": "Na budoucích eurobankovkách budou motivy ptáků a řek",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/na-budoucich-eurobankovkach-budou-motivy-ptaku-a-rek-380477",
-"d": "2026-12-14"
-},
-{
-"t": "Nových hypoték v listopadu ubylo, průměrná splátka přesáhla 27 tisíc",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/ekonomika/novych-hypotek-v-listopadu-ubylo-prumerna-splatka-presahla-27-tisic-380468",
-"d": "2026-12-14"
-},
-{
-"t": "Druhá největší zdravotní pojišťovna má skončit. Co čeká 1,34 milionu jejích klientů",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/konec-druhe-nejvetsi-zdravotni-pojistovny-pres-milion-klientu-prejde-jinam/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-14"
-},
-{
-"t": "Putin chce změnit zákon a udržet si „velmi cennou“ šéfku centrální banky",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/putin-chce-zmenit-zakon-a-udrzet-si-velmi-cennou-sefku-centralni-banky-380395",
-"d": "2026-12-14"
 }
 ]
 }
