@@ -167,6 +167,84 @@ const SECTIONS=[
   ["ocek","Očekávaný důchod (list z ePortálu ČSSZ)","n","Kč/měs"],["urcena","Určená osoba pro případ smrti","t"],["vyber","Plánuje předčasný výběr / výsluhu","t"]
  ]}
 ];
+/* ---- Úpravy typů: kde to jde, výběr / zaškrtávátka / našeptávač (c = text s nabídkou) ---- */
+const SPOL=["bez spoluúčasti","1 000 Kč","2 500 Kč","5 000 Kč","10 000 Kč","10 %, min. 1 000 Kč"], SKODY=["žádné","1","2","3 a více"];
+const OV={
+ "zak.obc":["c",["česká / daňový rezident ČR","slovenská / daňový rezident ČR","jiné"]],
+ "zak.deti":["c",["bez dětí","1 dítě","2 děti","3 děti"]],
+ "zak.dalsi":["m",["nájem","výživné","rodičovská","důchod","DPP / DPČ","podnikání vedle"]],
+ "zak.exek":["m",["nic","exekuce","insolvence","záznam v registru"]],
+ "zak.povol":["c",["administrativa","IT","obchod","řemeslo","zdravotnictví","školství","stavebnictví","řidič","student"]],
+ "voz.znacka":["c",["Škoda Octavia","Škoda Fabia","Škoda Superb","VW Golf","Hyundai i30","Toyota Corolla","Kia Ceed","Dacia Duster"]],
+ "voz.skody":["s",SKODY], "voz.ridic":["s",["všichni 30+ let","nejmladší 25–29 let","nejmladší 18–24 let"]],
+ "voz.pred":["c",["Allianz","ČPP","Direct","Generali ČP","Kooperativa","ČSOB Pojišťovna","Uniqa"]],
+ "hav.spol":["s",SPOL], "hav.vybava":["c",["bez nadstandardu","alu kola","tažné zařízení","navigace","střešní box"]],
+ "hav.stavv":["s",["bez poškození","drobné oděrky","větší poškození"]],
+ "cest.zeme":["c",["Chorvatsko","Itálie","Řecko","Rakousko","Egypt","Turecko","Thajsko","USA"]],
+ "cest.sport":["m",["běžné","lyže / snowboard","lyže mimo sjezdovky","potápění","vysokohorská turistika","adrenalinové"]],
+ "cest.lv":["s",["2,5 mil. Kč","5 mil. Kč","10 mil. Kč","nejvyšší možný"]],
+ "cest.zdravi":["m",["nic","chronické onemocnění","těhotenství"]], "cest.karta":["s",["nemá","má – nízké limity","má – dostačující"]],
+ "zivot.riz":["s",["1 – kancelář","2 – lehká manuální práce","3 – těžká manuální práce","4 – vysoce riziková"]],
+ "zivot.sporty":["m",["žádné rizikové","bojové sporty","motorsport","horolezectví","potápění","extrémní sporty"]],
+ "zivot.zada":["m",["nic","bolesti zad","psychická diagnóza"]],
+ "zivot.zavisli":["m",["partner","děti","rodiče","nikdo"]],
+ "misto.skody":["s",SKODY], "misto.podlazi":["s",["přízemí","1. patro","2. patro a výš","poslední patro"]],
+ "misto.podn":["s",["ne","podnikání v objektu","pronájem části","pronájem celého"]],
+ "misto.vlast":["c",["klient","klient a partner (SJM)","klient 1/2"]],
+ "nem.svj":["s",["SVJ pojišťuje dům","družstvo pojišťuje dům","nevím"]],
+ "nem.podkr":["m",["obytné podkroví","sklep"]], "nem.spol":["s",SPOL], "dom.spol":["s",SPOL],
+ "dom.mimo":["m",["sklep","půda","garáž","kolárna"]],
+ "odp.kdo":["m",["klient","partner","děti","další členové"]], "odp.zvir":["m",["pes","kočka","hospodářská","exotická"]],
+ "odp.sporty":["m",["lyže / snowboard","kolo","golf","myslivost","vodní sporty"]], "odp.nemov":["m",["pronajímá byt","vlastní nemovitost"]],
+ "odpz.sver":["m",["notebook","telefon","klíče","hotovost / pokladna","nářadí"]],
+ "odpz.vice":["s",["jen jeden","více HPP","HPP + DPP / DPČ"]],
+ "odpp.limit":["s",["1 mil. Kč","3 mil. Kč","5 mil. Kč","10 mil. Kč","20 mil. Kč a víc"]], "odpp.spol":["s",SPOL], "odpp.skody":["s",SKODY],
+ "odpp.sub":["s",["ne","ano"]],
+ "pet.plem":["c",["kříženec","labrador","zlatý retrívr","německý ovčák","jorkšírský teriér","francouzský buldoček","evropská krátkosrstá (kočka)"]],
+ "pet.ocko":["m",["očkovaný","kastrovaný"]], "pet.limit":["s",["do 30 000 Kč","do 60 000 Kč","do 120 000 Kč"]], "pet.spol":["s",SPOL],
+ "pet.zdr":["s",["zdravý","prodělal nemoc / úraz","chronické onemocnění"]],
+ "hypo.vlastni":["m",["úspory","stavební spoření","dar od rodiny","prodej nemovitosti","jiné"]],
+ "hypo.smlouva":["s",["neurčitá doba, po zkušební","neurčitá doba, ve zkušební","určitá doba","OSVČ"]],
+ "hypo.zadatele":["c",["sám","s partnerem","s rodičem"]], "hypo.planuje":["s",["ne","ano – do 2 let","ano – později"]],
+ "refi.na":["c",["klient","klient a partner","klient a rodiče"]], "refi.s_kym":["s",["sám","s partnerem","s rodinou","u rodičů"]],
+ "refi.banka":["c",["Česká spořitelna","ČSOB / Hypoteční banka","Komerční banka","Moneta","Raiffeisenbank","UniCredit","mBank","Air Bank"]],
+ "uver.ucel":["c",["auto","rekonstrukce","vybavení","konsolidace","neúčelový"]], "uver.delka":["s",["méně než 3 měsíce","3–12 měsíců","1–2 roky","déle než 2 roky"]],
+ "leas.vlastn":["c",["leasingová společnost / klient","klient / klient"]],
+ "inv.puvod":["m",["mzda / úspory","prodej nemovitosti","dědictví / dar","podnikání"]],
+ "penze.strat":["s",["konzervativní","vyvážená","dynamická","životní cyklus"]],
+ "penze.ma":["c",["nemá","Conseq","ČSOB PS","Generali PS","KB PS","NN PS","Allianz PS","Česká spořitelna PS"]],
+ "penze.vyber":["s",["ne","předčasný výběr","výsluha","nevím"]]
+};
+/* Šedé vzory (placeholder) – zmizí při psaní, do PDF ani textu nejdou */
+const PH={
+ "zak.jmeno":"Jan Novák","zak.rc":"950403/1234","zak.op":"123456789, do 2031","zak.tel":"601 234 567","zak.mail":"jan.novak@email.cz",
+ "zak.adr":"Dlouhá 12, 110 00 Praha 1","zak.kadr":"jen když je jiná","zak.partner":"Petra, 29, učitelka, 32 000 Kč",
+ "zak.cisty":"38 000","zak.hruby":"50 000","zak.vydaje":"25 000","zak.volne":"8 000","zak.rezerva":"100 000",
+ "zak.zav":"Hypotéka KB 2,1 mil., splátka 14 000 Kč; kreditka limit 30 000 Kč","zak.smlouvy":"ŽP NN, č. 123456, výročí 3/2027, 900 Kč/měs",
+ "zak.cile":"bydlení do 2 let, rezerva, důchod","zak.rozpocet":"3 000",
+ "voz.provoz":"Jan Novák","voz.vlast":"Jan Novák / ČSOB Leasing","voz.rz":"1AB 2345","voz.vin":"TMBJJ7NE5L0123456","voz.tp":"UJ 123456",
+ "voz.ccm":"1 498","voz.kw":"110","voz.hmot":"1 850","voz.mist":"5","voz.rok":"2020","voz.bonus":"60","voz.rp":"2015",
+ "hav.cena":"450 000","hav.km":"85 000","hav.vink":"ČSOB Leasing, do výše úvěru","hav.rocne":"15 000",
+ "cest.osoby":"Jan Novák 3. 4. 1995, Petra Nováková 1. 6. 1997","cest.cesty":"5 cest, max. 30 dní","cest.storno":"42 000 Kč, koupeno 10. 1.","cest.rzauto":"1AB 2345",
+ "zivot.kdo":"Jan (31), Petra (29), dcera (2)","zivot.vyska":"180","zivot.vaha":"80","zivot.diag":"nic / astma, bez léčby 5 let",
+ "zivot.dluh":"2 100 000","zivot.stare":"NN, č. 123456, výročí 3/2027, 900 Kč/měs, smrt 1 mil.","zivot.pojistne":"1 200","zivot.opr":"manželka 100 %",
+ "misto.adr":"Dlouhá 12, 110 00 Praha 1","misto.parc":"k. ú. Libeň, parc. č. 1234/5",
+ "nem.plocha":"140","nem.vedl":"garáž 20 m², plot 40 m, pergola","nem.rokv":"1998 / rekonstrukce 2019","nem.pc":"6 500 000","nem.vink":"Komerční banka",
+ "dom.hodn":"800 000","dom.cenn":"50 000","dom.elek":"kolo 40 000 Kč, notebook 30 000 Kč","dom.osob":"3",
+ "odpz.zam":"ABC s.r.o., skladník","odpz.limit":"225 000",
+ "odpp.ico":"12345678","odpp.obor":"truhlářství, montáž kuchyní","odpp.obrat":"2 500 000","odpp.zam":"3","odpp.maj":"stroje 500 000 Kč",
+ "pet.cip":"203098100123456",
+ "hypo.kolik":"4 000 000","hypo.splatka":"20 000","hypo.cena":"5 000 000","hypo.odhad":"5 200 000","hypo.adr":"Praha 9, byt 2+kk, LV 1234","hypo.splat":"30","hypo.fix":"5",
+ "hypo.dalsi":"byt rodičů, cca 3 mil.",
+ "refi.zust":"1 600 000","refi.zast":"kupovaný byt, 3 mil.","refi.hodn":"4 500 000","refi.rpsn":"1,74","refi.sazba":"1,69","refi.nabidka":"4,39","refi.spl":"12 500",
+ "refi.popl":"fond oprav 3 500 Kč, pojištění 2 360 Kč/rok",
+ "uver.vyse":"200 000","uver.doba":"60","uver.spl":"4 000","uver.seznam":"Home Credit, zůstatek 80 000, splátka 2 500, 19 %",
+ "leas.predmet":"Škoda Octavia, 2024, 10 000 km","leas.cena":"750 000","leas.akont":"20","leas.delka":"48","leas.zust":"150 000","leas.najezd":"20 000",
+ "inv.cil":"vlastní bydlení za 8 let, 1 mil. Kč","inv.pravid":"3 000","inv.jednor":"100 000","inv.horiz":"10","inv.stav":"spořicí účet 200 000 Kč","inv.dip":"zaměstnavatel 1 000 Kč/měs",
+ "inv.ucet":"123456789/0800","inv.deti":"jen u investice pro dítě",
+ "penze.prisp":"1 000","penze.zamest":"1 000 Kč do DPS","penze.duchod":"65","penze.ocek":"22 000","penze.urcena":"manželka"
+};
+SECTIONS.forEach(s=>s.f.forEach(f=>{ const id=s.id+"."+f[0], o=OV[id]; if(o){ f[2]=o[0]; f[3]=o[1]; } }));
 /* ---- Stav jen v paměti ---- */
 let sel={}, val={}, closed={};
 const GRP={zak:"zak", voz:"poj", pov:"poj", hav:"poj", cest:"poj", zivot:"poj", misto:"poj", nem:"poj", dom:"poj", odp:"poj", odpz:"poj", odpp:"poj", pet:"poj", hypo:"uv", refi:"uv", uver:"uv", leas:"uv", inv:"inv", penze:"inv"};
@@ -181,15 +259,15 @@ window.addEventListener("beforeunload",e=>{ if(filled()){ e.preventDefault(); e.
 
 function input(s,f){
   if(f[0]==="#") return `<div class="nvh">${h(f[1])}</div>`;
-  const [k,lab,type,opt]=f, id=s.id+"."+k, v=val[id], tp=f[4]||f[5], unit= type==="n" && typeof opt==="string"? opt : "";
+  const [k,lab,type,opt]=f, id=s.id+"."+k, v=val[id], tp=f[4]||f[5], unit= type==="n" && typeof opt==="string"? opt : "", ph=PH[id]? ` placeholder="${h(PH[id])}"` : "";
   let el;
-  if(type==="s") el=`<select data-nf="${id}"><option value="">–</option>${opt.map(o=>`<option ${v===o?"selected":""}>${h(o)}</option>`).join("")}</select>`;
+  if(type==="s") el=`<select data-nf="${id}" class="${v?"":"empty"}"><option value="">vyber…</option>${opt.map(o=>`<option ${v===o?"selected":""}>${h(o)}</option>`).join("")}</select>`;
   else if(type==="y") el=`<div class="nvy" data-ny="${id}">${YN.map(o=>`<button type="button" class="${v===o?"on":""}" data-yv="${o}">${o}</button>`).join("")}</div>`;
   else if(type==="m") el=`<div class="nvm">${opt.map(o=>`<label class="nvc"><input type="checkbox" data-nm="${id}" value="${h(o)}" ${(v||[]).includes(o)?"checked":""}><span>${h(o)}</span></label>`).join("")}</div>`;
-  else if(type==="a") el=`<textarea data-nf="${id}" rows="2" autocomplete="off" spellcheck="false">${h(v||"")}</textarea>`;
-  else el=`<div class="nvu${unit?" has":""}"><input data-nf="${id}" type="${type==="d"?"date":"text"}" ${type==="n"?'inputmode="decimal"':""} autocomplete="off" spellcheck="false" value="${h(v||"")}">${unit?`<span>${h(unit)}</span>`:""}</div>`;
-  const wide= type==="a"||type==="m";
-  return `<div class="nvf${wide?" wide":""}${type==="y"?" yn":""}"><label>${h(lab)}</label>${el}${tp?`<div class="nvt">${ic("alert")} ${h(tp)}</div>`:""}</div>`;
+  else if(type==="a") el=`<textarea data-nf="${id}" rows="2" autocomplete="off" spellcheck="false"${ph}>${h(v||"")}</textarea>`;
+  else if(type==="c") el=`<input data-nf="${id}" type="text" list="dl-${id}" autocomplete="off" spellcheck="false" value="${h(v||"")}" placeholder="${h(PH[id]||"piš, nebo vyber z nabídky")}"><datalist id="dl-${id}">${opt.map(o=>`<option value="${h(o)}">`).join("")}</datalist>`;
+  else el=`<div class="nvu${unit?" has":""}"><input data-nf="${id}" type="${type==="d"?"date":"text"}" ${type==="n"?'inputmode="decimal"':""} autocomplete="off" spellcheck="false" value="${h(v||"")}"${ph}>${unit?`<span>${h(unit)}</span>`:""}</div>`;
+  return `<div class="nvf"><label>${h(lab)}</label><div class="nvi">${el}${tp?`<div class="nvt">${ic("alert")} ${h(tp)}</div>`:""}</div></div>`;
 }
 function secHtml(s){ const c=GCOL[GRP[s.id]]||GCOL.zak;
   return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${s.f.map(f=>input(s,f)).join("")}</div></div></details>`; }
@@ -295,7 +373,7 @@ function bind(){
   const all=v.querySelector("#nvAll"), anyOpen=()=>[...v.querySelectorAll("details.nvs")].some(d=>d.open);
   const lab=()=>{ all.textContent=anyOpen()?"Sbalit vše":"Rozbalit vše"; }; lab(); v.querySelectorAll("details.nvs").forEach(d=>d.addEventListener("toggle",lab));
   all.onclick=()=>{ const o=!anyOpen(); v.querySelectorAll("details.nvs").forEach(d=>d.open=o); };
-  v.querySelectorAll("[data-nf]").forEach(e=>{ const up=()=>{ val[e.dataset.nf]=e.value; counts(v); }; e.addEventListener("input",up); e.addEventListener("change",up); });
+  v.querySelectorAll("[data-nf]").forEach(e=>{ const up=()=>{ val[e.dataset.nf]=e.value; if(e.tagName==="SELECT") e.classList.toggle("empty",!e.value); counts(v); }; e.addEventListener("input",up); e.addEventListener("change",up); });
   v.querySelectorAll("[data-ny]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const id=g.dataset.ny, on=val[id]===b.dataset.yv; val[id]=on?"":b.dataset.yv; g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",!on&&x===b)); counts(v); }));
   v.querySelectorAll("[data-nm]").forEach(c=>c.onchange=()=>{ const id=c.dataset.nm; val[id]=[...v.querySelectorAll(`[data-nm="${id}"]:checked`)].map(x=>x.value); counts(v); });
   v.querySelector("#nvWipe").onclick=()=>{ if(!filled() && !Object.values(sel).some(Boolean)) return;
