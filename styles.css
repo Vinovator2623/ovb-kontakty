@@ -514,3 +514,18 @@ a.item.swr::after{left:-60px;color:#3b82f6}
 /* 3.14 Správa týmu, oznámení */
 .adm-u .t{flex:1 1 0}
 .anncard{border-left:4px solid var(--accent);margin-bottom:12px}
+
+/* 3.16 Kalkulačky: přehledné částky, bonita */
+.klist{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;margin-top:12px}
+.klist div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.klist span{color:var(--muted)} .klist b{color:var(--navy);text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.klist .sum{border-bottom:0;border-top:2px solid var(--c)} .klist .sum span{color:var(--navy);font-weight:600} .klist .sum b{font-size:16.5px} .klist .neg b{color:var(--red)}
+.kgroups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.kgroup{border:1px solid var(--line);border-radius:14px;padding:12px 16px 8px} .kgroup h4{margin:0 0 4px;font-size:15px;color:var(--navy)} .kgroup .klist{display:block;margin:0}
+.kbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:16px} .kbar i{display:block;min-width:2px}
+.kbarl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:6px} .kbarl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.kp .kres{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kverd{border-radius:14px;padding:12px 16px;background:var(--teals)} .kverd b{display:block;font-size:18px;color:var(--navy)} .kverd span{font-size:14px} .kverd.v1{background:var(--ambers)} .kverd.v2{background:var(--corals)}
+.kbon{margin-top:14px} .kst{font-weight:600;white-space:nowrap} .kst.ok{color:var(--teal)} .kst.bad{color:var(--red)}
+@media (max-width:700px){ .klist,.kgroups{grid-template-columns:1fr} .kbon th,.kbon td{padding-left:4px;padding-right:4px;font-size:13px} }
+@media (max-width:700px){ .kp .grid.g3{grid-template-columns:1fr 1fr;gap:10px;align-items:end} .kp .grid.g3 label{font-size:12.5px;line-height:1.3} }
