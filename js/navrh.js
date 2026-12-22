@@ -295,7 +295,7 @@ function secHtml(s){ const c=GCOL[GRP[s.id]]||GCOL.zak;
   return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${s.f.map(f=>input(s,f)).join("")}</div></div></details>`; }
 function view(){
   const act=active();
-  return `<div class="nv"><div class="row between nvtop"><h1>Podklady k návrhu</h1><span class="row" style="gap:6px"><button class="btn small ghost" id="nvDemo" title="Vyplní prázdná pole zvolených oblastí smyšlenými údaji">Test</button><button class="btn small ghost" id="nvAll">Sbalit vše</button></span></div>
+  return `<div class="nv"><div class="row between nvtop"><h1>Podklady k návrhu</h1><span class="row" style="gap:6px"><button class="btn small" id="nvBlank" title="Prázdné otázky k tisku nebo do e-mailu / WhatsAppu">${ic("download")} Prázdné otázky</button><button class="btn small ghost" id="nvDemo" title="Vyplní prázdná pole zvolených oblastí smyšlenými údaji">Test</button><button class="btn small ghost" id="nvAll">Sbalit vše</button></span></div>
   <div class="nvwarn">${ic("lock")} <span><b>Nic se neukládá.</b> Údaje drží jen tahle otevřená stránka. Po zavření aplikace nebo „Vymazat“ zmizí. Ven je dostaneš jen přes PDF nebo Kopírovat.</span></div>
   <div class="card nvpick"><p class="small muted" style="margin:0 0 4px">Co s klientem řešíš? Zaškrtni produkty, ukážou se jen jejich otázky.</p>
   ${GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>`<button data-np="${k}" class="${sel[k]?"on":""}">${sel[k]?ic("check"):""}${h(nm)}</button>`).join("")}</div></div>`).join("")}</div>
@@ -352,13 +352,13 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Podklady k návrhu${M.name?" – "+h(M.name):""}</title>${FONTS}
   <style>@page{size:A4;margin:12mm 12mm 14mm}*{box-sizing:border-box}
   body{font-family:Inter,Arial,sans-serif;color:#243047;font-size:9pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .cov{background:#e2f2fa;border-radius:0 0 22mm 0;padding:9mm 10mm 8mm;margin-bottom:6mm;position:relative}
+  .cov{background:#e2f2fa;border-radius:0 0 22mm 0;padding:9mm 12mm 8mm 10mm;margin-bottom:6mm;display:flex;justify-content:space-between;align-items:flex-start;gap:8mm}.cov .l{flex:1;min-width:0}.cov .r{flex:none;max-width:80mm;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3mm}
   .cov .k{display:inline-block;background:#1b2a5c;color:#fff;font-weight:700;font-size:7pt;letter-spacing:.15em;padding:1mm 3mm;border-radius:3mm}
   .cov h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:26pt;color:#1b2a5c;margin:3mm 0 1mm;line-height:1.1}
   .cov .who{font-family:'Playfair Display',Georgia,serif;font-size:14pt;color:#1b2a5c}
   .cov .m{color:#5b6680;font-size:8.5pt;margin-top:1.5mm}
-  .cov img{position:absolute;right:10mm;top:9mm;height:15mm}
-  .zp{position:absolute;right:10mm;top:29mm;text-align:right;font-size:8pt;color:#5b6680;line-height:1.45;max-width:70mm}.zp span{display:block;font-size:6.8pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:#717a8c}.zp b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:11.5pt;color:#1b2a5c}
+  .cov img{height:15mm}
+  .zp{text-align:right;font-size:8pt;color:#5b6680;line-height:1.45;overflow-wrap:anywhere}.zp em{display:block;font-style:normal}.zp span{display:block;font-size:6.8pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:#717a8c}.zp b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:11.5pt;color:#1b2a5c}
   .chips{display:flex;flex-wrap:wrap;gap:1.6mm;margin-top:4mm}.chips span{background:#fff;border-radius:3mm;padding:1mm 2.6mm;font-size:7.8pt;font-weight:600;color:#1b2a5c;border-left:1.2mm solid var(--c)}
   .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:0 0 5mm}.sum div{border-radius:4mm;padding:3mm 4mm;background:#f6f7fa}
   .sum span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:#717a8c;font-weight:700}.sum b{font-family:'Playfair Display',Georgia,serif;font-size:15pt;font-weight:600;color:#1b2a5c}
@@ -376,10 +376,9 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   .kv span{display:block;font-size:7pt;color:#717a8c;line-height:1.3}
   .kv b{font-weight:600;color:#1b2a5c;font-size:9.3pt;white-space:pre-wrap}
   .ft{margin-top:6mm;font-size:7.2pt;color:#8a93a3;display:flex;justify-content:space-between;gap:6mm;border-top:.3mm solid #e3e7ee;padding-top:2mm}</style></head><body>
-  <div class="cov"><span class="k">PODKLADY K NÁVRHU</span><h1>${M.name?h(M.name):"Klient"}</h1><div class="m">${M.dt} · vyplněno ${ud(tot)}</div>
-  <div class="zp"><span>Zpracoval</span><b>${M.me.name?h(M.me.name):"&nbsp;"}</b>${[M.me.phone,M.me.email].filter(Boolean).map(h).join(" · ")}</div>
-  ${M.pr.length?`<div class="chips">${GROUPS.flatMap(g=>g[2].filter(([k])=>sel[k]).map(([,n])=>`<span style="--c:${GCOL[g[0]][0]}">${h(n)}</span>`)).join("")}</div>`:""}
-  <img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>
+  <div class="cov"><div class="l"><span class="k">PODKLADY K NÁVRHU</span><h1>${M.name?h(M.name):"Klient"}</h1><div class="m">${M.dt} · vyplněno ${ud(tot)}</div>
+  ${M.pr.length?`<div class="chips">${GROUPS.flatMap(g=>g[2].filter(([k])=>sel[k]).map(([,n])=>`<span style="--c:${GCOL[g[0]][0]}">${h(n)}</span>`)).join("")}</div>`:""}</div>
+  <div class="r"><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"><div class="zp"><span>Zpracoval</span><b>${M.me.name?h(M.me.name):"&nbsp;"}</b>${[M.me.phone,M.me.email].filter(Boolean).map(x=>`<em>${h(x)}</em>`).join("")}</div></div></div>
   ${(()=>{ const S=sums(); if(!S.any) return ""; const t=[S.inc?["Příjmy celkem",kc(S.inc),"in"]:null, S.exp?["Výdaje celkem",kc(S.exp),"ex"]:null, S.inc&&S.exp?["Zbývá",kc(S.bal),S.bal<0?"neg":"ok"]:null].filter(Boolean);
     return `<div class="sum">${t.map(([l,v,c])=>`<div class="${c}"><span>${l}</span><b>${v}</b></div>`).join("")}</div>`; })()}
   ${R.map(({s,g,n})=>{ const c=grp(s.id); return `<div class="sec" style="--c:${c[0]};--cs:${c[1]}"><div class="sh"><i></i><b>${h(s.t)}</b><span>${ud(n)}</span></div><div class="sb">
@@ -393,6 +392,105 @@ function printHtml(html){
   f.onload=()=>{ const w=f.contentWindow, d=w.document; let done=false; const go=()=>{ if(done) return; done=true; try{ w.focus(); w.print(); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } setTimeout(()=>{ const x=document.getElementById("nvPrint"); if(x) x.remove(); },60000); };
     if(d.fonts&&d.fonts.ready) d.fonts.ready.then(go); setTimeout(go,2500); };
   f.srcdoc=html;
+}
+/* ---- Prázdné otázky: PDF k tisku a text pro e-mail / WhatsApp (bez údajů klienta) ---- */
+const SHARED={pov:["voz","pov"],hav:["voz","hav"],nem:["misto","nem"],dom:["misto","dom"]};
+const BY=Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
+const AREAS=[["zak","Společný základ","zak"]].concat(GROUPS.flatMap(([g,,ps])=>ps.map(([k,nm])=>[k,nm,g])));
+let bsel=null;
+const bPages=keys=>AREAS.filter(a=>keys[a[0]]).map(([k,nm,g])=>({k, t:k==="zak"?"Společný základ":(BY[k]?BY[k].t:nm), g, secs:SHARED[k]||[k]}));
+const isWide=f=>f[0]==="#"||["s","m","a"].includes(f[2]);
+function bInput(s,f,st){ const [k,,type,opt]=f, id=s.id+"."+k, am=AMT[id], bx='<i class="bx"></i>';
+  if(type==="s"||type==="m") return `<div class="op${am?" am":""}">${opt.map(o=>`<span>${bx}${h(o)}${o===JINE?' <u class="ln s"></u>':""}${am?` <u class="ln s"></u> ${h(am)}`:""}</span>`).join("")}</div>`;
+  if(type==="y") return `<div class="op">${YN.map(o=>`<span>${bx}${o}</span>`).join("")}</div>`;
+  if(type==="d") return `<div class="dt">_____ . _____ . __________</div>`;
+  if(type==="a") return `<u class="ln"></u><u class="ln"></u>${st==="plan"?'<u class="ln"></u>':""}`;
+  return `<div class="nn"><u class="ln"></u>${type==="n"&&typeof opt==="string"?`<b>${h(opt)}</b>`:""}</div>`; }
+function blankDoc(st,keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, P=bPages(keys), adv=h(me.name||"");
+  const line=(l,v)=>`<span>${l}: ${v?`<b>${v}</b>`:'<u class="ln s l"></u>'}</span>`;
+  const head=`<div class="mt">${line("Klient","")}${line("Datum","")}${line("Zpracoval",adv)}</div>`;
+  const base=`@page{size:A4;margin:12mm 13mm 13mm}*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   .pg{break-before:page}.pg:first-child{break-before:auto}
+   u.ln{display:block;text-decoration:none;border-bottom:.25mm solid #9aa6b8;height:6.2mm}u.ln.s{display:inline-block;width:26mm;height:4mm;vertical-align:bottom}u.ln.l{width:46mm}
+   .nn{display:flex;align-items:flex-end;gap:2mm}.nn u{flex:1}.nn b{font-weight:500;font-size:8pt;white-space:nowrap}
+   .op{display:flex;flex-wrap:wrap;gap:1.4mm 5mm;padding-top:.6mm}.op span{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}.op.am{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 6mm}
+   i.bx{display:inline-block;width:3.3mm;height:3.3mm;border:.3mm solid #5b6680;border-radius:.6mm;flex:none}
+   .dt{letter-spacing:.05em;color:#9aa6b8;padding-top:1.5mm}.mt{display:flex;flex-wrap:wrap;gap:2mm 7mm;font-size:8.4pt}
+   small{display:block;font-size:7pt;margin-top:.6mm}`;
+  if(st==="plan"){
+    const pair=s=>{ let o="", buf=[]; const fl=()=>{ if(buf.length){ o+=`<div class="r">${buf.join("")}${buf.length<2?'<div class="f"></div>':""}</div>`; buf=[]; } };
+      const fd=f=>`<div class="f"><label>${h(f[1])}</label>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</div>`;
+      s.f.forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else if(isWide(f)){ fl(); o+=fd(f); } else { buf.push(fd(f)); if(buf.length===2) fl(); } }); fl(); return o; };
+    return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Podklady k návrhu – prázdný formulář</title>${FONTS}<style>${base}
+     body{color:#243047;font-size:8.6pt}
+     .cov{background:var(--cs);border-radius:0 0 16mm 0;padding:6mm 9mm 5mm;margin-bottom:4mm;display:flex;justify-content:space-between;gap:6mm}
+     .cov img{height:12mm;flex:none}.k{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;padding:.9mm 2.8mm;border-radius:3mm}
+     h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:21pt;color:#1b2a5c;margin:2.5mm 0 3mm;line-height:1.1}
+     .sec{border-radius:4mm;border:.3mm solid #e3e7ee;margin-bottom:4mm}.sec>.sh{background:var(--cs);padding:2.2mm 4mm;display:flex;align-items:center;gap:3mm;border-radius:4mm 4mm 0 0;break-after:avoid}
+     .sh b{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12pt;color:#1b2a5c}.sh i{width:2.8mm;height:2.8mm;border-radius:50%;background:var(--c)}
+     .sb{padding:1mm 4mm 3mm}h4{font-size:7pt;text-transform:uppercase;letter-spacing:.1em;color:var(--c);margin:2.6mm 0 .4mm;font-weight:700;border-bottom:.3mm solid var(--cs);padding-bottom:.8mm;break-after:avoid}
+     .r{display:flex;gap:7mm;break-inside:avoid}.r>.f{flex:1;min-width:0}.f{break-inside:avoid;padding:1.5mm 0 1.1mm}.f label{display:block;font-weight:600;color:#1b2a5c;margin-bottom:.6mm}
+     small{color:#a26a1f}i.bx{border-color:var(--c)}
+     .ft{margin-top:4mm;font-size:6.8pt;color:#8a93a6;border-top:.2mm solid #d5dbe5;padding-top:1.5mm}</style></head><body>
+     ${P.map(p=>{ const c=GCOL[p.g]; return `<section class="pg" style="--c:${c[0]};--cs:${c[1]}"><div class="cov"><div><span class="k">Podklady k návrhu</span><h1>${h(p.t)}</h1>${head}</div><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>
+      ${p.secs.map(id=>{ const s=BY[id]; return `<div class="sec"><div class="sh"><i></i><b>${h(s.t)}</b></div><div class="sb">${pair(s)}</div></div>`; }).join("")}
+      <p class="ft">Podklady k návrhu · ${h(p.t)}${adv?" · Zpracoval: "+adv:""}</p></section>`; }).join("")}</body></html>`;
+  }
+  /* jednoduchý – stejný vzhled jako jednoduché PDF v aplikaci */
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Podklady k návrhu – prázdný formulář</title>${FONTS}<style>${base}
+   body{color:#1c2b3a;font-size:9pt}
+   .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:.6mm solid #0b4f8f;padding-bottom:3mm;margin-bottom:3mm}
+   .hd h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:19pt;color:#0f2a4a;margin:0}.hd img{height:13mm}
+   .hd .k{display:block;font-size:7.5pt;color:#5b6b7c;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1mm}
+   .mt{color:#5b6b7c;margin:0 0 2mm}
+   h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#0f2a4a;margin:4mm 0 1.5mm;break-after:avoid}
+   h4{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#8a97a5;margin:3mm 0 .5mm;break-after:avoid}
+   table{width:100%;border-collapse:collapse}td{padding:1.3mm 2mm;border-bottom:.25mm solid #e3e8ee;vertical-align:bottom}
+   td:first-child{width:38%;color:#5b6b7c;vertical-align:top;padding-top:2mm}tr{break-inside:avoid}
+   td u.ln{height:5mm;border-color:#c9d2dc}td small{color:#8a97a5}
+   .ft{margin-top:5mm;font-size:7.5pt;color:#8a97a5;border-top:.25mm solid #e3e8ee;padding-top:2mm}</style></head><body>
+   ${P.map(p=>`<section class="pg"><div class="hd"><div><span class="k">Podklady k návrhu</span><h1>${h(p.t)}</h1></div><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>${head}
+    ${p.secs.map(id=>{ const s=BY[id]; let o=p.secs.length>1?`<h2>${h(s.t)}</h2>`:"", rows=[];
+      const fl=()=>{ if(rows.length){ o+=`<table>${rows.join("")}</table>`; rows=[]; } };
+      s.f.forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else rows.push(`<tr><td>${h(f[1])}</td><td>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</td></tr>`); }); fl(); return o; }).join("")}
+    <p class="ft">Podklady k návrhu · ${h(p.t)}${adv?" · Zpracoval: "+adv:""}</p></section>`).join("")}</body></html>`;
+}
+function blankText(keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, done={}, out=[];
+  bPages(keys).forEach(p=>p.secs.forEach(id=>{ if(done[id]) return; done[id]=1; const s=BY[id]; out.push("", s.t.toUpperCase());
+    s.f.forEach(f=>{ if(f[0]==="#"){ out.push("", f[1]+":"); return; } const [k,lab,type,opt]=f, id2=s.id+"."+k;
+      let x=""; if(type==="s"||type==="m") x=" ("+opt.join(", ")+(type==="m"?"; může být víc":"")+(AMT[id2]?"; napište i částku":"")+")"; else if(type==="y") x=" (ano, ne)"; else if(type==="n"&&typeof opt==="string") x=" ("+opt+")"; else if(type==="d" && !/datum/i.test(lab)) x=" (datum)";
+      out.push("- "+lab+x+": "); }); }));
+  return ["Dobrý den,","pro přípravu návrhu Vás prosím o tyto informace. Stačí odpovědět přímo do zprávy, co nevíte, klidně vynechte."].concat(out).concat(["","Děkuji"+(me.name?"\n"+me.name:"")+(me.phone?"\n"+me.phone:"")]).join("\n"); }
+function blankModal(){
+  if(!bsel){ bsel={zak:1}; AREAS.forEach(([k])=>{ if(sel[k]) bsel[k]=1; }); if(Object.keys(bsel).length===1) AREAS.forEach(([k])=>bsel[k]=1); }
+  const chips=()=>`<div class="nvg" style="--nc:${GCOL.zak[0]};--ncs:${GCOL.zak[1]}"><div class="nvchips">${AREAS.slice(0,1).map(chip).join("")}</div></div>`+GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>chip([k,nm])).join("")}</div></div>`).join("");
+  const chip=([k,nm])=>`<button data-bk="${k}" class="${bsel[k]?"on":""}">${bsel[k]?ic("check"):""}${h(nm)}</button>`;
+  APP.modal(`<h2>Prázdné otázky</h2><p class="small muted" style="margin:0 0 6px">Bez údajů klienta. Vyber oblasti, které chceš vytisknout nebo poslat. Každá oblast je v PDF na vlastní stránce.</p>
+    <div class="row" style="gap:6px;margin-bottom:4px"><button class="btn small ghost" id="nbAll">Vybrat vše</button><button class="btn small ghost" id="nbNone">Zrušit výběr</button></div>
+    <div class="nvbpick">${chips()}</div>
+    <div class="nvstyle"><button class="card" data-bst="plan"><b>PDF přehledný</b><span>Barevný, ve stylu finančního plánu.</span></button><button class="card" data-bst="simple"><b>PDF jednoduchý</b><span>Tabulka, vhodná i pro černobílý tisk.</span></button></div>
+    <button class="card nvbtxt" id="nbTxt"><b>${ic("copy")} Text pro e-mail / WhatsApp</b><span>Otázky jako obyčejný text, náhled a kopírování.</span></button>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="nbX">Zavřít</button></div>`, c=>{
+    const any=()=>{ if(!Object.values(bsel).some(Boolean)){ APP.toast("Vyber aspoň jednu oblast"); return false; } return true; };
+    const re=()=>{ c.querySelector(".nvbpick").innerHTML=chips(); bindC(); };
+    const bindC=()=>c.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{ const k=b.dataset.bk; bsel[k]=!bsel[k]; re(); });
+    bindC();
+    c.querySelector("#nbAll").onclick=()=>{ AREAS.forEach(([k])=>bsel[k]=1); re(); };
+    c.querySelector("#nbNone").onclick=()=>{ bsel={}; re(); };
+    c.querySelector("#nbX").onclick=APP.close;
+    c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel)); });
+    c.querySelector("#nbTxt").onclick=()=>{ if(!any()) return; textModal(blankText(bsel)); };
+  });
+}
+function textModal(t){
+  APP.modal(`<h2>Text pro e-mail / WhatsApp</h2><p class="small muted" style="margin:0 0 6px">Text můžeš před zkopírováním upravit. Rodné číslo a číslo OP raději nechtěj přes WhatsApp, doplň je až na schůzce.</p>
+    <textarea id="nbT" class="nvtxt" rows="16" spellcheck="false">${h(t)}</textarea>
+    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" id="nbB">Zpět</button>${navigator.share?'<button class="btn" id="nbS">Sdílet</button>':""}<button class="btn primary" id="nbC">${ic("copy")} Kopírovat</button></div>`, c=>{
+    const ta=c.querySelector("#nbT");
+    c.querySelector("#nbB").onclick=blankModal;
+    c.querySelector("#nbC").onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); APP.toast("Zkopírováno – vlož do e-mailu nebo WhatsAppu"); }catch(e){ ta.select(); document.execCommand&&document.execCommand("copy"); APP.toast("Zkopírováno"); } };
+    const sh=c.querySelector("#nbS"); if(sh) sh.onclick=()=>navigator.share({text:ta.value}).catch(()=>{});
+  });
 }
 function pdf(){
   if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; }
@@ -425,8 +523,9 @@ function bind(){
       c.querySelector("#nvY").onclick=()=>{ APP.close(); wipe(); APP.render(); window.scrollTo(0,0); APP.toast("Vymazáno"); }; }); };
   v.querySelector("#nvCopy").onclick=async()=>{ if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; } try{ await navigator.clipboard.writeText(text()); APP.toast("Zkopírováno – vlož, kam potřebuješ"); }catch(e){ APP.toast("Kopírování se nepovedlo"); } };
   v.querySelector("#nvPdf").onclick=pdf;
+  v.querySelector("#nvBlank").onclick=blankModal;
   v.querySelector("#nvDemo").onclick=()=>{ const n=demo(); rer(); APP.toast(n? (Object.values(sel).some(Boolean)? "Vyplněno testovacími údaji" : "Vyplněn jen základ – zaškrtni produkty a dej Test znovu") : "Všechno už je vyplněné"); };
   counts(v);
 }
-window.NAVRH={_S:SECTIONS, _G:GROUPS, view, bind, wipe, filled, _demo:demo, _text:text, _doc:docPlan, _docSimple:docSimple};
+window.NAVRH={_S:SECTIONS, _G:GROUPS, _bsel:()=>bsel, _blank:blankDoc, _blankText:blankText, view, bind, wipe, filled, _demo:demo, _text:text, _doc:docPlan, _docSimple:docSimple};
 })();
