@@ -21,7 +21,7 @@ const SECTIONS=[
   ["partner","Partner (věk, práce, příjem)","t"],["deti","Děti (počet a věk)","t"],
   ["#","Práce a příjmy"],["status","Pracovní status","s",["zaměstnanec","OSVČ","zaměstnanec + OSVČ","společník s.r.o.","student","rodičovská","nezaměstnaný","důchodce"]],
   ["povol","Povolání – co přesně dělá","t"],["cisty","Čistý příjem","n","Kč/měs"],["hruby","Hrubý příjem","n","Kč/měs"],
-  ["dalsi","Další příjmy (nájem, výživné…)","t"],["#","Výdaje a závazky"],["vydaje","Výdaje domácnosti","n","Kč/měs"],["volne","Kolik zbývá volně","n","Kč/měs"],
+  ["dalsi","Další příjmy (nájem, výživné…)","t"],["#","Výdaje a závazky"],["vydaje","Výdaje domácnosti","m",["celkem bez rozpisu","bydlení / nájem","energie","jídlo a domácnost","doprava","splátky úvěrů","pojištění","děti","telefon a internet","ostatní"],"Zaškrtni položky a doplň částky, součet se spočítá sám."],
   ["rezerva","Rezerva","n","Kč",null,"Standard: aspoň 3 čisté příjmy."],
   ["zav","Závazky (úvěry, leasing, kreditky + limity, ručení)","a",null,"Kontokorent a kreditka se počítají celým limitem."],
   ["exek","Exekuce / insolvence / registry","t"],
@@ -219,7 +219,7 @@ const OV={
 const PH={
  "zak.jmeno":"Jan Novák","zak.deti":"2 děti – 3 a 7 let","zak.povol":"skladník, účetní, programátor…","voz.znacka":"Škoda Octavia 1.5 TSI","pet.plem":"labrador / kříženec","cest.zeme":"Chorvatsko","zak.rc":"950403/1234","zak.op":"123456789, do 2031","zak.tel":"601 234 567","zak.mail":"jan.novak@email.cz",
  "zak.adr":"Dlouhá 12, 110 00 Praha 1","zak.kadr":"jen když je jiná","zak.partner":"Petra, 29, učitelka, 32 000 Kč",
- "zak.cisty":"38 000","zak.hruby":"50 000","zak.vydaje":"25 000","zak.volne":"8 000","zak.rezerva":"100 000",
+ "zak.cisty":"38 000","zak.hruby":"50 000","zak.rezerva":"100 000",
  "zak.zav":"Hypotéka KB 2,1 mil., splátka 14 000 Kč; kreditka limit 30 000 Kč","zak.smlouvy":"ŽP NN, č. 123456, výročí 3/2027, 900 Kč/měs",
  "zak.cile":"bydlení do 2 let, rezerva, důchod","zak.rozpocet":"3 000",
  "voz.provoz":"Jan Novák","voz.vlast":"Jan Novák / ČSOB Leasing","voz.rz":"1AB 2345","voz.vin":"TMBJJ7NE5L0123456","voz.tp":"UJ 123456",
@@ -245,7 +245,7 @@ const PH={
  "penze.prisp":"1 000","penze.zamest":"1 000 Kč do DPS","penze.duchod":"65","penze.ocek":"22 000","penze.urcena":"manželka"
 };
 /* U zaškrtnutých možností těchto polí se objeví kolonka na částku */
-const AMT={"zak.dalsi":"Kč/měs","hypo.vlastni":"Kč","hav.vybava":"Kč"};
+const AMT={"zak.dalsi":"Kč/měs","zak.vydaje":"Kč/měs","hypo.vlastni":"Kč","hav.vybava":"Kč"};
 const JINE="jiné";
 SECTIONS.forEach(s=>s.f.forEach(f=>{ const id=s.id+"."+f[0], o=OV[id]; if(o){ f[2]=o[0]==="c"?"s":o[0]; f[3]=o[1].filter(x=>x!==JINE); }
   if((f[2]==="s"||f[2]==="m") && Array.isArray(f[3]) && f[3].length>=3 && !f[3].includes(JINE)) f[3]=f[3].concat([JINE]); }));
@@ -275,7 +275,8 @@ function input(s,f){
      +(ch.includes(JINE)?`<div class="nvamt">${AMT[id]?`<label>jiné</label><div class="nvjrow">${otherIn(id)}${numIn(id+"$"+JINE,AMT[id],"částka")}</div>`:otherIn(id)}</div>`:""); }
   else if(type==="a") el=`<textarea data-nf="${id}" rows="2" autocomplete="off" spellcheck="false"${ph}>${h(v||"")}</textarea>`;
   else el=`<div class="nvu${unit?" has":""}"><input data-nf="${id}" type="${type==="d"?"date":"text"}" ${type==="n"?'inputmode="decimal"':""} autocomplete="off" spellcheck="false" value="${h(v||"")}"${ph}>${unit?`<span>${h(unit)}</span>`:""}</div>`;
-  return `<div class="nvf"><label>${h(lab)}</label><div class="nvi">${el}${tp?`<div class="nvt">${ic("alert")} ${h(tp)}</div>`:""}</div></div>`;
+  const tot= id==="zak.dalsi"? `<div class="nvtot" data-tot="inc"></div>` : id==="zak.vydaje"? `<div class="nvtot" data-tot="exp"></div>` : "";
+  return `<div class="nvf"><label>${h(lab)}</label><div class="nvi">${el}${tp?`<div class="nvt">${ic("alert")} ${h(tp)}</div>`:""}</div></div>${tot}`;
 }
 function secHtml(s){ const c=GCOL[GRP[s.id]]||GCOL.zak;
   return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${s.f.map(f=>input(s,f)).join("")}</div></div></details>`; }
@@ -292,6 +293,10 @@ function view(){
 /* ---- výstup ---- */
 const num=(t,u)=>{ const x=String(t).replace(/\s/g,"").replace(",","."), nn=/^-?\d+(\.\d+)?$/.test(x)? Number(x).toLocaleString("cs-CZ") : String(t).trim(); return u? nn+" "+u : nn; };
 const tx=id=>String(val[id]||"").trim();
+const pn=t=>{ const x=String(t||"").replace(/\s/g,"").replace(",","."); return /^-?\d+(\.\d+)?$/.test(x)? Number(x) : 0; };
+const sumAmt=id=>(val[id]||[]).reduce((a,o)=>a+pn(val[id+"$"+o]),0);
+function sums(){ const inc=pn(val["zak.cisty"])+sumAmt("zak.dalsi"), exp=sumAmt("zak.vydaje"); return {inc, exp, bal:inc-exp, any:inc>0||exp>0}; }
+const kc=n=>Math.round(n).toLocaleString("cs-CZ")+" Kč/měs";
 function fmt(s,f){ const id=s.id+"."+f[0], v=val[id]; if(v==null) return "";
   if(Array.isArray(v)) return v.map(o=>{ const j=o===JINE&&tx(id+"~"), a=AMT[id]&&tx(id+"$"+o); return (j||o)+(a?" "+num(a,AMT[id]):""); }).join(", ");
   const t=String(v).trim(); if(!t) return "";
@@ -306,7 +311,7 @@ function rows(){ return active().map(s=>{ const g=[]; let cur=["",[]]; g.push(cu
 function prodList(){ return GROUPS.flatMap(g=>g[2]).filter(([k])=>sel[k]).map(x=>x[1]); }
 function text(){
   const dt=new Date().toLocaleDateString("cs-CZ"), pr=prodList();
-  return [`PODKLADY K NÁVRHU – ${dt}`, pr.length? "Produkty: "+pr.join(", ") : ""].filter(Boolean).concat(rows().map(({s,g})=>"\n"+s.t.toUpperCase()+g.map(([t,r])=>(t?"\n["+t+"]":"")+"\n"+r.map(([l,v])=>`- ${l}: ${v}`).join("\n")).join(""))).join("\n");
+  return [`PODKLADY K NÁVRHU – ${dt}`, pr.length? "Produkty: "+pr.join(", ") : ""].filter(Boolean).concat((()=>{ const S=sums(); return S.any? ["\nPŘEHLED ROZPOČTU", S.inc?"- Příjmy celkem: "+kc(S.inc):"", S.exp?"- Výdaje celkem: "+kc(S.exp):"", S.inc&&S.exp?"- Zbývá: "+kc(S.bal):""].filter(Boolean).join("\n") : []; })()).concat(rows().map(({s,g})=>"\n"+s.t.toUpperCase()+g.map(([t,r])=>(t?"\n["+t+"]":"")+"\n"+r.map(([l,v])=>`- ${l}: ${v}`).join("\n")).join(""))).join("\n");
 }
 const FONTS=`<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">`;
 function meta(){ const me=(window.EXTRA&&EXTRA.meOf())||{}; return {me, adv:[me.name,me.phone,me.email].filter(Boolean).map(h).join(" · "), dt:new Date().toLocaleDateString("cs-CZ"), name:val["zak.jmeno"]||"", pr:prodList()}; }
@@ -324,6 +329,7 @@ function docSimple(){ const M=meta();
   .ft{margin-top:8mm;font-size:7.5pt;color:#8a97a5;border-top:.25mm solid #e3e8ee;padding-top:2mm}</style></head><body>
   <div class="hd"><h1>Podklady k návrhu</h1><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>
   <p class="meta">${M.name?`<b>${h(M.name)}</b> · `:""}${M.dt}${M.pr.length?" · "+M.pr.map(h).join(", "):""}<br>Zpracoval: <b>${M.adv||"—"}</b></p>
+  ${(()=>{ const S=sums(); return S.any? `<h2>Přehled rozpočtu</h2><table>${S.inc?`<tr><td>Příjmy celkem</td><td>${kc(S.inc)}</td></tr>`:""}${S.exp?`<tr><td>Výdaje celkem</td><td>${kc(S.exp)}</td></tr>`:""}${S.inc&&S.exp?`<tr><td>Zbývá</td><td>${kc(S.bal)}</td></tr>`:""}</table>` : ""; })()}
   ${rows().map(({s,g})=>`<h2>${h(s.t)}</h2>${g.map(([t,r])=>`${t?`<h4>${h(t)}</h4>`:""}<table>${r.map(([l,v])=>`<tr><td>${h(l)}</td><td>${h(v)}</td></tr>`).join("")}</table>`).join("")}`).join("")||"<p>Nic nevyplněno.</p>"}
   <p class="ft">Interní podklad pro přípravu návrhu. Obsahuje osobní údaje – ukládej jen tam, kam podle pravidel OVB patří.</p></body></html>`;
 }
@@ -341,6 +347,9 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   .cov img{position:absolute;right:10mm;top:9mm;height:15mm}
   .zp{position:absolute;right:10mm;top:29mm;text-align:right;font-size:8pt;color:#5b6680;line-height:1.45;max-width:70mm}.zp span{display:block;font-size:6.8pt;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:#717a8c}.zp b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:11.5pt;color:#1b2a5c}
   .chips{display:flex;flex-wrap:wrap;gap:1.6mm;margin-top:4mm}.chips span{background:#fff;border-radius:3mm;padding:1mm 2.6mm;font-size:7.8pt;font-weight:600;color:#1b2a5c;border-left:1.2mm solid var(--c)}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:0 0 5mm}.sum div{border-radius:4mm;padding:3mm 4mm;background:#f6f7fa}
+  .sum span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:#717a8c;font-weight:700}.sum b{font-family:'Playfair Display',Georgia,serif;font-size:15pt;font-weight:600;color:#1b2a5c}
+  .sum .in{background:#e4f3eb}.sum .ex{background:#fcf1df}.sum .ok{background:#e2f2fa}.sum .neg{background:#fceae5}.sum .neg b{color:#d9614c}
   .sec{break-inside:avoid-page;margin-bottom:5mm;border-radius:4mm;overflow:hidden;border:.3mm solid #e3e7ee}
   .sh{background:var(--cs);padding:2.6mm 4mm;display:flex;align-items:center;gap:3mm}
   .sh b{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#1b2a5c}
@@ -358,6 +367,8 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   <div class="zp"><span>Zpracoval</span><b>${M.me.name?h(M.me.name):"&nbsp;"}</b>${[M.me.phone,M.me.email].filter(Boolean).map(h).join(" · ")}</div>
   ${M.pr.length?`<div class="chips">${GROUPS.flatMap(g=>g[2].filter(([k])=>sel[k]).map(([,n])=>`<span style="--c:${GCOL[g[0]][0]}">${h(n)}</span>`)).join("")}</div>`:""}
   <img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>
+  ${(()=>{ const S=sums(); if(!S.any) return ""; const t=[S.inc?["Příjmy celkem",kc(S.inc),"in"]:null, S.exp?["Výdaje celkem",kc(S.exp),"ex"]:null, S.inc&&S.exp?["Zbývá",kc(S.bal),S.bal<0?"neg":"ok"]:null].filter(Boolean);
+    return `<div class="sum">${t.map(([l,v,c])=>`<div class="${c}"><span>${l}</span><b>${v}</b></div>`).join("")}</div>`; })()}
   ${R.map(({s,g,n})=>{ const c=grp(s.id); return `<div class="sec" style="--c:${c[0]};--cs:${c[1]}"><div class="sh"><i></i><b>${h(s.t)}</b><span>${ud(n)}</span></div><div class="sb">
     ${g.map(([t,r])=>`${t?`<h4>${h(t)}</h4>`:""}<div class="kv">${r.map(([l,v])=>`<div class="${v.length>60?"w":""}"><span>${h(l)}</span><b>${h(v)}</b></div>`).join("")}</div>`).join("")}</div></div>`; }).join("")||"<p>Nic nevyplněno.</p>"}
   <div class="ft"><span>Interní podklad pro přípravu návrhu. Obsahuje osobní údaje – ukládej jen tam, kam podle pravidel OVB patří.</span><span>Zpracoval: ${M.adv||"—"}</span></div></body></html>`;
@@ -378,7 +389,10 @@ function pdf(){
     c.querySelector("#nvPx").onclick=APP.close;
     c.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ APP.close(); printHtml(b.dataset.st==="plan"? docPlan() : docSimple()); }); });
 }
-function counts(root){ active().forEach(s=>{ const fs=fields(s), n=fs.filter(f=>fmt(s,f)).length, e=root.querySelector(`[data-cnt="${s.id}"]`), e2=root.querySelector(`[data-cnt2="${s.id}"]`);
+function totals(root){ const S=sums(), i=root.querySelector('[data-tot="inc"]'), e=root.querySelector('[data-tot="exp"]');
+  if(i) i.innerHTML=S.inc? `<span>Příjmy celkem</span><b>${kc(S.inc)}</b>` : "";
+  if(e) e.innerHTML=S.exp? `<span>Výdaje celkem</span><b>${kc(S.exp)}</b>${S.inc?`<span>Zbývá</span><b class="${S.bal<0?"neg":""}">${kc(S.bal)}</b>`:""}` : ""; }
+function counts(root){ totals(root); active().forEach(s=>{ const fs=fields(s), n=fs.filter(f=>fmt(s,f)).length, e=root.querySelector(`[data-cnt="${s.id}"]`), e2=root.querySelector(`[data-cnt2="${s.id}"]`);
   if(e){ e.textContent=`${n}/${fs.length}`; e.classList.toggle("on",n>0); } if(e2) e2.textContent=n? " "+n : ""; }); }
 const rer=()=>{ const y=window.scrollY; APP.render(); window.scrollTo(0,y); };
 function bind(){

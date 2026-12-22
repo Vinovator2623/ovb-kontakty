@@ -582,3 +582,5 @@ details.nvs>summary{align-items:center;gap:10px;justify-content:flex-start;paddi
 .nvjrow{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px}
 .nvjine{margin-top:6px}.nvamt .nvjine{margin-top:0}
 .nvm+.nvjine{margin-top:8px}
+.nvtot:not(:empty){display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:flex-end;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.nvtot span{color:var(--muted)}.nvtot b{color:var(--nc);font-size:16px}.nvtot b.neg{color:var(--danger)}
