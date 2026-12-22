@@ -544,3 +544,11 @@ a.item.swr::after{left:-60px;color:#3b82f6}
 @media (prefers-reduced-motion:reduce){ .kpop{animation:none} }
 :root[data-theme="dark"] .kp{--kpbg:#1b2a3f}
 @media (prefers-color-scheme: dark){ :root[data-theme="auto"] .kp{--kpbg:#1b2a3f} }
+/* Pořadí karet kalkulaček */
+.kttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ktabs.kedit{flex-wrap:wrap;overflow:visible;user-select:none;-webkit-user-select:none}
+.kchip{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 5px;border:1px dashed var(--c);border-radius:999px;background:var(--cs);color:var(--navy);font-size:14px;cursor:grab} .kchip .kti{touch-action:none}
+.kchip.drag{cursor:grabbing;opacity:.6;box-shadow:0 0 0 2px var(--c)}
+.ktabs .kchip button{width:32px;height:32px;min-height:0;padding:0;justify-content:center;background:var(--kpbg,#fff);color:var(--navy)} .ktabs .kchip button:disabled{opacity:.3;cursor:default}
+.kchip button .ic,.kchip button svg{width:16px;height:16px;transform:rotate(-90deg)}
+@media (max-width:640px){ .ktabs.kedit{flex-direction:column;flex-wrap:nowrap} .kchip span{flex:1} .kchip button .ic,.kchip button svg{transform:none} }

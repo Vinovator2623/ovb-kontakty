@@ -386,17 +386,41 @@ function pdf(id){
   f.srcdoc=html;
 }
 
+/* Vlastní pořadí karet kalkulaček (settings.kalkOrder); nová kalkulačka se zařadí za svou výchozí sousedku */
+const KSET=()=>STORE.settings();
+let kEdit=false;
+function kOrder(){ const ids=CALCS.filter(x=>!x[3]).map(x=>x[0]), o=[...new Set(KSET().kalkOrder||[])].filter(x=>ids.includes(x)); ids.forEach((x,i)=>{ if(o.includes(x)) return; const p=ids.slice(0,i).reverse().find(y=>o.includes(y)); o.splice(p? o.indexOf(p)+1 : 0,0,x); }); return o; }
+function tabsHtml(id){ const c=CALCS.find(x=>x[0]===id), O=kOrder();
+  return O.map((k,i)=>{ const n=CALCS.find(x=>x[0]===k)[1], m=KMETA[k], st=`style="--c:var(--${m[0]});--cs:var(--${m[0]}s)"`;
+    return kEdit? `<div class="kchip" data-kid="${k}" ${st}>${ill(m[1],"kti")}<span>${n}</span><button data-kmv="-1" ${i?"":"disabled"} aria-label="${n}: posunout dopředu">${ic("arrow-up")}</button><button data-kmv="1" ${i<O.length-1?"":"disabled"} aria-label="${n}: posunout dozadu">${ic("arrow-down")}</button></div>`
+      : `<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}" ${st}>${ill(m[1],"kti")}${n}</button>`; }).join(""); }
+function saveOrder(o){ if(o) KSET().kalkOrder=o; else delete KSET().kalkOrder; STORE.settingsChanged(); }
+function bindOrder(id){
+  document.getElementById("kOrd").onclick=()=>{ kEdit=!kEdit; APP.render(); };
+  if(!kEdit) return;
+  document.getElementById("kOrd0").onclick=()=>{ saveOrder(null); APP.render(); };
+  const box=document.querySelector(".ktabs"), now=()=>[...box.querySelectorAll(".kchip")].map(e=>e.dataset.kid);
+  const draw=()=>{ box.innerHTML=tabsHtml(id); };
+  box.onclick=e=>{ const b=e.target.closest("[data-kmv]"); if(!b) return; const k=b.closest(".kchip").dataset.kid, d=+b.dataset.kmv, o=now(), i=o.indexOf(k), j=i+d; if(j<0||j>=o.length) return;
+    [o[i],o[j]]=[o[j],o[i]]; saveOrder(o); draw(); const c=box.querySelector(`[data-kid="${k}"]`), n=c.querySelector(`[data-kmv="${d}"]`); (n.disabled? c.querySelector("[data-kmv]:not(:disabled)") : n).focus(); };
+  // tažení myší i prstem
+  box.onpointerdown=e=>{ const c=e.target.closest(".kchip"); if(!c || e.target.closest("button") || e.button>0 || (e.pointerType==="touch" && !e.target.closest(".kti"))) return; e.preventDefault(); const before=now().join(); c.classList.add("drag"); box.setPointerCapture(e.pointerId);
+    box.onpointermove=m=>{ const t=document.elementsFromPoint(m.clientX,m.clientY).map(x=>x.closest(".kchip")).find(x=>x&&x!==c&&box.contains(x)); if(!t) return; const r=t.getBoundingClientRect(), all=[...box.children], fwd=all.indexOf(t)>all.indexOf(c);
+      const half=getComputedStyle(box).flexDirection==="column"? m.clientY>r.top+r.height/2 : m.clientX>r.left+r.width/2; if(fwd&&half) t.after(c); else if(!fwd&&!half) t.before(c); };
+    box.onpointerup=box.onpointercancel=()=>{ box.onpointermove=box.onpointerup=box.onpointercancel=null; const o=now(); if(o.join()!==before) saveOrder(o); draw(); }; };
+}
 function view(id){
-  id=id && C[id]? id : "invest"; const c=CALCS.find(x=>x[0]===id), M=KMETA[id]||KMETA.invest; ensureArt();
-  return `<div class="kp" style="--c:var(--${M[0]});--cs:var(--${M[0]}s)"><h1>Kalkulačky</h1>
-    <div class="ktabs">${CALCS.filter(x=>!x[3]).map(([k,n])=>{ const m=KMETA[k]; return `<button data-kc="${k}" class="${k===id||(c[3]&&k==="hypo")?"on":""}" style="--c:var(--${m[0]});--cs:var(--${m[0]}s)">${ill(m[1],"kti")}${n}</button>`; }).join("")}</div>
+  id=id && C[id]? id : kOrder()[0]; const c=CALCS.find(x=>x[0]===id), M=KMETA[id]||KMETA.invest; ensureArt();
+  return `<div class="kp" style="--c:var(--${M[0]});--cs:var(--${M[0]}s)"><div class="kttl"><h1>Kalkulačky</h1><span class="row">${kEdit?`<button class="btn small ghost" id="kOrd0">Výchozí pořadí</button>`:""}<button class="btn small ${kEdit?"":"ghost"}" id="kOrd">${kEdit?ic("check")+" Hotovo":ic("settings")+" Upravit pořadí"}</button></span></div>
+    ${kEdit?`<p class="small muted" style="margin:0 0 8px">Kartu přetáhni (prstem ji chyť za obrázek), nebo ji posuň šipkami. Pořadí platí jen pro tebe. Při přihlášení Googlem se přenese i na tvoje další zařízení.</p>`:""}
+    <div class="ktabs${kEdit?" kedit":""}">${tabsHtml(id)}</div>
     <div class="card ksheet"><div class="khead"><div class="kht"><span class="kn">${h(M[2])}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p>
       <button class="btn" id="kPdf" title="Uložit výpočet jako PDF ve stylu finančního plánu">${ic("download")} PDF pro klienta</button></div>${ill(M[1])}</div>
     <div class="kin">${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div></div>
     <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p></div>`;
 }
 function bind(id){
-  id=id && C[id]? id : "invest";
+  id=id && C[id]? id : kOrder()[0]; bindOrder(id);
   document.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{ location.hash="#/kalkulacky/"+b.dataset.kc; });
   document.getElementById("kPdf").onclick=()=>pdf(id);
   const openState=()=>[...document.querySelectorAll("#kBody details")].map(d=>d.open);
