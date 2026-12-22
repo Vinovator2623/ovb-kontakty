@@ -331,7 +331,7 @@ const C={
 /* ---------- export do PDF (tisk) ---------- */
 function printDoc(id){
   const c=CALCS.find(x=>x[0]===id), M=KMETA[id]||KMETA.invest, src=document.getElementById("kBody"); if(!src || !window.FPTPL) return "";
-  const b=src.cloneNode(true);
+  const b=src.cloneNode(true); b.querySelectorAll(".kq,.kpop").forEach(e=>e.remove());
   b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, raw=e.value||e.placeholder||"–", txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : /^\d{5,}$/.test(raw)? nf(+raw) : raw.replace(/^(\d+)\.(\d+)$/,"$1,$2");
     const d=document.createElement("div"); d.className="kv"; d.innerHTML=`<span>${h(lab?lab.textContent:"")}</span><b>${h(txt)}</b>`; e.parentNode.replaceWith(d); });
   b.querySelectorAll("button,.tabs").forEach(e=>e.remove());
@@ -403,8 +403,9 @@ function bind(id){
   const wire=()=>document.querySelectorAll("#kBody [data-k]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{
     vals[e.dataset.k]=e.value; try{ localStorage.setItem(LS,JSON.stringify(vals)); }catch(x){}
     const k=e.dataset.k, pos=e.selectionStart, op=openState(); document.getElementById("kBody").innerHTML=C[id]();
-    document.querySelectorAll("#kBody details").forEach((d,i)=>{ if(op[i]!=null) d.open=op[i]; }); wire();
+    document.querySelectorAll("#kBody details").forEach((d,i)=>{ if(op[i]!=null) d.open=op[i]; }); if(window.KTIPS) KTIPS.apply(id); wire();
     const n=document.querySelector(`#kBody [data-k="${k}"]`); if(n){ n.focus(); if(n.setSelectionRange&&pos!=null) try{ n.setSelectionRange(pos,pos); }catch(x){} } }));
+  if(window.KTIPS) KTIPS.apply(id);
   wire();
 }
 window.KALK={view, bind, fv, retireAge, PAR, calc:C, pdf, printDoc};
