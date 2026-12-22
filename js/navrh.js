@@ -238,7 +238,7 @@ function docSimple(){ const M=meta();
 }
 /* Nový styl: barevný, jako finanční plán */
 function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
-  const grp=id=>GCOL[GRP[id]]||GCOL.zak;
+  const grp=id=>GCOL[GRP[id]]||GCOL.zak, ud=n=>n+" "+(n===1?"údaj":n>1&&n<5?"údaje":"údajů");
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Podklady k návrhu${M.name?" – "+h(M.name):""}</title>${FONTS}
   <style>@page{size:A4;margin:12mm 12mm 14mm}*{box-sizing:border-box}
   body{font-family:Inter,Arial,sans-serif;color:#243047;font-size:9pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -262,10 +262,10 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   .kv span{display:block;font-size:7pt;color:#717a8c;line-height:1.3}
   .kv b{font-weight:600;color:#1b2a5c;font-size:9.3pt;white-space:pre-wrap}
   .ft{margin-top:6mm;font-size:7.2pt;color:#8a93a3;display:flex;justify-content:space-between;gap:6mm;border-top:.3mm solid #e3e7ee;padding-top:2mm}</style></head><body>
-  <div class="cov"><span class="k">PODKLADY K NÁVRHU</span><h1>${M.name?h(M.name):"Klient"}</h1><div class="m">${M.dt} · vyplněno ${tot} údajů${M.me.name?" · poradce "+h(M.me.name):""}</div>
+  <div class="cov"><span class="k">PODKLADY K NÁVRHU</span><h1>${M.name?h(M.name):"Klient"}</h1><div class="m">${M.dt} · vyplněno ${ud(tot)}${M.me.name?" · poradce "+h(M.me.name):""}</div>
   ${M.pr.length?`<div class="chips">${GROUPS.flatMap(g=>g[2].filter(([k])=>sel[k]).map(([,n])=>`<span style="--c:${GCOL[g[0]][0]}">${h(n)}</span>`)).join("")}</div>`:""}
   <img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>
-  ${R.map(({s,g,n})=>{ const c=grp(s.id); return `<div class="sec" style="--c:${c[0]};--cs:${c[1]}"><div class="sh"><i></i><b>${h(s.t)}</b><span>${n} ${n===1?"údaj":n<5?"údaje":"údajů"}</span></div><div class="sb">
+  ${R.map(({s,g,n})=>{ const c=grp(s.id); return `<div class="sec" style="--c:${c[0]};--cs:${c[1]}"><div class="sh"><i></i><b>${h(s.t)}</b><span>${ud(n)}</span></div><div class="sb">
     ${g.map(([t,r])=>`${t?`<h4>${h(t)}</h4>`:""}<div class="kv">${r.map(([l,v])=>`<div class="${v.length>60?"w":""}"><span>${h(l)}</span><b>${h(v)}</b></div>`).join("")}</div>`).join("")}</div></div>`; }).join("")||"<p>Nic nevyplněno.</p>"}
   <div class="ft"><span>Interní podklad pro přípravu návrhu. Obsahuje osobní údaje – ukládej jen tam, kam podle pravidel OVB patří.</span><span>${M.adv}</span></div></body></html>`;
 }
