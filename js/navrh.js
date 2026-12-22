@@ -257,6 +257,19 @@ const fields=s=>s.f.filter(f=>f[0]!=="#");
 const filled=()=>Object.keys(val).some(k=>{ const v=val[k]; return Array.isArray(v)? v.length : (v!=null && String(v).trim()!==""); });
 const active=()=>SECTIONS.filter(x=>x.always||x.when(sel));
 function wipe(){ sel={}; val={}; closed={}; }
+/* Test: předvyplní prázdná pole zvolených oblastí smyšlenými údaji (jen v paměti, jako ruční vyplnění). */
+const DEMO_N={"Kč":50000,"Kč/měs":3000,"%":5,"let":10,"měs":12,"km":10000,"kg":80,"cm":180};
+const DEMO_M={"zak.dalsi":[["nájem",6000]],"zak.vydaje":[["bydlení / nájem",12000],["energie",3500],["jídlo a domácnost",9000],["doprava",2500]]};
+function demo(){ let n=0; const empty=id=>{ const x=val[id]; return Array.isArray(x)? !x.length : (x==null || String(x).trim()===""); };
+  active().forEach(s=>fields(s).forEach(f=>{ const [k,,type,opt]=f, id=s.id+"."+k; if(!empty(id)) return; n++;
+    const pick=Array.isArray(opt)? opt.filter(o=>o!==JINE) : [];
+    if(type==="s") val[id]=pick[0]||"";
+    else if(type==="y") val[id]="Ne";
+    else if(type==="m"){ if(DEMO_M[id]){ val[id]=DEMO_M[id].map(x=>x[0]); DEMO_M[id].forEach(([o,a])=>val[id+"$"+o]=String(a)); } else { val[id]=pick.slice(0,1); if(AMT[id]&&pick[0]) val[id+"$"+pick[0]]="5000"; } }
+    else if(type==="d") val[id]= /dn|nar/.test(k)? "1995-04-03" : new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+    else if(type==="n") val[id]= PH[id]? PH[id].replace(/\s/g,"") : String(DEMO_N[opt]||100);
+    else { const ph=PH[id]||"test"; if(/^jen /.test(ph)){ n--; return; } val[id]= /…$/.test(ph)? ph.split(",")[0].trim() : ph; } }));
+  return n; }
 const fab=()=>{ const f=document.getElementById("fab"); if(f) f.style.display=location.hash.startsWith("#/navrh")?"none":""; };
 window.addEventListener("hashchange",fab);
 window.addEventListener("beforeunload",e=>{ if(filled()){ e.preventDefault(); e.returnValue=""; } });
@@ -282,7 +295,7 @@ function secHtml(s){ const c=GCOL[GRP[s.id]]||GCOL.zak;
   return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${s.f.map(f=>input(s,f)).join("")}</div></div></details>`; }
 function view(){
   const act=active();
-  return `<div class="nv"><div class="row between nvtop"><h1>Podklady k návrhu</h1><span class="row" style="gap:6px"><button class="btn small ghost" id="nvAll">Sbalit vše</button></span></div>
+  return `<div class="nv"><div class="row between nvtop"><h1>Podklady k návrhu</h1><span class="row" style="gap:6px"><button class="btn small ghost" id="nvDemo" title="Vyplní prázdná pole zvolených oblastí smyšlenými údaji">Test</button><button class="btn small ghost" id="nvAll">Sbalit vše</button></span></div>
   <div class="nvwarn">${ic("lock")} <span><b>Nic se neukládá.</b> Údaje drží jen tahle otevřená stránka. Po zavření aplikace nebo „Vymazat“ zmizí. Ven je dostaneš jen přes PDF nebo Kopírovat.</span></div>
   <div class="card nvpick"><p class="small muted" style="margin:0 0 4px">Co s klientem řešíš? Zaškrtni produkty, ukážou se jen jejich otázky.</p>
   ${GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>`<button data-np="${k}" class="${sel[k]?"on":""}">${sel[k]?ic("check"):""}${h(nm)}</button>`).join("")}</div></div>`).join("")}</div>
@@ -412,7 +425,8 @@ function bind(){
       c.querySelector("#nvY").onclick=()=>{ APP.close(); wipe(); APP.render(); window.scrollTo(0,0); APP.toast("Vymazáno"); }; }); };
   v.querySelector("#nvCopy").onclick=async()=>{ if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; } try{ await navigator.clipboard.writeText(text()); APP.toast("Zkopírováno – vlož, kam potřebuješ"); }catch(e){ APP.toast("Kopírování se nepovedlo"); } };
   v.querySelector("#nvPdf").onclick=pdf;
+  v.querySelector("#nvDemo").onclick=()=>{ const n=demo(); rer(); APP.toast(n? (Object.values(sel).some(Boolean)? "Vyplněno testovacími údaji" : "Vyplněn jen základ – zaškrtni produkty a dej Test znovu") : "Všechno už je vyplněné"); };
   counts(v);
 }
-window.NAVRH={view, bind, wipe, filled, _text:text, _doc:docPlan, _docSimple:docSimple};
+window.NAVRH={view, bind, wipe, filled, _demo:demo, _text:text, _doc:docPlan, _docSimple:docSimple};
 })();
