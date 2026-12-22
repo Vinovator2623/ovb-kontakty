@@ -455,12 +455,15 @@ function blankDoc(st,keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, P=bPages(
       s.f.forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else rows.push(`<tr><td>${h(f[1])}</td><td>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</td></tr>`); }); fl(); return o; }).join("")}
     <p class="ft">Podklady k návrhu · ${h(p.t)}${adv?" · Zpracoval: "+adv:""}</p></section>`).join("")}</body></html>`;
 }
-function blankText(keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, done={}, out=[];
+function blankQs(keys){ const done={}, out=[];
   bPages(keys).forEach(p=>p.secs.forEach(id=>{ if(done[id]) return; done[id]=1; const s=BY[id]; out.push("", s.t.toUpperCase());
-    s.f.forEach(f=>{ if(f[0]==="#"){ out.push("", f[1]+":"); return; } const [k,lab,type,opt]=f, id2=s.id+"."+k;
-      let x=""; if(type==="s"||type==="m") x=" ("+opt.join(", ")+(type==="m"?"; může být víc":"")+(AMT[id2]?"; napište i částku":"")+")"; else if(type==="y") x=" (ano, ne)"; else if(type==="n"&&typeof opt==="string") x=" ("+opt+")"; else if(type==="d" && !/datum/i.test(lab)) x=" (datum)";
-      out.push("- "+lab+x+": "); }); }));
-  return ["Dobrý den,","pro přípravu návrhu Vás prosím o tyto informace. Stačí odpovědět přímo do zprávy, co nevíte, klidně vynechte."].concat(out).concat(["","Děkuji"+(me.name?"\n"+me.name:"")+(me.phone?"\n"+me.phone:"")]).join("\n"); }
+    s.f.forEach(f=>{ if(f[0]==="#"){ out.push("", f[1]+":"); return; } out.push("- "+f[1]+": "); }); }));
+  return out.join("\n").replace(/^\n+/,""); }
+const QS="{otázky}";
+const DEF_TPL=()=>{ const me=(window.EXTRA&&EXTRA.meOf())||{}; return "Dobrý den,\npro přípravu návrhu Vás prosím o tyto informace. Stačí odpovědět přímo do zprávy, co nevíte, klidně vynechte.\n\n"+QS+"\n\nDěkuji"+(me.name?"\n"+me.name:"")+(me.phone?"\n"+me.phone:""); };
+const tpls=()=>{ const st=STORE.settings(); return st.nvTpl||(st.nvTpl=[]); };
+const fillTpl=(t,keys)=>t.includes(QS)? t.split(QS).join(blankQs(keys)) : t;
+function blankText(keys){ return fillTpl(DEF_TPL(),keys); }
 function blankModal(){
   if(!bsel){ bsel={zak:1}; AREAS.forEach(([k])=>{ if(sel[k]) bsel[k]=1; }); if(Object.keys(bsel).length===1) AREAS.forEach(([k])=>bsel[k]=1); }
   const chips=()=>`<div class="nvg" style="--nc:${GCOL.zak[0]};--ncs:${GCOL.zak[1]}"><div class="nvchips">${AREAS.slice(0,1).map(chip).join("")}</div></div>`+GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>chip([k,nm])).join("")}</div></div>`).join("");
@@ -479,17 +482,38 @@ function blankModal(){
     c.querySelector("#nbNone").onclick=()=>{ bsel={}; re(); };
     c.querySelector("#nbX").onclick=APP.close;
     c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel)); });
-    c.querySelector("#nbTxt").onclick=()=>{ if(!any()) return; textModal(blankText(bsel)); };
+    c.querySelector("#nbTxt").onclick=()=>{ if(!any()) return; textModal(); };
   });
 }
-function textModal(t){
-  APP.modal(`<h2>Text pro e-mail / WhatsApp</h2><p class="small muted" style="margin:0 0 6px">Text můžeš před zkopírováním upravit. Rodné číslo a číslo OP raději nechtěj přes WhatsApp, doplň je až na schůzce.</p>
-    <textarea id="nbT" class="nvtxt" rows="16" spellcheck="false">${h(t)}</textarea>
+let tplSel="";
+function textModal(){
+  const T=tpls(), cur=T.find(x=>x.id===tplSel), raw=cur? cur.text : DEF_TPL();
+  APP.modal(`<h2>Text pro e-mail / WhatsApp</h2>
+    <div class="nvtpl"><label class="small muted">Šablona</label><select id="nbSel"><option value="">Výchozí</option>${T.map(x=>`<option value="${h(x.id)}" ${x.id===tplSel?"selected":""}>${h(x.name)}</option>`).join("")}</select>
+      ${cur?'<button class="btn small" id="nbEd">Upravit</button>':""}<button class="btn small" id="nbNew">+ Nová šablona</button></div>
+    <p class="small muted" style="margin:4px 0 6px">Text můžeš před zkopírováním upravit. Rodné číslo a číslo OP raději nechtěj přes WhatsApp, doplň je až na schůzce.</p>
+    <textarea id="nbT" class="nvtxt" rows="15" spellcheck="false">${h(fillTpl(raw,bsel))}</textarea>
     <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" id="nbB">Zpět</button>${navigator.share?'<button class="btn" id="nbS">Sdílet</button>':""}<button class="btn primary" id="nbC">${ic("copy")} Kopírovat</button></div>`, c=>{
     const ta=c.querySelector("#nbT");
+    c.querySelector("#nbSel").onchange=e=>{ tplSel=e.target.value; textModal(); };
+    const ed=c.querySelector("#nbEd"); if(ed) ed.onclick=()=>tplEditor(cur); c.querySelector("#nbNew").onclick=()=>tplEditor(null);
     c.querySelector("#nbB").onclick=blankModal;
     c.querySelector("#nbC").onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); APP.toast("Zkopírováno – vlož do e-mailu nebo WhatsAppu"); }catch(e){ ta.select(); document.execCommand&&document.execCommand("copy"); APP.toast("Zkopírováno"); } };
     const sh=c.querySelector("#nbS"); if(sh) sh.onclick=()=>navigator.share({text:ta.value}).catch(()=>{});
+  });
+}
+function tplEditor(t){
+  APP.modal(`<h2>${t?"Upravit šablonu":"Nová šablona"}</h2>
+    <p class="small muted" style="margin:0 0 6px">Šablona se uloží do aplikace, proto do ní nepiš údaje klienta. Kam napíšeš <b>${QS}</b>, tam se doplní otázky vybraných oblastí.</p>
+    <input id="tpN" class="nvtxtn" placeholder="Název, např. WhatsApp – krátce" value="${h(t?t.name:"")}" autocomplete="off">
+    <textarea id="tpT" class="nvtxt" rows="12" spellcheck="false">${h(t?t.text:DEF_TPL())}</textarea>
+    <div class="row" style="gap:8px;margin-top:10px">${t?'<button class="btn danger" id="tpD">Smazat</button>':""}<span class="grow"></span><button class="btn" id="tpX">Zpět</button><button class="btn primary" id="tpS">Uložit</button></div>`, c=>{
+    c.querySelector("#tpX").onclick=textModal;
+    c.querySelector("#tpS").onclick=()=>{ const name=c.querySelector("#tpN").value.trim(), text=c.querySelector("#tpT").value; if(!name){ APP.toast("Doplň název šablony"); return; }
+      const T=tpls(); if(t){ t.name=name; t.text=text; } else { const n={id:"t"+Date.now().toString(36), name, text}; T.push(n); tplSel=n.id; }
+      STORE.settingsChanged(); APP.toast("Šablona uložena"); textModal(); };
+    const d=c.querySelector("#tpD"); if(d) d.onclick=()=>{ if(!d.dataset.sure){ d.dataset.sure=1; d.textContent="Opravdu smazat?"; return; }
+      const st=STORE.settings(); st.nvTpl=tpls().filter(x=>x.id!==t.id); tplSel=""; STORE.settingsChanged(); APP.toast("Šablona smazána"); textModal(); };
   });
 }
 function pdf(){

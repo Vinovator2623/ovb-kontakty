@@ -588,3 +588,5 @@ details.nvs>summary{align-items:center;gap:10px;justify-content:flex-start;paddi
 .nvbtxt{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;margin-top:10px;cursor:pointer;color:var(--text);font:inherit}.nvbtxt b{display:flex;align-items:center;gap:6px}.nvbtxt:hover{border-color:var(--accent)}
 textarea.nvtxt{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid #b9c6d4;border-radius:10px;background:#f4f7fb;color:var(--text);resize:vertical}
 .nvtop{flex-wrap:wrap;gap:6px}.nvtop>.row{flex-wrap:wrap}
+.nvtpl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}.nvtpl select{flex:1;min-width:150px;padding:8px 10px;border:1px solid #b9c6d4;border-radius:10px;background:#f4f7fb;font:inherit;color:var(--text)}
+input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:10px;background:#f4f7fb;font:inherit;color:var(--text);margin-bottom:8px}
