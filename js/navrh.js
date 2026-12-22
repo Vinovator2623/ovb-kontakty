@@ -493,20 +493,21 @@ function textModal(){
       ${cur?'<button class="btn small" id="nbEd">Upravit</button>':""}<button class="btn small" id="nbNew">+ Nová šablona</button></div>
     <p class="small muted" style="margin:4px 0 6px">Text můžeš před zkopírováním upravit. Rodné číslo a číslo OP raději nechtěj přes WhatsApp, doplň je až na schůzce.</p>
     <textarea id="nbT" class="nvtxt" rows="15" spellcheck="false">${h(fillTpl(raw,bsel))}</textarea>
-    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" id="nbB">Zpět</button>${navigator.share?'<button class="btn" id="nbS">Sdílet</button>':""}<button class="btn primary" id="nbC">${ic("copy")} Kopírovat</button></div>`, c=>{
+    <div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px"><button class="btn" id="nbB">Zpět</button><button class="btn" id="nbSv" title="Uloží upravený text jako vlastní šablonu">Uložit jako šablonu</button>${navigator.share?'<button class="btn" id="nbS">Sdílet</button>':""}<button class="btn primary" id="nbC">${ic("copy")} Kopírovat</button></div>`, c=>{
     const ta=c.querySelector("#nbT");
     c.querySelector("#nbSel").onchange=e=>{ tplSel=e.target.value; textModal(); };
     const ed=c.querySelector("#nbEd"); if(ed) ed.onclick=()=>tplEditor(cur); c.querySelector("#nbNew").onclick=()=>tplEditor(null);
+    c.querySelector("#nbSv").onclick=()=>{ const q=blankQs(bsel); let t=ta.value; if(q && t.includes(q)) t=t.split(q).join(QS); tplEditor(null,t,cur?cur.name+" (upravená)":""); };
     c.querySelector("#nbB").onclick=blankModal;
     c.querySelector("#nbC").onclick=async()=>{ try{ await navigator.clipboard.writeText(ta.value); APP.toast("Zkopírováno – vlož do e-mailu nebo WhatsAppu"); }catch(e){ ta.select(); document.execCommand&&document.execCommand("copy"); APP.toast("Zkopírováno"); } };
     const sh=c.querySelector("#nbS"); if(sh) sh.onclick=()=>navigator.share({text:ta.value}).catch(()=>{});
   });
 }
-function tplEditor(t){
+function tplEditor(t,txt,nm){
   APP.modal(`<h2>${t?"Upravit šablonu":"Nová šablona"}</h2>
     <p class="small muted" style="margin:0 0 6px">Šablona se uloží do aplikace, proto do ní nepiš údaje klienta. Kam napíšeš <b>${QS}</b>, tam se doplní otázky vybraných oblastí.</p>
-    <input id="tpN" class="nvtxtn" placeholder="Název, např. WhatsApp – krátce" value="${h(t?t.name:"")}" autocomplete="off">
-    <textarea id="tpT" class="nvtxt" rows="12" spellcheck="false">${h(t?t.text:DEF_TPL())}</textarea>
+    <input id="tpN" class="nvtxtn" placeholder="Název, např. WhatsApp – krátce" value="${h(t?t.name:(nm||""))}" autocomplete="off">
+    <textarea id="tpT" class="nvtxt" rows="12" spellcheck="false">${h(t?t.text:(txt!=null?txt:DEF_TPL()))}</textarea>
     <div class="row" style="gap:8px;margin-top:10px">${t?'<button class="btn danger" id="tpD">Smazat</button>':""}<span class="grow"></span><button class="btn" id="tpX">Zpět</button><button class="btn primary" id="tpS">Uložit</button></div>`, c=>{
     c.querySelector("#tpX").onclick=textModal;
     c.querySelector("#tpS").onclick=()=>{ const name=c.querySelector("#tpN").value.trim(), text=c.querySelector("#tpT").value; if(!name){ APP.toast("Doplň název šablony"); return; }
