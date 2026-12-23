@@ -1,6 +1,11 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.18", date:"2026-12-23", items:[
+    "Import kontaktů z Excelu (.xlsx) i CSV: Nastavení → Import a záloha → Nahrát kontakty z tabulky. Nezáleží na tom, jak je tabulka uspořádaná, aplikace sloupce sama odhadne a ty je zkontroluješ.",
+    "Před uložením uvidíš, kdo je nový a kdo se sloučí s kontaktem, který už máš. Kde si aplikace není jistá, rozhodneš ty. Celý import jde hned po nahrání vrátit zpět.",
+    "Nastavení → Pole na kartě: pole si odebereš, přidáš nebo vrátíš. Odebrání údaje u lidí nesmaže, jen je skryje.",
+    "Opraveno: při velkém množství kontaktů se data v zařízení nemusela uložit."]},
   {v:"3.17", date:"2026-12-23", items:[
     "Podklady k návrhu → Prázdné otázky: vybereš oblasti a stáhneš prázdný formulář k tisku (PDF přehledný nebo jednoduchý, každá oblast na vlastním listu).",
     "Text pro e-mail / WhatsApp: jen otázky vybraných oblastí, můžeš je upravit a zkopírovat.",
