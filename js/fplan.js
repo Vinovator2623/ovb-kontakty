@@ -142,7 +142,7 @@ const FIT=`(function(){ function fit(){ var mm=document.createElement("div"); mm
 function docHtml(P, ex){
   ex=ex||{}; const t=totals(P), A=adults(P), kids=P.people.filter(x=>x.kind==="child");
   const mm=+P.date.slice(5,7), yy=P.date.slice(0,4), foottxt=`${h(P.names)} · ${String(mm).padStart(2,"0")}/${yy}`;
-  const me=(window.EXTRA&&EXTRA.meOf())||{}, a0=P.adviser||{}, adv={name:a0.name||me.name||"", phone:a0.phone||me.phone||"", email:a0.email||me.email||""}; let pg=0, ch=0;
+  const me=(window.EXTRA&&EXTRA.meOf())||{}, a0=P.adviser||{}, adv={name:a0.name||me.name||"", phone:a0.phone||me.phone||"", email:a0.email||me.email||""}, aw=adv.name.trim().split(/\s+/), advF=!!adv.name && D.genderOf({firstName:aw.slice(0,-1).join(" ")||aw[0], lastName:aw.length>1?aw[aw.length-1]:""})==="z"; let pg=0, ch=0;
   const foot=()=>`<div class="foot"><img src="${IMG}logo_profifp.svg" alt=""><span>${foottxt}</span><span class="pg">${++pg}</span></div>`;
   const head=(title,sub,icon,numTxt)=>`<div class="head"><span class="num">${numTxt||String(++ch).padStart(2,"0")}</span><h2>${title}</h2><p>${sub}</p>${icon?`<svg class="ill" viewBox="0 0 64 64"><use href="#i-${icon}"/></svg>`:""}</div>`;
   const page=(col,inner)=>`<section class="page" style="--c:var(--${col});--cs:var(--${col}s)">${inner}${foot()}</section>`;
@@ -156,7 +156,7 @@ function docHtml(P, ex){
     <svg class="ill" viewBox="0 0 200 170"><circle cx="112" cy="80" r="74" fill="#fff"/><g transform="translate(58,18) scale(1.7)" style="--c:#1B2A5C;--cs:#BFE3F4"><use href="#i-house" width="64" height="64"/></g><g transform="translate(28,92) scale(1.15)" style="--c:#2A9D8F;--cs:#E2F3F0"><use href="#i-family" width="64" height="64"/></g><g transform="translate(130,100) scale(.9)" style="--c:#E76F51;--cs:#FCEBE5"><use href="#i-piggy" width="64" height="64"/></g><rect x="10" y="164" width="190" height="4" rx="2" fill="#1B2A5C" opacity=".15"/></svg>
     <div class="chips">${chips.map(([c,i,n])=>`<div class="chip" style="background:var(--${c}s);--c:var(--${c});--cs:#fff"><svg><use href="#i-${i}"/></svg>${n}</div>`).join("")}</div>
     <div class="motto">„Pojďme přinést maximálnímu počtu klientů<br>profesionální finanční poradenství.“</div>
-    <div class="bottom"><img src="${IMG}logo_profifp.svg" alt="ProfiFP"><div class="adv"><b>${h(adv.name||"")}</b><br>finanční poradce ProfiFP<br>vázaný zástupce registrovaný u ČNB<br>${[adv.phone,adv.email].filter(Boolean).map(h).join(" · ")}<br>www.profifp.cz</div></div></section>`); pg++;
+    <div class="bottom"><img src="${IMG}logo_profifp.svg" alt="ProfiFP"><div class="adv"><b>${h(adv.name||"")}</b><br>${advF?"finanční poradkyně ProfiFP<br>vázaná zástupkyně registrovaná u ČNB":"finanční poradce ProfiFP<br>vázaný zástupce registrovaný u ČNB"}<br>${[adv.phone,adv.email].filter(Boolean).map(h).join(" · ")}<br>www.profifp.cz</div></div></section>`); pg++;
 
   /* 2 cíle */
   const hh=P.people.filter(x=>x.name).map(x=>h(x.name)+(ageOf(x)!==""?" "+ageOf(x):"")).join(" · ");
@@ -267,7 +267,7 @@ function docHtml(P, ex){
     const Rmax=Math.max(...pens.map(x=>x.p? x.p.R : yearNow()+30)), years=Rmax-yearNow();
     const cap=gapT*12*num(P.payoutYears), capInf=cap*Math.pow(1+num(P.inflation)/100, years);
     const dprods=P.products.filter(x=>x.goal==="duchod");
-    const line=(x,plus)=>{ const c=prodCalc(x,plus); return `<tr><td>${h((x.title||KINDS[x.kind].n.split(" (")[0]))} ${h(personName(P,x.who))} ${nf(c.own)}${c.emp?" + "+nf(c.emp)+" zaměstn.":""}${c.st?" + "+nf(c.st)+" stát":""}</td><td class="r">${mil(c.fv)}</td></tr>`; };
+    const line=(x,plus)=>{ const c=prodCalc(x,plus); return `<tr><td>${h((x.title||KINDS[x.kind].n.split(" (")[0]))} · ${h(personName(P,x.who))}: ${nf(c.own)}${c.emp?" + "+nf(c.emp)+" zaměstn.":""}${c.st?" + "+nf(c.st)+" stát":""}</td><td class="r">${mil(c.fv)}</td></tr>`; };
     const sum=plus=>dprods.reduce((s,x)=>s+prodCalc(x,plus).fv,0), own=plus=>dprods.reduce((s,x)=>s+prodCalc(x,plus).own,0);
     const hasPlus=dprods.some(x=>num(x.monthlyPlus)), pB=capInf? sum(false)/capInf*100 : 0, pP=capInf? sum(true)/capInf*100 : 0;
     const card=(plus,cls)=>`<div class="card ${cls}"><div class="lab">${plus?"Varianta Plus":"Základní plán"} · ${kc(own(plus))}/měs.</div><table style="font-size:8.8pt;margin-top:1mm">${dprods.map(x=>line(x,plus)).join("")}<tr class="sum"><td>Naspořeno</td><td class="r">${mil(sum(plus))}</td></tr></table>
@@ -321,7 +321,7 @@ function docHtml(P, ex){
         <tr class="sum"><td>Platba měsíčně</td><td class="r" colspan="${Math.max(1,cols.length)}">${kc(life.reduce((s,x)=>s+num(x.monthly),0))}</td></tr></table>`; }
     const other=prods.filter(x=>x.kind!=="zivot");
     if(other.length){
-      const rowsDef=[["Pro koho",x=>personName(P,x.who)],["Vlastní vklad",x=>num(x.monthly)?kc(x.monthly)+"/měs.":"–"],["Varianta Plus",x=>num(x.monthlyPlus)?kc(x.monthlyPlus)+"/měs.":""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer):""],["Státní příspěvek",x=>x.kind==="dps"&&stateDps(x.monthly)?kc(stateDps(x.monthly)):""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba",x=>num(x.years)?num(x.years)+" let":""],["Daňový odpočet",x=>x.kind==="dip"?nf(num(x.monthly)*12)+" Kč/rok":x.kind==="dps"&&num(x.monthly)>1700?nf((num(x.monthly)-1700)*12)+" Kč/rok":""]];
+      const rowsDef=[["Osoba",x=>personName(P,x.who)],["Vlastní vklad",x=>num(x.monthly)?kc(x.monthly)+"/měs.":"–"],["Varianta Plus",x=>num(x.monthlyPlus)?kc(x.monthlyPlus)+"/měs.":""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer):""],["Státní příspěvek",x=>x.kind==="dps"&&stateDps(x.monthly)?kc(stateDps(x.monthly)):""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba",x=>num(x.years)?num(x.years)+" let":""],["Daňový odpočet",x=>x.kind==="dip"?nf(num(x.monthly)*12)+" Kč/rok":x.kind==="dps"&&num(x.monthly)>1700?nf((num(x.monthly)-1700)*12)+" Kč/rok":""]];
       const extra=[]; other.forEach((x,j)=>String(x.params||"").split("\n").forEach(l=>{ const m=l.split(":"); if(m.length>1&&m[0].trim()){ let r=extra.find(e=>e[0]===m[0].trim()); if(!r){ r=[m[0].trim(),other.map(()=>"")]; extra.push(r); } r[1][j]=m.slice(1).join(":").trim(); } }));
       const used=rowsDef.filter(([,f])=>other.some(x=>f(x)));
       table+=`<table style="font-size:9.2pt;${life.length?"margin-top:4mm":""}"><tr><th></th>${other.map(x=>`<th class="r">${h(x.title||KINDS[x.kind].n.split(" (")[0])}</th>`).join("")}</tr>
@@ -356,8 +356,8 @@ function docHtml(P, ex){
     <div class="card" style="margin-top:4mm;background:var(--corals)"><div class="row"><svg style="width:12mm;height:12mm;flex:none;--c:var(--coral);--cs:#fff"><use href="#i-family"/></svg>
       <div><b style="color:var(--navy)">Seznamte mě se svými blízkými a pomozte jim k lepší budoucnosti</b><br><span style="color:var(--muted);font-size:8.6pt">rodiče, sourozenci, další rodina, přátelé a známí, kolegové, sousedé…</span></div></div>
       <table style="margin-top:1mm;background:#fff;border-radius:2mm"><tr><th>Jméno</th><th>Kontakt</th><th>Odkud se znáte</th></tr><tr><td style="height:7mm"></td><td></td><td></td></tr><tr><td style="height:7mm"></td><td></td><td></td></tr></table></div>
-    <div class="grid2"><div class="sig" style="margin-top:9mm">Datum a podpis klienta</div><div class="sig" style="margin-top:9mm">${h(adv.name||"Finanční poradce")}, finanční poradce ProfiFP</div></div>
-    <p class="note" style="margin-top:2mm">Plán je orientační a nenahrazuje smluvní dokumentaci. Výnosy investic nejsou zaručené. ${h(adv.name||"Poradce")}, vázaný zástupce OVB Allfinanz, a.s., registrovaný u ČNB.</p>`));
+    <div class="grid2"><div class="sig" style="margin-top:9mm">Datum a podpis klienta</div><div class="sig" style="margin-top:9mm">${h(adv.name||"Finanční poradce")}, ${advF?"finanční poradkyně":"finanční poradce"} ProfiFP</div></div>
+    <p class="note" style="margin-top:2mm">Plán je orientační a nenahrazuje smluvní dokumentaci. Výnosy investic nejsou zaručené. ${h(adv.name||"Poradce")}, ${advF?"vázaná zástupkyně":"vázaný zástupce"} OVB Allfinanz, a.s., ${advF?"registrovaná":"registrovaný"} u ČNB.</p>`));
 
   const baseHref=location.href.replace(/[#?].*$/,"").replace(/[^/]*$/,"");
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><base href="${baseHref}"><title>Finanční plán – ${h(P.names)}</title>

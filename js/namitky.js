@@ -34,7 +34,7 @@ function plus(objId){ const o=all().find(z=>z.id===objId);
     <div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="op_x">Zrušit</button><button class="btn" id="op_n">Uložit bez kontaktu</button><button class="btn primary" id="op_p">Vybrat kontakt</button></div>`, c=>{
     c.querySelector("#op_x").onclick=APP.close;
     c.querySelector("#op_n").onclick=()=>{ addHit(objId,null); APP.close(); APP.toast("Započítáno"); APP.render(); };
-    c.querySelector("#op_p").onclick=()=>{ APP.close(); setTimeout(()=>window.EXTRA.pickPerson("Kdo namítl: "+(o?o.q:""), new Set(), p=>{ addHit(objId,p); APP.toast("Započítáno u "+D.fullName(p)); }),0); };
+    c.querySelector("#op_p").onclick=()=>{ APP.close(); setTimeout(()=>window.EXTRA.pickPerson("Kdo namítl: "+(o?o.q:""), new Set(), p=>{ addHit(objId,p); APP.toast("Započítáno: "+D.fullName(p)); }),0); };
   }); }
 let st={cat:"", q:"", sort:"cat"};
 function card(x, ST){
@@ -89,7 +89,7 @@ function personBox(p){
   const xs=(p.objHits||[]).slice().sort((a,b)=>b.date<a.date?-1:1), A=new Map(all().map(o=>[o.id,o]));
   return `<section class="card" style="margin-top:14px"><div class="row between"><h2>Námitky</h2><button class="btn small" data-act="objAddP">+ Přidat námitku</button></div>
     ${xs.length? `<div class="list">${xs.map(x=>{ const o=A.get(x.obj); return `<div class="item"><span class="t"><b>${h(o?o.q:"(smazaná námitka)")}</b><span class="small muted">${D.fmtDate(x.date)}</span></span><a class="btn small ghost" href="#/namitky">Odpovědi</a><button class="btn small ghost" data-objrm="${h(x.id)}" title="Odebrat">${ic("x")}</button></div>`; }).join("")}</div>`
-      : `<p class="small muted">Co namítal? Vybereš ze seznamu nebo napíšeš novou. Započítá se do četnosti v Námitkách.</p>`}</section>`;
+      : `<p class="small muted">Co ${SKLON.rod(p,"namítal","namítala")}? Vybereš ze seznamu nebo napíšeš novou. Započítá se do četnosti v Námitkách.</p>`}</section>`;
 }
 function pickObj(p){
   const L=all();

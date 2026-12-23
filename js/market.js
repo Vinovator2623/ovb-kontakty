@@ -114,10 +114,6 @@ const IDEAS=[
 ];
 const md=s=>s.slice(5);
 const activeIdeas=(t=D.today())=>IDEAS.filter(i=>{ const x=md(t); return i.from<=i.to? (x>=i.from && x<=i.to) : (x>=i.from || x<=i.to); });
-function fill(text, p){
-  const me=(window.EXTRA&&EXTRA.meOf)? EXTRA.meOf() : {};
-  return text.replace(/\{jmeno\}/g, p? (p.firstName||"") : "{jmeno}").replace(/\{moje_jmeno\}/g, me.name||"");
-}
 function ideasHtml(){
   const L=activeIdeas(), people=STORE.people();
   if(!L.length) return `<p class="muted small">Teď nemám žádný sezónní námět.</p>`;
@@ -129,7 +125,7 @@ function openIdea(id){
   const i=IDEAS.find(x=>x.id===id); if(!i) return;
   const L=STORE.people().filter(i.match).sort((a,b)=>D.fullName(a).localeCompare(D.fullName(b),"cs"));
   APP.modal(`<h2>${h(i.title)}</h2><p class="small">${h(i.why)}</p>
-    <label class="small muted">Text zprávy ({jmeno} se doplní u každého člověka)</label>
+    <label class="small muted">Text zprávy (jméno v 5. pádě i mužský nebo ženský rod se doplní podle člověka)</label>
     <textarea id="ideaText" rows="5" style="width:100%">${h(i.sms)}</textarea>
     <div class="row" style="gap:6px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn small" id="ideaCopy">Kopírovat text</button><button class="btn small" id="ideaTpl">Uložit do šablon zpráv</button></div>
     <h3>${h(i.who)} (${L.length})</h3>
@@ -137,7 +133,7 @@ function openIdea(id){
     <p class="small muted">Na kartě člověka klikni ${ic("message")} SMS / WhatsApp a vyber šablonu „${h(i.title)}“.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ideaClose">Zavřít</button></div>`, m=>{
   const ta=m.querySelector("#ideaText");
-  m.querySelector("#ideaCopy").onclick=()=>{ const t=fill(ta.value,null).replace(/\{jmeno\}/g,""); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>APP.toast("Zkopírováno")).catch(()=>{ ta.select(); APP.toast("Označeno, zkopíruj Ctrl+C"); }); };
+  m.querySelector("#ideaCopy").onclick=()=>{ const t=SKLON.fill(ta.value,{}); (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>APP.toast("Zkopírováno")).catch(()=>{ ta.select(); APP.toast("Označeno, zkopíruj Ctrl+C"); }); };
   m.querySelector("#ideaTpl").onclick=()=>{ const s=S(); if(!Array.isArray(s.templates)) s.templates=[]; const ex=s.templates.find(t=>t.ideaId===i.id);
     if(ex){ ex.body=ta.value; } else s.templates.push({id:D.uid(), ideaId:i.id, name:i.title, ch:"sms", subject:"", body:ta.value});
     STORE.settingsChanged(); APP.toast(ex?"Šablona upravena":"Uloženo do šablon zpráv"); };

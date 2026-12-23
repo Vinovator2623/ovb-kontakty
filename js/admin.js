@@ -91,7 +91,7 @@ async function publish(note){
 }
 
 /* ---- zobrazení ---- */
-function msgFor(u){ return `Ahoj ${u.first}, tady je tvůj přístup do aplikace OVB Hub: ${APPURL}\nTvůj osobní kód: ${u.code}\nZadáváš ho jen jednou na prvním zařízení, na dalších se pak stačí přihlásit Googlem. Kód nikomu nedávej.`; }
+function msgFor(u){ return `Ahoj ${SKLON.voc(u.first, D.genderOf({firstName:u.first,lastName:u.last}))}, tady je tvůj přístup do aplikace OVB Hub: ${APPURL}\nTvůj osobní kód: ${u.code}\nZadáváš ho jen jednou na prvním zařízení, na dalších se pak stačí přihlásit Googlem. Kód nikomu nedávej.`; }
 function userRow(u){ const [st,cls]=stateOf(u);
   return `<div class="item adm-u" data-u="${u.id}">${FX.avatar({firstName:u.first, lastName:u.last})}<span class="t"><b>${h(u.first+" "+(u.last||""))}${u.admin?` <span class="chip" style="font-weight:500">správce</span>`:""}</b>
     <span class="small muted">${h(u.google||"bez Google účtu")}${u.until?` · do ${h(D.fmtDate(u.until))}`:""}</span>${u.note?`<span class="small" style="display:block;opacity:.8">${h(u.note)}</span>`:""}</span>

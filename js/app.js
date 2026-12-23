@@ -83,7 +83,7 @@ const APP = {
       ${F("company",`<div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div>`)}${F("status",`<div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>`)}
       ${F("gender",`<div><label>Pohlaví</label><select id="f_gender"><option value="">Automaticky${p.firstName||p.lastName?` (${D.GENDER[D.genderOf(Object.assign({},p,{gender:""}))]||"?"})`:""}</option><option value="m" ${p.gender==="m"?"selected":""}>Muž</option><option value="z" ${p.gender==="z"?"selected":""}>Žena</option></select></div>`)}
       ${F("category",`<div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div>`)}
-      ${F("referredBy",`<div><label>Doporučil ho</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div>`)}</div>
+      ${F("referredBy",`<div><label>${SKLON.rod(p,"Doporučil ho","Doporučil ji")}</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div>`)}</div>
       <datalist id="dl_ppl">${STORE.people().filter(x=>x.id!==p.id).map(x=>`<option value="${h(D.fullName(x))}">${h(x.phone||x.category||"")}</option>`).join("")}</datalist>
       ${dl("dl_st",S().statuses)}${dl("dl_cat",S().categories)}
       ${F("tags",`<label>Povaha (štítky)</label><div class="checks">${S().tags.map(t=>`<label class="${(p.tags||[]).includes(t)?"on":""}"><input type="checkbox" data-tag="${h(t)}" ${(p.tags||[]).includes(t)?"checked":""}>${h(t)}</label>`).join("")}</div>`)}
@@ -94,7 +94,7 @@ const APP = {
     c=>{
       c.querySelectorAll(".checks input").forEach(i=>i.onchange=()=>i.parentElement.classList.toggle("on",i.checked));
       c.querySelector("#pCancel").onclick=APP.close;
-      const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
+      const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat kontakt "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
       c.querySelector("#pSave").onclick=()=>{
         const g=id=>c.querySelector("#f_"+id).value.trim();
         const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","gender","category","notes"].forEach(k=>{ data[k]= c.querySelector("#f_"+k)? g(k) : (p[k]||""); });

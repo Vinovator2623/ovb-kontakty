@@ -10,8 +10,12 @@ const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
 // Pohlaví: ručně zvolené p.gender ("m"/"z"), jinak odhad podle příjmení (-ová, -á) a jména (-a)
 const genderOf = p => { if(!p) return ""; if(p.gender==="m"||p.gender==="z") return p.gender; const N=s=>String(s||"").toLowerCase().trim(); const l=N(p.lastName), f=N(p.firstName);
-  if(l){ if(/(ová|á)$/.test(l)) return "z"; return /(a|e)$/.test(f)&&!/^(nikola|saša|honza|jirka|míla|láďa|ilja)$/.test(f)? "z" : "m"; }
-  return f? (/(a|e)$/.test(f)? "z" : "m") : ""; };
+  if(l){ if(/(ová|á)$/.test(l)) return "z"; return femFirst(f)? "z" : "m"; }
+  return f? (femFirst(f)? "z" : "m") : ""; };
+// Ženské křestní jméno: na -a/-e kromě domácích mužských podob, nebo ze seznamu (Dagmar, Ester…)
+const M_AE=new Set("nikola saša honza jirka míla láďa ilja kuba standa pepa tonda jarda franta míra zdenda olda vláďa ota jura luca rosťa jindra ruda venca kája jenda luďa mirda véna lojza vojta béďa luka joshua danda george mike steve dave andre".split(" "));
+const F_X=new Set("dagmar ester esther ruth rút miriam mirjam karin karen ingrid sigrid astrid nikol nicol elen helen carmen doris iris ráchel rachel ellen vivien vivian jasmin jasmín yasmin margit edit judit judith lilian marilyn noemi naomi nelly nely betty emily lucy mary kelly sandy wendy cindy dolores ines agnes jennifer isabel anabel annabel mabel abigail elizabeth edith gertrud heidi lili lily sarah hannah deborah leah nikki".split(" "));
+const femFirst=n=>{ const f=String(n||"").toLowerCase().trim().split(/\s+/).filter(w=>!/\.$/.test(w))[0]||""; return F_X.has(f) || (/(a|e)$/.test(f) && !M_AE.has(f)); };
 const GENDER={m:"Muž", z:"Žena"};
 // Loga institucí (img/partneri) podle názvu
 const INST_LOGOS=[[/allianz/,"allianz"],[/amundi/,"amundi"],[/burin|raiffeisen stav/,"burinka"],[/conseq/,"conseq"],[/cpp|podnikatelsk/,"cpp"],[/csob|hypotecni/,"csob"],[/ceska sporitelna|^cs\b|stavebni sporitelna cs/,"cs"],[/direct/,"direct"],[/generali/,"generali"],[/\bkb\b|komercni/,"kb"],[/kooperativ/,"kooperativa"],[/mbank/,"mbank"],[/metlife/,"metlife"],[/modra pyramid|mpss/,"mpss"],[/\bnn\b/,"nn"],[/raiffeisen/,"raiffeisen"],[/unicredit/,"unicredit"],[/uniqa/,"uniqa"],[/youplus/,"youplus"],[/profi ?fp/,"profifp"]];

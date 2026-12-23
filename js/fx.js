@@ -11,19 +11,9 @@ const animOn=()=>cfg().anim && !reduced();
 
 /* ---- denní doba, pozdrav ---- */
 function tod(){ const x=new Date().getHours(); return x<5?"night":x<11?"morning":x<17?"day":x<21?"evening":"night"; }
-// 5. pád křestního jména (běžná česká jména; při nejistotě zůstane 1. pád)
-function vocative(n){ n=String(n||"").trim().split(/\s+/)[0]||""; if(!n) return "";
-  const l=n.toLowerCase();
-  if(/ek$/.test(l)) return n.slice(0,-2)+"ku";
-  if(/el$/.test(l) && l.length>4) return n.slice(0,-2)+"le";
-  if(/a$/.test(l)) return n.slice(0,-1)+"o";
-  if(/[^aeiouyáéíóúůý]r$/.test(l)) return n.slice(0,-1)+"ře";
-  if(/(š|ž|č|ř|j|c|x|s|z)$/.test(l)) return n+"i";
-  if(/(k|h|g)$/.test(l)) return n+"u";
-  if(/[aeiouyáéíóúůý]$/.test(l)) return n;
-  return n+"e"; }
+const vocative=n=>SKLON.voc(n);
 function greet(){ const x=new Date().getHours(), g=x<5?"Dobrou noc":x<10?"Dobré ráno":x<12?"Dobré dopoledne":x<18?"Dobré odpoledne":"Dobrý večer";
-  const me=window.EXTRA&&EXTRA.meOf? EXTRA.meOf() : {}; const v=vocative(me.firstName); return v? g+", "+v : g; }
+  const me=window.EXTRA&&EXTRA.meOf? EXTRA.meOf() : {}; const v=SKLON.voc(me.firstName, SKLON.meG()); return v? g+", "+v : g; }
 
 /* ---- pozadí ---- */
 function apply(){

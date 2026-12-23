@@ -1,6 +1,6 @@
 /* Koho dnes oslovit, doporučení, výroční servis, úspěšnost a šablony zpráv */
 (function(){
-const h=D.esc, S=()=>STORE.settings();
+const h=D.esc, S=()=>STORE.settings(), rod=SKLON.rod;
 const LS_DONE="ovbk.today.done";
 
 /* ---------- pomocné ---------- */
@@ -32,12 +32,12 @@ const referrals=p=>STORE.people().filter(x=>x.referredBy===p.id);
 function refBox(p){
   const by=p.referredBy? STORE.person(p.referredBy) : null, list=referrals(p), cl=list.filter(isClientNow).length, co=list.filter(isCollabNow).length;
   return `<section class="card" style="margin-top:14px"><h2>Doporučení</h2>
-    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">Doporučil ho:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
+    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:6px"><span><span class="small muted">${by?rod(by,"Doporučil","Doporučila"):"Doporučil"} ${rod(p,"ho","ji")}:</span> ${by?`<a href="#/osoba/${by.id}"><b>${h(D.fullName(by))}</b></a>`:`<span class="muted">nikdo nevybrán</span>`}</span>
       <span class="row" style="gap:6px">${by?`<button class="btn small ghost" data-act="refByClear" title="Zrušit">${ic("x")}</button>`:""}<button class="btn small" data-act="refBySet">${by?"Změnit":"Vybrat"}</button></span></div>
-    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:14px"><b>Koho doporučil on</b><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="refLink">+ Propojit existující kontakt</button><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></span></div>
+    <div class="row between" style="gap:8px;flex-wrap:wrap;margin-top:14px"><b>${rod(p,"Koho doporučil on","Koho doporučila ona")}</b><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="refLink">+ Propojit existující kontakt</button><button class="btn small" data-act="refAdd">+ Přidat doporučený kontakt</button></span></div>
     ${list.length?`<p class="small"><b>${list.length}</b> ${list.length===1?"doporučený kontakt":list.length<5?"doporučené kontakty":"doporučených kontaktů"}, z toho <b>${cl}</b> ${cl===1?"klient":cl>1&&cl<5?"klienti":"klientů"} a <b>${co}</b> ${co===1?"spolupracovník":co>1&&co<5?"spolupracovníci":"spolupracovníků"}.</p>
       <div class="list">${list.map(x=>`<div class="item"><a class="t" href="#/osoba/${x.id}" style="color:inherit;text-decoration:none"><b>${h(D.fullName(x))}</b><span class="small muted">${V.chips(x)}</span></a>${isMyClient(x)?`<span class="chip">klient</span>`:""}<button class="btn small ghost" data-refunlink="${x.id}" title="Odpojit">${ic("x")}</button></div>`).join("")}</div>`
-      :`<p class="small muted">Zatím ti nikoho nedoporučil.</p>`}</section>`;
+      :`<p class="small muted">Zatím ti nikoho ${rod(p,"nedoporučil","nedoporučila")}.</p>`}</section>`;
 }
 // Výběr kontaktu ze seznamu (hledání podle jména, telefonu, města)
 function pickPerson(title, exclude, onPick){
@@ -65,12 +65,12 @@ function serviceBox(p){
 function bindPerson(p){
   const b=(n,f)=>document.querySelectorAll(`[data-act="${n}"]`).forEach(x=>x.onclick=f);
   b("refAdd",()=>APP.personForm(null,{referredBy:p.id, category:"Doporučení", source:"Doporučení: "+D.fullName(p), roles:{klient:{stage:S().pipelines.klient.stages[0].id}}}));
-  b("refBySet",()=>pickPerson("Kdo ho doporučil?", new Set([p.id,...downline(p)]), x=>{ p.referredBy=x.id; p.history.unshift({id:D.uid(),date:D.today(),text:"Doporučil ho: "+D.fullName(x)}); STORE.touch(p); }));
+  b("refBySet",()=>pickPerson(rod(p,"Kdo ho doporučil?","Kdo ji doporučil?"), new Set([p.id,...downline(p)]), x=>{ p.referredBy=x.id; p.history.unshift({id:D.uid(),date:D.today(),text:rod(x,"Doporučil","Doporučila")+rod(p," ho: "," ji: ")+D.fullName(x)}); STORE.touch(p); }));
   b("refByClear",()=>{ p.referredBy=""; STORE.touch(p); APP.render(); });
-  b("refLink",()=>pickPerson("Koho doporučil "+D.fullName(p)+"?", new Set([p.id,...upline(p),...referrals(p).map(x=>x.id)]), x=>{
+  b("refLink",()=>pickPerson(D.fullName(p)+": koho "+rod(p,"doporučil","doporučila")+"?", new Set([p.id,...upline(p),...referrals(p).map(x=>x.id)]), x=>{
     if(x.referredBy && x.referredBy!==p.id){ const o=STORE.person(x.referredBy); if(!confirm(`${D.fullName(x)} má jako doporučitele ${o?D.fullName(o):"někoho jiného"}. Přepsat?`)) return; }
-    x.referredBy=p.id; x.history=x.history||[]; x.history.unshift({id:D.uid(),date:D.today(),text:"Doporučil ho: "+D.fullName(p)}); STORE.touch(x); }));
-  document.querySelectorAll("[data-refunlink]").forEach(x=>x.onclick=()=>{ const o=STORE.person(x.dataset.refunlink); if(!o||!confirm(`Odpojit ${D.fullName(o)} od doporučitele?`)) return; o.referredBy=""; STORE.touch(o); APP.render(); });
+    x.referredBy=p.id; x.history=x.history||[]; x.history.unshift({id:D.uid(),date:D.today(),text:rod(p,"Doporučil","Doporučila")+rod(x," ho: "," ji: ")+D.fullName(p)}); STORE.touch(x); }));
+  document.querySelectorAll("[data-refunlink]").forEach(x=>x.onclick=()=>{ const o=STORE.person(x.dataset.refunlink); if(!o||!confirm(`${D.fullName(o)}: odpojit od doporučitele?`)) return; o.referredBy=""; STORE.touch(o); APP.render(); });
   b("svcDone",()=>{ p.lastService=D.today(); p.history.unshift({id:D.uid(),date:D.today(),text:"Servisní schůzka"}); STORE.touch(p); APP.toast("Zapsáno, další servis za "+(+S().serviceMonths||12)+" měsíců"); APP.render(); });
   document.querySelectorAll("[data-msg]").forEach(x=>x.onclick=e=>{ e.preventDefault(); compose(p, x.dataset.msg, x.dataset.tpl||""); });
 }
@@ -121,7 +121,7 @@ const DEFAULT_TPL=[
   {id:"narozeniny", name:"Přání k narozeninám", ch:"sms", subject:"", body:"Ahoj {jmeno}, všechno nejlepší k narozeninám! Hlavně zdraví, radost a ať se ti daří. {moje_jmeno}"},
   {id:"svatek", name:"Přání k svátku", ch:"sms", subject:"", body:"Ahoj {jmeno}, přeju ti krásný svátek! {moje_jmeno}"},
   {id:"dekuji", name:"Poděkování za doporučení", ch:"sms", subject:"", body:"Ahoj {jmeno}, moc děkuju za doporučení, vážím si toho. Dám ti vědět, jak to dopadlo. {moje_jmeno}"},
-  {id:"shrnuti", name:"Shrnutí po schůzce", ch:"email", subject:"Shrnutí naší schůzky", body:"Dobrý den, {jmeno},\n\nděkuji za dnešní schůzku. Posílám krátké shrnutí:\n\n• Co jsme probrali: \n• Na čem jsme se domluvili: \n• Další krok: \n\nKdybyste měl(a) jakýkoli dotaz, klidně se ozvěte.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
+  {id:"shrnuti", name:"Shrnutí po schůzce", ch:"email", subject:"Shrnutí naší schůzky", body:"Dobrý den, {jmeno},\n\nděkuji za dnešní schůzku. Posílám krátké shrnutí:\n\n• Co jsme probrali: \n• Na čem jsme se domluvili: \n• Další krok: \n\nKdybyste měl jakýkoli dotaz, klidně se ozvěte.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
   {id:"servis", name:"Roční servisní schůzka", ch:"email", subject:"Roční kontrola Vašich financí", body:"Dobrý den, {jmeno},\n\nje to zhruba rok od našeho posledního setkání, a proto bych Vám rád nabídl krátkou kontrolu Vašich smluv a financí. Za rok se často změní příjmy, bydlení nebo rodina a smlouvy je dobré tomu přizpůsobit.\n\nHodil by se Vám termín v příštích dvou týdnech?\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
   {id:"vyroci", name:"Výročí smlouvy", ch:"email", subject:"Blíží se výročí Vaší smlouvy", body:"Dobrý den, {jmeno},\n\nblíží se výročí Vaší smlouvy. Je to dobrá příležitost zkontrolovat, jestli Vám stále vyhovuje a jestli neexistuje lepší varianta.\n\nMůžeme se na to krátce podívat? Stačí odpovědět na tento e-mail nebo mi zavolat.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"}
 ];
@@ -129,9 +129,7 @@ function templates(){ const s=S(); if(!Array.isArray(s.templates)) s.templates=J
   // nové výchozí šablony doplnit jednou (smazanou už znovu nepřidávat)
   s.tplAdded=s.tplAdded||[]; ["doporuceni","fixace"].forEach(id=>{ if(s.tplAdded.includes(id)) return; s.tplAdded.push(id); if(!s.templates.some(t=>t.id===id)) s.templates.push(JSON.parse(JSON.stringify(DEFAULT_TPL.find(t=>t.id===id)))); });
   return s.templates; }
-function fill(txt,p){ const me=S().me||{};
-  return String(txt||"").replace(/\{jmeno\}/g,p.firstName||"").replace(/\{prijmeni\}/g,p.lastName||"").replace(/\{cele_jmeno\}/g,D.fullName(p))
-    .replace(/\{moje_jmeno\}/g,me.name||"").replace(/\{muj_telefon\}/g,me.phone||"").replace(/\{muj_email\}/g,me.email||"").replace(/[ \t]+\n/g,"\n").trim(); }
+const fill=(txt,p)=>SKLON.fill(txt,p);
 function compose(p, ch, tplId){
   const list=templates(); ch=ch||"sms";
   let tpl=list.find(t=>t.id===tplId) || list.find(t=>t.ch===ch) || list[0] || {subject:"",body:""};
@@ -186,7 +184,8 @@ function settingsSection(){
     <p class="small muted">Tyto údaje se propíšou do finančních plánů a do šablon zpráv ({moje_jmeno}, {muj_telefon}, {muj_email}).</p>
     ${meFields()}</div></details>
   <details class="sec" id="sec-sablony"><summary>Šablony zpráv (SMS, WhatsApp, e-mail)</summary><div class="in">
-    <p class="small muted">V textu můžeš použít: {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Doplní se samy.</p>
+    <p class="small muted">V textu můžeš použít: {jmeno} (Terezo), {osloveni} (paní Malá, pane Nováku), {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Doplní se samy, oslovení v 5. pádě.</p>
+    <p class="small muted">Text piš v mužském rodě. U ženy se sám změní (Byl jsi spokojený → Byla jsi spokojená) podle pohlaví na kartě kontaktu. Když chceš tvar určit ručně, napiš {spokojený|spokojená}.</p>
     <p class="small muted">Tvoje jméno, telefon a e-mail do podpisu se berou z části Můj profil (poradce) výše.</p>
     <h3>Šablony</h3>
     <div class="list">${list.map((t,i)=>`<div class="item"><span class="t"><b>${h(t.name)}</b><span class="small muted">${t.ch==="email"?"E-mail":"SMS / WhatsApp"} · ${h(t.body.slice(0,70))}…</span></span><span class="row" style="gap:4px"><button class="btn small" data-tpledit="${i}">Upravit</button><button class="btn small ghost" data-tpldel="${i}" title="Smazat">${ic("x")}</button></span></div>`).join("")}</div>
@@ -200,7 +199,7 @@ function tplForm(i){
     <label>Pro</label><select id="t_ch"><option value="sms" ${t.ch!=="email"?"selected":""}>SMS / WhatsApp</option><option value="email" ${t.ch==="email"?"selected":""}>E-mail</option></select>
     <div id="t_subW" class="${t.ch==="email"?"":"hidden"}"><label>Předmět</label><input id="t_sub" value="${h(t.subject)}"></div>
     <label>Text</label><textarea id="t_body" rows="10">${h(t.body)}</textarea>
-    <p class="small muted">Proměnné: {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}</p>
+    <p class="small muted">Proměnné: {jmeno} (v 5. pádě), {osloveni} (pane Nováku), {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Piš v mužském rodě, u ženy se text změní sám.</p>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="tCancel">Zrušit</button><button class="btn primary" id="tSave">Uložit</button></div>`,
   c=>{ const ch=c.querySelector("#t_ch"); ch.onchange=()=>c.querySelector("#t_subW").classList.toggle("hidden",ch.value!=="email");
     c.querySelector("#tCancel").onclick=APP.close;

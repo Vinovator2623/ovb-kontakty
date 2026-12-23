@@ -143,7 +143,7 @@ function gaps(p){
   const age=p.birthDate? Math.floor(-D.daysTo(p.birthDate)/365.25) : null;
   const life=has(/^životní/i);
   if(has(/^(hypot|úvěr)/i) && !life) out.push({t:"Má hypotéku nebo úvěr, ale nemá životní pojištění", why:"Při nemoci nebo úrazu by splátky zůstaly na rodině."});
-  if(cf.deti && !life) out.push({t:"Má děti, ale nemá životní pojištění", why:"Rodina je závislá na jeho příjmu."});
+  if(cf.deti && !life) out.push({t:"Má děti, ale nemá životní pojištění", why:"Rodina je závislá na "+SKLON.rod(p,"jeho","jejím")+" příjmu."});
   if(cf.deti && !has(/^(investice|stavební|dps)/i)) out.push({t:"Má děti, ale nespoří na jejich budoucnost", why:"Spoření od malička vytvoří start do života."});
   if(cf.nemovitost && !has(/^majetek/i)) out.push({t:"Vlastní nemovitost bez pojištění majetku", why:"Škoda na bydlení bývá největší finanční riziko domácnosti."});
   if(cf.auto && !has(/^pov/i)) out.push({t:"Má auto, ale nemá u tebe povinné ručení", why:"Srovnání ceny je snadný důvod k hovoru."});
@@ -190,7 +190,7 @@ function prepModal(p){
   const li=a=>`<ul class="small">${a.map(x=>`<li>${h(x)}</li>`).join("")}</ul>`;
   APP.modal(`<h2>Před schůzkou: ${h(D.fullName(p))}</h2>
     <div class="row" style="gap:4px;margin-bottom:8px">${V.chips(p)}</div>
-    ${tp?`<h3>${h(tp.name)} (${h(tp.alias)}): jak jednat</h3>${li(tp.jednani.slice(0,3))}${tp.pozor&&tp.pozor.length?`<p class="small"><b>Pozor:</b> ${h(tp.pozor.join(" · "))}</p>`:""}`:`<p class="small muted">Typ osobnosti zatím nevyplněný (záložka Osobnost).</p>`}
+    ${tp?`<h3>${h(tp.name)} (${h(tp.alias)}): jak jednat</h3>${li(tp.jednani.slice(0,3).map(x=>SKLON.forP(x,p)))}${tp.pozor&&tp.pozor.length?`<p class="small"><b>Pozor:</b> ${h(SKLON.forP(tp.pozor.join(" · "),p))}</p>`:""}`:`<p class="small muted">Typ osobnosti zatím nevyplněný (záložka Osobnost).</p>`}
     ${p.personality&&p.personality.maslow?`<p class="small"><b>Motivace:</b> ${h((T.MASLOW.find(m=>m.id===p.personality.maslow)||{}).name||"")}</p>`:""}
     <h3>Produkty (${act.length})</h3>${act.length? li(act.map(x=>x.type+(x.institution?" · "+x.institution:"")+(x.origin==="moje"?"":" (jinde)"))) : `<p class="small muted">Žádné.</p>`}
     ${G.length?`<h3>Mezery k probrání</h3>${li(G.map(g=>g.t))}`:""}
@@ -207,7 +207,7 @@ function bindPerson(p){
   const b=(n,f)=>document.querySelectorAll(`[data-act="${n}"]`).forEach(x=>x.onclick=f);
   b("prep",()=>prepModal(p));
   b("famAdd",()=>{ const ex=new Set([p.id,...(p.family||[]).map(f=>f.id)]);
-    EXTRA.pickPerson("Propojit s domácností "+D.fullName(p), ex, x=>{ setTimeout(()=>pickRel(rel=>{ linkFamily(p,x,rel); p.history.unshift({id:D.uid(),date:D.today(),text:`Domácnost: ${REL[rel][0]} ${D.fullName(x)}`}); APP.close(); APP.render(); }),0); }); });
+    EXTRA.pickPerson("Propojit domácnost: "+D.fullName(p), ex, x=>{ setTimeout(()=>pickRel(rel=>{ linkFamily(p,x,rel); p.history.unshift({id:D.uid(),date:D.today(),text:`Domácnost: ${REL[rel][0]} ${D.fullName(x)}`}); APP.close(); APP.render(); }),0); }); });
   document.querySelectorAll("[data-famun]").forEach(x=>x.onclick=()=>{ const o=STORE.person(x.dataset.famun); if(o){ unlinkFamily(p,o); APP.render(); } });
   document.querySelectorAll("[data-onb]").forEach(x=>x.onchange=()=>{ p.onboard=p.onboard||{}; const k=x.dataset.onb; if(x.checked){ p.onboard[k]=D.today(); p.history.unshift({id:D.uid(),date:D.today(),text:"Zapracování: "+k}); } else delete p.onboard[k]; STORE.touch(p); APP.render(); });
 }

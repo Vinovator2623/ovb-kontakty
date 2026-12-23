@@ -34,7 +34,7 @@ document.addEventListener("visibilitychange",()=>{
 function banner(){
   const c=pending(); if(!c) return "";
   const p=STORE.person(c.personId); if(!p){ setPending(null); return ""; }
-  return `<div class="callbar"><span>${ic("phone")} Hovor s <b>${h(D.fullName(p))}</b></span><span class="row" style="gap:6px"><button class="btn small primary" data-calllog="${p.id}">Zapsat hovor</button><button class="btn small ghost" data-callx title="Zavřít">${ic("x")}</button></span></div>`;
+  return `<div class="callbar"><span>${ic("phone")} Hovor: <b>${h(D.fullName(p))}</b></span><span class="row" style="gap:6px"><button class="btn small primary" data-calllog="${p.id}">Zapsat hovor</button><button class="btn small ghost" data-callx title="Zavřít">${ic("x")}</button></span></div>`;
 }
 
 function openLog(personId, editId){
@@ -86,7 +86,7 @@ function openLog(personId, editId){
         taskTitle=`Schůzka ${ty} ${tm}: ${D.fullName(p)}${pl?" ("+pl+")":""}`; taskDate=md;
       } else {
         const nd=m.querySelector("#cl_nd").value;
-        if(nd && nd!==p.nextContact){ p.nextContact=nd; p.nextContactNote= res==="nezveda"? "Zavolat znovu (nezvedal)" : "Zavolat"; taskTitle=`${p.nextContactNote}: ${D.fullName(p)}`; taskDate=nd; }
+        if(nd && nd!==p.nextContact){ p.nextContact=nd; p.nextContactNote= res==="nezveda"? SKLON.rod(p,"Zavolat znovu (nezvedal)","Zavolat znovu (nezvedala)") : "Zavolat"; taskTitle=`${p.nextContactNote}: ${D.fullName(p)}`; taskDate=nd; }
       }
       p.calls.unshift(call);
       p.history.unshift({id:D.uid(), date:D.today(), text:`Hovor – ${resName(res)}${dur?` (${dur} min)`:""}${note?": "+note:""}${call.meeting?`\nDomluvena schůzka: ${call.meeting.type} ${D.fmtDate(call.meeting.date)} ${call.meeting.time}${call.meeting.place?", "+call.meeting.place:""}`:""}`});

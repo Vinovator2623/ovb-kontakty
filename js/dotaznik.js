@@ -10,7 +10,7 @@ const meName=()=>{ const f=S().formMe&&S().formMe.name; if(f) return f; try{ ret
 const AREAS=[["prijmy","Zajištění příjmů","☂️"],["penze","Důchod","🪑"],["bydleni","Bydlení","🏠"],["deti","Děti","👨‍👩‍👧"],["invest","Zhodnocení peněz","📈"],["cile","Budoucí cíle","🎯"],["majetek","Zajištění majetku","🛡️"],["ostatni","Ostatní přání","📅"]];
 const SML=["Životní pojištění","Penzijní spoření","Stavební spoření","Hypotéka / úvěr","Investice","Pojištění auta","Pojištění domácnosti"];
 function script(){
-  const c=cfg(), me=meName()||"váš finanční poradce";
+  const c=cfg(), me=meName()||"váš finanční poradce", role=SKLON.meG()==="z"?"finanční poradkyně":"finanční poradce";
   return `/* Dotazník před schůzkou – aplikace OVB Hub. Neupravuj, jen vlož a nasaď jako webovou aplikaci. */
 const KEY=${JSON.stringify(c.key)};
 const ME=${JSON.stringify(me)};
@@ -64,14 +64,14 @@ const H=[["Dobrý den"+(N?", "+N:""),"Než se potkáme, odpovězte mi prosím na
 function inp(k,l){return '<label for="f'+k+'">'+l+'</label><input id="f'+k+'" inputmode="numeric" value="'+E(st.v[k])+'" data-k="'+k+'" oninput="num(this)">'}
 function num(el){el.value=el.value.replace(/[^0-9]/g,"");st.v[el.dataset.k]=el.value}
 function R(){const w=document.getElementById("w");
- if(DONE){w.innerHTML='<div class="hd"><small>'+E(ME)+' · finanční poradce</small><h1>Děkuji!</h1><p>Odpovědi mám. Těším se na naši schůzku.</p></div><div class="bd ok"><div>✓</div></div>';return}
+ if(DONE){w.innerHTML='<div class="hd"><small>'+E(ME)+' · ${role}</small><h1>Děkuji!</h1><p>Odpovědi mám. Těším se na naši schůzku.</p></div><div class="bd ok"><div>✓</div></div>';return}
  const s=st.s;let b="";
  if(s==0)b='<p style="font-size:16px;line-height:1.5">Odpovědi uvidím jen já, '+E(ME)+', a použiji je jako podklad pro naši schůzku. Po převzetí je z tohoto formuláře smažu.</p><p class="note">Nic není povinné. Co nevíte, nechte prázdné.</p>';
  if(s==1)b='<div class="pick">'+AREAS.map(a=>{const p=st.areas.indexOf(a[0]);return '<button class="'+(p>=0?"on":"")+'" data-k="'+a[0]+'" onclick="ar(this.dataset.k)">'+a[2]+' '+(p>=0?"<b>"+(p+1)+".</b> ":"")+a[1]+'</button>'}).join("")+'</div>';
  if(s==2)b=inp("prijem","Čistý příjem měsíčně (Kč)")+inp("vydaje","Kolik měsíčně utratíte (Kč)")+inp("zavazky","Hypotéka a úvěry, zbývá splatit (Kč)");
  if(s==3)b=inp("vek","V kolika letech chcete do důchodu")+inp("duchod","Kolik chcete mít měsíčně (Kč, dnešní ceny)")+inp("nasporeno","Kolik už máte naspořeno (Kč)");
  if(s==4)b='<div class="pick">'+SML.map((x,i)=>'<button class="'+(st.sml.indexOf(x)>=0?"on":"")+'" onclick="sm('+i+')">'+(st.sml.indexOf(x)>=0?"✓ ":"")+E(x)+'</button>').join("")+'</div><label for="fp">Chcete mi ještě něco napsat?</label><textarea id="fp" oninput="st.pozn=this.value">'+E(st.pozn)+'</textarea><p class="note">Odesláním souhlasíte, že vaše odpovědi zpracuji jako podklad pro finanční analýzu na naší schůzce.</p>';
- w.innerHTML='<div class="hd"><small>'+E(ME)+' · finanční poradce</small><h1>'+H[s][0]+'</h1><p>'+H[s][1]+'</p><div class="dots">'+[1,2,3,4].map(i=>'<i class="'+(s>=i?"on":"")+'"></i>').join("")+'</div></div><div class="bd">'+b+'</div><div class="ft">'+(s>0?'<button class="btn" onclick="go(-1)">Zpět</button>':'')+(s<4?'<button class="btn pri" onclick="go(1)">'+(s==0?"Začít":"Další")+'</button>':'<button class="btn pri" id="snd" onclick="send()">Odeslat</button>')+'</div>';window.scrollTo(0,0)}
+ w.innerHTML='<div class="hd"><small>'+E(ME)+' · ${role}</small><h1>'+H[s][0]+'</h1><p>'+H[s][1]+'</p><div class="dots">'+[1,2,3,4].map(i=>'<i class="'+(s>=i?"on":"")+'"></i>').join("")+'</div></div><div class="bd">'+b+'</div><div class="ft">'+(s>0?'<button class="btn" onclick="go(-1)">Zpět</button>':'')+(s<4?'<button class="btn pri" onclick="go(1)">'+(s==0?"Začít":"Další")+'</button>':'<button class="btn pri" id="snd" onclick="send()">Odeslat</button>')+'</div>';window.scrollTo(0,0)}
 function go(d){st.s+=d;R()}
 function ar(k){const i=st.areas.indexOf(k);i<0?st.areas.push(k):st.areas.splice(i,1);R()}
 function sm(i){const x=SML[i],j=st.sml.indexOf(x);j<0?st.sml.push(x):st.sml.splice(j,1);R()}
@@ -94,7 +94,7 @@ const DOTAZNIK={
   configured(){ return !!(S().cform&&S().cform.url); },
   link(t){ return cfg().url+"?t="+t; },
   async create(p, osl){
-    const t=rnd(24); await call({a:"reg", t, n:(osl===undefined?p.firstName:osl)||""});
+    const t=rnd(24); await call({a:"reg", t, n:(osl===undefined?SKLON.first(p):osl)||""});
     p.dotaznik={t, created:D.now(), status:"čeká"}; STORE.touch(p); return p.dotaznik;
   },
   async check(p){
@@ -105,7 +105,7 @@ const DOTAZNIK={
     return j;
   },
   async taken(p){ const q=p.dotaznik; if(!q) return; try{ await call({a:"del", t:q.t}); }catch(e){} q.status="převzato"; q.takenAt=D.now(); STORE.touch(p); },
-  sms(p, osl){ const me=meName(); osl=osl===undefined?p.firstName:osl; return `Dobrý den${osl?", "+osl:""}, posílám krátký dotazník před naší schůzkou, zabere asi 5 minut: ${this.link(p.dotaznik.t)} Děkuji${me?", "+me:""}`; },
+  sms(p, osl){ const me=meName(); osl=osl===undefined?SKLON.first(p):osl; return `Dobrý den${osl?", "+osl:""}, posílám krátký dotazník před naší schůzkou, zabere asi 5 minut: ${this.link(p.dotaznik.t)} Děkuji${me?", "+me:""}`; },
   settings(open){
     const c=cfg();
     return `<details class="sec" ${open==="dotaznik"?"open":""}><summary>Dotazník pro klienta (odkaz před schůzkou)</summary><div class="in">

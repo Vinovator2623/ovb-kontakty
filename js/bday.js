@@ -23,7 +23,7 @@ function bodies(p){
   const c=cfg(), res={}, name=D.fullName(p), tel=p.phone?`\nTel: ${p.phone}`:"";
   if(c.bday && p.birthDate){
     const feb29=md(p.birthDate)==="02-29";
-    res.bday={summary:`🎂 Narozeniny – ${name}`, description:`Kontakty OVB · narozen(a) ${D.fmtDate(p.birthDate)}${tel}`,
+    res.bday={summary:`🎂 Narozeniny – ${name}`, description:`Kontakty OVB · ${SKLON.rod(p,"narozen","narozena")} ${D.fmtDate(p.birthDate)}${tel}`,
       start:{date:p.birthDate}, end:{date:D.addDays(p.birthDate,1)}, recurrence:[feb29?"RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1":"RRULE:FREQ=YEARLY"],
       transparency:"transparent", extendedProperties:{private:{ovbk:p.id, kind:"bday"}}};
   }

@@ -23,30 +23,30 @@ const QUESTIONS = [
 
 const TYPES = {
   cholerik: { name:"Cholerik", alias:"dynamický", disc:"D", color:"#d6453d",
-    poznas:["Rychle jedná, jde z A do B nejkratší cestou","Stručný: „OK / dík“, někdy ani nepozdraví","Řeší černou × bílou, jen 2 možnosti, rozhodne se rychle","Napřed práce, pak zábava","Když řekne ANO, je to ANO"],
-    jednani:["Přijď s výcucem informací v krátkém čase","Komunikace jasná, věcná, stručná. Dlouhé maily nečte (důležité: do předmětu „ČTI CELÉ“)","Dej mu 2 jasné varianty a nech ho rozhodnout","Skvěle poslouchá jasné zadání a chápe hierarchii"],
-    pozor:["Rozhodne rychle, ale ne vždy správně: shrň mu hlavní rizika","Nezdržuj omáčkou a small talkem"],
+    poznas:["Rychle jedná, jde z A do B nejkratší cestou","{Stručný|Stručná}: „OK / dík“, někdy ani nepozdraví","Řeší černou × bílou, jen 2 možnosti, rozhodne se rychle","Napřed práce, pak zábava","Když řekne ANO, je to ANO"],
+    jednani:["Přijď s výcucem informací v krátkém čase","Komunikace jasná, věcná, stručná. Dlouhé maily nečte (důležité: do předmětu „ČTI CELÉ“)","Dej {mu|jí} 2 jasné varianty a nech {ho|ji} rozhodnout","Skvěle poslouchá jasné zadání a chápe hierarchii"],
+    pozor:["Rozhodne rychle, ale ne vždy správně: shrň {mu|jí} hlavní rizika","Nezdržuj omáčkou a small talkem"],
     analyza:["Začni výsledkem a cílem, detaily jen na vyžádání","Čas schůzky dodrž, buď připravený"],
-    nabor:["Láká ho výkon, výsledek, kariérní růst, vedení lidí","Jako leader: „Jdi a udělej“, táhne tým silou jednoho člověka. Musí se naučit empatii a poslouchat lidi, jinak má ztráty v týmu"]
+    nabor:["Láká {ho|ji} výkon, výsledek, kariérní růst, vedení lidí","Jako leader: „Jdi a udělej“, táhne tým silou jednoho člověka. Musí se naučit empatii a poslouchat lidi, jinak má ztráty v týmu"]
   },
   sangvinik: { name:"Sangvinik", alias:"kreativní", disc:"I", color:"#f2a516",
-    poznas:["Chodící energie: společenský, aktivní, zábavný, spontánní, improvizuje","Zná všechny a dává lidi dohromady","Těkavá pozornost, oddaluje věci, chybí mu organizace","Chce to „sexy“ a nevšední"],
-    jednani:["Nadchni ho: příběhy, vize, něco nevšedního","Úkoly zadávej po malých kouskách","Pomáhej mu stáhnout pozornost na jednu důležitou věc","Hlavně žádná kritika, je ze všech nejcitlivější"],
-    pozor:["Snadno řekne ano, ale proces nedotáhne: domluv hned další konkrétní krok a termín","Zabijou ho jeho silné stránky, ne slabé"],
-    analyza:["Méně tabulek, víc obrázků a příběhů (graf života, stromy)","Udržuj tempo a dobrou náladu, papírování připrav za něj"],
-    nabor:["Přirozený obchodník a marketér, tvořič komunity, ideální na doporučení","Jako leader: lidé ho přirozeně následují (influencer). Potřebuje strukturu a organizaci od tebe"]
+    poznas:["Chodící energie: {společenský|společenská}, aktivní, {zábavný|zábavná}, spontánní, improvizuje","Zná všechny a dává lidi dohromady","Těkavá pozornost, oddaluje věci, chybí {mu|jí} organizace","Chce to „sexy“ a nevšední"],
+    jednani:["Nadchni {ho|ji}: příběhy, vize, něco nevšedního","Úkoly zadávej po malých kouskách","Pomáhej {mu|jí} stáhnout pozornost na jednu důležitou věc","Hlavně žádná kritika, je ze všech nejcitlivější"],
+    pozor:["Snadno řekne ano, ale proces nedotáhne: domluv hned další konkrétní krok a termín","Zabijou {ho jeho|ji její} silné stránky, ne slabé"],
+    analyza:["Méně tabulek, víc obrázků a příběhů (graf života, stromy)","Udržuj tempo a dobrou náladu, papírování připrav za {něj|ni}"],
+    nabor:["Přirozený obchodník a marketér, tvořič komunity, ideální na doporučení","Jako leader: lidé {ho|ji} přirozeně následují (influencer). Potřebuje strukturu a organizaci od tebe"]
   },
   flegmatik: { name:"Flegmatik", alias:"empatický / diplomat", disc:"S", color:"#2f9e6b",
-    poznas:["Klidný, nic netlačí, vedle něj „můžeš jen tak být“","I špatné zprávy řekne citlivě, psycholog od přírody","Ptá se, kde je háček","Řeší 50 odstínů šedi, extrémy má zablokované","Naznačuje („nemáte někdo hlad?“ místo „chci jíst“)"],
-    jednani:["Zeptej se, jaký měl víkend, oslovuj ho jménem, dávej „kudrlinky“","Netlač na pilu, dej mu čas","Vysvětli, kde je háček, dřív než se zeptá","Ujisti ho, že rozhodnutím nikomu neublíží"],
+    poznas:["{Klidný|Klidná}, nic netlačí, vedle {něj|ní} „můžeš jen tak být“","I špatné zprávy řekne citlivě, psycholog od přírody","Ptá se, kde je háček","Řeší 50 odstínů šedi, extrémy má zablokované","Naznačuje („nemáte někdo hlad?“ místo „chci jíst“)"],
+    jednani:["Zeptej se, jaký {měl|měla} víkend, oslovuj {ho|ji} jménem, dávej „kudrlinky“","Netlač na pilu, dej {mu|jí} čas","Vysvětli, kde je háček, dřív než se zeptá","Ujisti {ho|ji}, že rozhodnutím nikomu neublíží"],
     pozor:["Naznačuje místo přímé řeči: ptej se a ověřuj, co tím myslí","Nesouhlas často neřekne nahlas"],
     analyza:["Bezpečí a jistota pro rodinu, žádný tlak na podpis hned","Klidně ať si to vezme domů a probere s partnerem"],
-    nabor:["Stmelovač týmu, usměrňuje konflikty","Jako leader vede zezadu („jako kvočna kuřata“). Lidi mu neodcházejí, ale musí se naučit přitlačit a udělat i nepopulární krok"]
+    nabor:["Stmelovač týmu, usměrňuje konflikty","Jako leader vede zezadu („jako kvočna kuřata“). Lidi {mu|jí} neodcházejí, ale musí se naučit přitlačit a udělat i nepopulární krok"]
   },
   melancholik: { name:"Melancholik", alias:"analytický", disc:"C", color:"#2f6fbf",
-    poznas:["Pracuje s daty a fakty, nenajdeš u něj chybu","Řád, pořádek, systémy, manuály, tabulky","Chodí včas, chce být na všechno připravený","Je emoční, jen to není vidět","Rád má tradice („od roku …“)"],
-    jednani:["Přijď s podrobnou analýzou a hromadou informací: „mám to detailně zpracované, dnes zřejmě neexistuje nic lepšího“","Žádná zdržovačka a „kudrlinky“","Když něco dělá, neruš ho a počkej, až dodělá","Dej mu podklady a čas na rozmyšlení"],
-    pozor:["„Až budu všechno umět…“: hrozí, že bude odkládat, a pak mu pomoz udělat krok","Nepřeháněj a neslibuj, co nemáš podložené"],
+    poznas:["Pracuje s daty a fakty, nenajdeš u {něj|ní} chybu","Řád, pořádek, systémy, manuály, tabulky","Chodí včas, chce být na všechno {připravený|připravená}","Je emoční, jen to není vidět","{Rád|Ráda} má tradice („od roku …“)"],
+    jednani:["Přijď s podrobnou analýzou a hromadou informací: „mám to detailně zpracované, dnes zřejmě neexistuje nic lepšího“","Žádná zdržovačka a „kudrlinky“","Když něco dělá, neruš {ho|ji} a počkej, až dodělá","Dej {mu|jí} podklady a čas na rozmyšlení"],
+    pozor:["„Až budu všechno umět…“: hrozí, že bude odkládat, a pak {mu|jí} pomoz udělat krok","Nepřeháněj a neslibuj, co nemáš podložené"],
     analyza:["Čísla, srovnání, podmínky, poplatky (třeba POROVNÁNÍ POJIŠŤOVEN)","Přesnost a perfektní příprava, dodrž čas"],
     nabor:["Oceňuje systém, vzdělávání, certifikace a jasná pravidla","Jako leader je to „šedá eminence“ s dokonalým přehledem. Musí se víc vnořit do skupiny a jít do akce, i když to není dokonalé"]
   }
@@ -60,7 +60,7 @@ const MASLOW = [
     poznas:["Vystavuje se na sociálních sítích","Tituly všude, vizitky, chce určovat","Auto, dobrá adresa, oblečení, hodinky, elektronika, limited edition"],
     argumenty:["Pochvala a ocenění úspěchu","Exkluzivní akce (večeře s LD, Ibiza, Karibik…)","Nadprůměrný příjem, vlastní kancelář, obchodní zastoupení","Přednášet na akcích (FKT 1200 lidí), certifikace do životopisu"]},
   {id:"socialni", name:"Sociální potřeby", color:"#2f9e6b",
-    poznas:["Je celý den sám, má málo kontaktů","V práci odcházejí lidi („už jsme tam jen tři“)","Nemá si s kolegy co říct"],
+    poznas:["Je celý den {sám|sama}, má málo kontaktů","V práci odcházejí lidi („už jsme tam jen tři“)","Nemá si s kolegy co říct"],
     argumenty:["Kolektiv, budování týmu, kolegy si může vybírat","Různé věkové kategorie","Doporučení: pozná spoustu nových lidí","Dobré, nadstandardní ohodnocení"]},
   {id:"jistota", name:"Jistota a bezpečí", color:"#d9822b",
     poznas:["„Dneska nevíš dne ani hodiny“","Bojí se o místo, propouštění, nejistota"],

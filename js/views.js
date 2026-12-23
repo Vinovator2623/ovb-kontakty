@@ -321,7 +321,7 @@ function personPersonality(p){
   const sc=T.score(quizDraft.answers), cl=T.classify(sc.tempo, sc.orient);
   const tc=cl? T.TYPES[cl.primary] : null, t2=cl&&cl.secondary? T.TYPES[cl.secondary] : null;
   const pct=cl? Object.entries(cl.blend).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip grey"><span class="dot ${k}" style="display:inline-block;width:8px;height:8px"></span> ${T.TYPES[k].name} ${Math.round(v*100)} %</span>`).join(" ") : "";
-  const list=(arr)=>`<ul>${arr.map(x=>`<li>${h(x)}</li>`).join("")}</ul>`;
+  const list=(arr)=>`<ul>${arr.map(x=>`<li>${h(SKLON.forP(x,p))}</li>`).join("")}</ul>`;
   const ms=T.MASLOW.find(m=>m.id===quizDraft.maslow);
   const hint=(p.tags||[]).length? `<p class="small muted">Tvoje dřívější poznámky o povaze: ${(p.tags||[]).map(h).join(", ")}</p>` : "";
   return `<div class="grid g2">
@@ -337,17 +337,17 @@ function personPersonality(p){
     <p class="small muted">Zodpovězeno: tempo ${sc.nT}/6, orientace ${sc.nO}/6. ${sc.nT<3||sc.nO<3?"Pro spolehlivý výsledek odpověz aspoň na 3 otázky z každé osy.":""}</p>
     ${tc?`<div class="row" style="gap:4px;margin-bottom:10px">${pct}</div>
     <div class="typecard ${cl.primary}"><h2>${tc.name} <span class="muted small">(${tc.alias}, DISC ${tc.disc})</span>${t2?` <span class="small muted">s prvky: ${t2.name}</span>`:""}</h2>
-      <h3>Jak ho poznáš</h3>${list(tc.poznas)}
-      <h3>Jak s ním jednat, co na něj funguje</h3>${list(tc.jednani)}
+      <h3>Jak ${SKLON.rod(p,"ho","ji")} poznáš</h3>${list(tc.poznas)}
+      <h3>${SKLON.rod(p,"Jak s ním jednat, co na něj funguje","Jak s ní jednat, co na ni funguje")}</h3>${list(tc.jednani)}
       <h3>Na co si dát pozor</h3>${list(tc.pozor)}
       <h3>Na schůzce / analýze (tip)</h3>${list(tc.analyza)}
       <h3>Jako spolupracovník a leader</h3>${list(tc.nabor)}
     </div>
     ${t2?`<div class="typecard ${cl.secondary}"><h3>Druhý typ: ${t2.name}</h3>${list(t2.jednani.slice(0,2))}</div>`:""}`:`<p class="muted">Odpověz na pár otázek a uvidíš typ.</p>`}
     <h2 style="margin-top:16px">Motivace (Maslow)</h2>
-    <p class="small muted">Co ho teď nejvíc pohání? Hodí se hlavně při náboru.</p>
+    <p class="small muted">Co ${SKLON.rod(p,"ho","ji")} teď nejvíc pohání? Hodí se hlavně při náboru.</p>
     <div class="maslow">${T.MASLOW.map((m,i)=>`<button data-maslow="${m.id}" class="${quizDraft.maslow===m.id?"on":""}" style="background:${m.color};width:${40+i*15}%">${h(m.name)}</button>`).join("")}</div>
-    ${ms?`<div style="margin-top:10px"><h3>Jak to poznáš</h3>${list(ms.poznas)}<h3>Čím ho oslovíš</h3>${list(ms.argumenty)}</div>`:""}
+    ${ms?`<div style="margin-top:10px"><h3>Jak to poznáš</h3>${list(ms.poznas)}<h3>Čím ${SKLON.rod(p,"ho","ji")} oslovíš</h3>${list(ms.argumenty)}</div>`:""}
   </section></div>`;
 }
 function osobaBind(id){

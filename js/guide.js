@@ -39,8 +39,8 @@ function navod(){
   ${S("sablony","Zprávy a šablony (SMS, WhatsApp, e-mail)",`<ul>
     <li>Na kartě člověka klikni <b>${ic("message")} SMS / WhatsApp</b> nebo <b>${ic("mail")} E-mail</b>. Vybereš šablonu, text můžeš upravit a odeslat. Do historie se zapíše, co jsi poslal.</li>
     <li>Šablony upravíš v <b>Nastavení → Šablony zpráv</b>: změnit, smazat, přidat vlastní. „Doplnit doporučené“ vrátí výchozí šablony.</li>
-    <li>V textu fungují proměnné {jmeno}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Své jméno, telefon a e-mail vyplň v <b>Nastavení → Můj profil</b>. Propíšou se i do finančního plánu.</li>
-    <li>Pozor: jméno se doplní v 1. pádě (Ahoj Jana). Před odesláním ho případně oprav na 5. pád.</li></ul>`)}
+    <li>V textu fungují proměnné {jmeno}, {osloveni}, {prijmeni}, {cele_jmeno}, {moje_jmeno}, {muj_telefon}, {muj_email}. Své jméno, telefon a e-mail vyplň v <b>Nastavení → Můj profil</b>. Propíšou se i do finančního plánu.</li>
+    <li>Jméno se v oslovení doplní v 5. pádě (Ahoj Terezo, Dobrý den, pane Nováku) a text se přizpůsobí muži nebo ženě podle pole <b>Pohlaví</b> na kartě kontaktu. Když ho nevyplníš, aplikace ho odhadne ze jména. U neobvyklých jmen text před odesláním zkontroluj.</li></ul>`)}
   ${S("doporuceni","Doporučení a výroční servis",`<ul>
     <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. Existující kontakt propojíš přes „+ Propojit existující kontakt“. U „Doporučil ho“ vybereš nebo změníš, kdo doporučil jeho.</li>
     <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů a spolupracovníků (poslední fáze procesu, u klienta stačí i produkt sjednaný tebou).</li>

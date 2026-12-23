@@ -74,7 +74,7 @@ window.addEventListener("message",e=>{
   if(m.type==="ovbf:c"){ cAct(p, m, f); return; }
   if(m.type==="ovbf:ready"){
     const age=p.birthDate? Math.floor((Date.now()-new Date(p.birthDate))/31557600000) : "";
-    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !p.analyza}, location.origin);
+    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), g:D.genderOf(p), osl:SKLON.first(p), ag:SKLON.meG(), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !p.analyza}, location.origin);
   }
   if(m.type==="ovbf:save" && m.state){
     const st=m.state;
@@ -88,7 +88,7 @@ window.addEventListener("message",e=>{
 /* Varianta C: odkaz na dotazník před schůzkou (js/dotaznik.js) */
 function cState(p, extra){
   const q=p.dotaznik||null, D_=window.DOTAZNIK;
-  return Object.assign({type:"ovbf:cstate", cfg:!!(D_&&D_.configured()), osl:(q&&q.osl)||p.firstName||"", phone:(p.phone||"").replace(/\s/g,""),
+  return Object.assign({type:"ovbf:cstate", cfg:!!(D_&&D_.configured()), osl:(q&&q.osl)||SKLON.first(p), phone:(p.phone||"").replace(/\s/g,""),
     q:q? {status:q.status, created:q.created, answeredAt:q.answeredAt||"", takenAt:q.takenAt||""} : null,
     link:q&&q.t&&D_&&D_.configured()? D_.link(q.t) : "", sms:q&&q.t&&D_&&D_.configured()? D_.sms(p, q.osl) : ""}, extra||{});
 }
