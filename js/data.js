@@ -137,6 +137,10 @@ const PROD_STATUS = {aktivni:"Aktivní", vypovezeny:"Vypovězený", zruseny:"Zru
 const bjSum = p => (p.products||[]).filter(prodActive).reduce((s,x)=>s+(+x.bj||0),0);
 const fmtBJ = n => (Math.round(n*100)/100).toLocaleString("cs-CZ");
 
+// Pevná pole karty, která jde v Nastavení odebrat a vrátit (settings.hiddenFields). Údaje u lidí zůstávají.
+const CARD_FIELDS=[["email","E-mail"],["birthDate","Datum narození a svátek"],["city","Město"],["address","Adresa"],["company","Firma / škola"],["status","Status"],["gender","Pohlaví"],["category","Kategorie"],["referredBy","Doporučil ho"],["tags","Povaha (štítky)"],["notes","Poznámky"]];
+const fieldOn=k=>!((window.STORE&&STORE.state&&STORE.state.settings.hiddenFields)||[]).includes(k);
+
 function newPerson(p){
   return Object.assign({
     id:uid(), createdAt:now(), updatedAt:now(), deleted:false,
@@ -152,5 +156,5 @@ function newPerson(p){
 function fullName(p){ return [p.firstName,p.lastName].filter(Boolean).join(" ") || "(bez jména)"; }
 function initials(p){ return ((p.firstName||"?")[0]+(p.lastName||"")[0]||"").toUpperCase(); }
 
-window.D = { genderOf, GENDER, instLogo, closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, GOAL_METRICS, interestOf, defaultSettings, newPerson, fullName, initials };
+window.D = { CARD_FIELDS, fieldOn, genderOf, GENDER, instLogo, closeDate, closePeriod, shiftYm, bjInPeriod, prodActive, PROD_STATUS, bjSum, fmtBJ, migrateSettings, archiveStages, uid, now, today, addDays, fmtDate, daysTo, esc, norm, phoneKey, METRICS, GOAL_METRICS, interestOf, defaultSettings, newPerson, fullName, initials };
 })();

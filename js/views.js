@@ -253,7 +253,7 @@ function osoba(id){
     <button class="btn" data-act="edit">${ic("pencil")} Upravit</button></div>
   <div class="row" style="margin-bottom:12px">
     ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">${ic("phone")} Zavolat</a><a class="btn" href="#" data-msg="sms">${ic("message")} SMS / WhatsApp</a>`:""}
-    ${p.email?`<a class="btn" href="#" data-msg="email">${ic("mail")} E-mail</a>`:""}
+    ${p.email&&D.fieldOn("email")?`<a class="btn" href="#" data-msg="email">${ic("mail")} E-mail</a>`:""}
     <a class="btn" href="#/analyza/${p.id}">${ic("clipboard")} Analýza${p.analyza?" "+ic("check"):""}</a>
     <a class="btn" href="#/plan/${p.id}">${ic("chart")} Finanční plán</a>
     <button class="btn" data-act="prep">${ic("note")} Před schůzkou</button>
@@ -263,14 +263,14 @@ function osoba(id){
 }
 function personOverview(p){
   const cf=S().customFields.map(f=>{ const v=(p.custom||{})[f.id]; if(v===undefined||v===""||v===false) return ""; return `<dt>${h(f.name)}</dt><dd>${f.type==="checkbox"?"ano":f.type==="date"?D.fmtDate(v):h(v)}</dd>`; }).join("");
-  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  const on=(k,x)=>D.fieldOn(k)? x : "", row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
   return `<div class="grid g2">
   <section class="card"><h2>Údaje</h2><dl class="kv">
-    ${row("Telefon",h(p.phone))}${row("E-mail",h(p.email))}${row("Město",h(p.city))}${row("Adresa",h(p.address))}
-    ${row("Firma / škola",h(p.company))}${row("Status",h(p.status))}${row("Pohlaví",D.GENDER[D.genderOf(p)]? D.GENDER[D.genderOf(p)]+(p.gender?"":` <span class="small muted">(odhad podle jména)</span>`) : "")}${row("Kategorie",h(p.category))}
-    ${row("Povaha",(p.tags||[]).map(t=>`<span class="chip grey">${h(t)}</span>`).join(" "))}${row("Zájem – klient",p.roles.klient?h(D.interestOf(p,"klient")):"")}${row("Zájem – nábor",p.roles.nabor?h(D.interestOf(p,"nabor")):"")}${cf}
+    ${row("Telefon",h(p.phone))}${on("email",row("E-mail",h(p.email)))}${on("city",row("Město",h(p.city)))}${on("address",row("Adresa",h(p.address)))}
+    ${on("company",row("Firma / škola",h(p.company)))}${on("status",row("Status",h(p.status)))}${on("gender",row("Pohlaví",D.GENDER[D.genderOf(p)]? D.GENDER[D.genderOf(p)]+(p.gender?"":` <span class="small muted">(odhad podle jména)</span>`) : ""))}${on("category",row("Kategorie",h(p.category)))}
+    ${on("tags",row("Povaha",(p.tags||[]).map(t=>`<span class="chip grey">${h(t)}</span>`).join(" ")))}${row("Zájem – klient",p.roles.klient?h(D.interestOf(p,"klient")):"")}${row("Zájem – nábor",p.roles.nabor?h(D.interestOf(p,"nabor")):"")}${cf}
     ${row("Přidán",D.fmtDate(p.createdAt))}
-  </dl>${p.notes?`<h3>Poznámky</h3><div style="white-space:pre-wrap">${h(p.notes)}</div>`:""}</section>
+  </dl>${p.notes&&D.fieldOn("notes")?`<h3>Poznámky</h3><div style="white-space:pre-wrap">${h(p.notes)}</div>`:""}</section>
   <section class="card"><h2>Další kontakt</h2>
     <label>Datum</label><input type="date" id="ncDate" value="${h(p.nextContact)}">
     <label>Co udělat</label><input id="ncNote" value="${h(p.nextContactNote)}" placeholder="např. zavolat kvůli doporučení">
@@ -284,7 +284,7 @@ function personOverview(p){
     <h3>Rychlá poznámka do historie</h3>
     <div class="row"><input id="histTxt" class="grow" placeholder="např. volal jsem, nezvedá"><button class="btn" data-act="histAdd">Přidat</button></div>
   </section></div>
-  <div class="grid g2">${EXTRA.refBox(p)}${EXTRA.serviceBox(p)}</div>
+  <div class="grid g2">${on("referredBy",EXTRA.refBox(p))}${EXTRA.serviceBox(p)}</div>
   <div class="grid g2 hgrid">${GROW.personBoxes(p)}${OBJ.personBox(p)}</div>`;
 }
 function personPortfolio(p){

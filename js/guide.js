@@ -13,10 +13,13 @@ function navod(){
     <li>Aplikace se sama zamkne po pár minutách v pozadí (nastavíš v Nastavení → Zabezpečení).</li>
     <li><b>Otisk prstu / obličej</b>: v Nastavení → Zabezpečení → „Odemykání otiskem prstu / obličejem“ → Zapnout, zadej PIN a přilož prst (Touch ID, Face ID, Windows Hello, otisk na Androidu). Zapíná se na každém zařízení zvlášť. PIN funguje dál jako záloha.</li></ol>
     ${F("pin","Zadání PINu při spuštění")}`)}
-  ${S("import","2. Import kontaktů z Excelu (jednou)",`<ol>
-    <li>V Excelu otevři <b>Kontakty.xlsx</b> → Soubor → Uložit jako → <b>CSV UTF-8</b>.</li>
-    <li>V aplikaci <b>Nastavení → Import a záloha</b> vyber CSV soubory (můžeš i formulář „Info o kontaktu“ najednou).</li>
-    <li>Stejné lidi aplikace spojí do jedné karty (podle telefonu, jinak podle jména). Import stačí udělat jen na jednom zařízení.</li></ol>`)}
+  ${S("import","2. Import kontaktů z Excelu",`<ol>
+    <li>V <b>Nastavení → Import a záloha</b> klikni na <b>Nahrát kontakty z tabulky</b> a vyber Excel (.xlsx) nebo CSV. Starý formát .xls nejdřív v Excelu ulož jako .xlsx.</li>
+    <li><b>Sloupce:</b> aplikace odhadne, kde je jméno, telefon, e-mail a další údaje. Co neodpovídá, přepni. Ze sloupce, který nezná, udělá nové pole na kartě. Prázdné sloupce vynechá.</li>
+    <li><b>Kontrola:</b> uvidíš, kdo je nový a kdo se sloučí s kontaktem, který už máš. Kde si aplikace není jistá, rozhodneš ty.</li>
+    <li>Fáze se nastaví podle tabulky (třeba „analýza proběhla: ano“). Kde údaj chybí, začne člověk ve fázi Kontakt.</li>
+    <li>Hned po nahrání jde celý import vrátit zpět. Stačí ho udělat na jednom zařízení.</li></ol>
+    <p>Pole, která nechceš, odebereš v <b>Nastavení → Pole na kartě</b>. Údaje se tím nesmažou a pole jde kdykoliv vrátit.</p>`)}
   ${S("prehled","3. Přehled – denní start",`<ul>
     <li><b>Hledání</b> nahoře najde jméno, telefon, firmu i poznámku.</li>
     <li><b>Odkazy</b> na OVB portál, ProfiPlan, rezervaci kanceláře atd. Upravíš je přes „upravit“. U odkazu můžeš přes ${ic("image")} nahrát logo, pak se ukáže logo a pod ním název.</li>

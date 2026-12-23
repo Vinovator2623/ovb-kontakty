@@ -25,7 +25,7 @@ const APP = {
     const r=parts[0]||"home", v=$("#view");
     // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
     const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","admin","dokumenty","namitky","kalkulacky","partneri","navrh"].includes(r))));
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","import","admin","dokumenty","namitky","kalkulacky","partneri","navrh"].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -42,6 +42,7 @@ const APP = {
     else if(r==="dokumenty"){ v.innerHTML=DOCS.view(parts[1]); DOCS.bind(parts[1]); }
     else if(r==="volani"){ v.innerHTML=CALLS.view(); }
     else if(r==="navod"){ v.innerHTML=GUIDE.navod(); GUIDE.navodBind(); }
+    else if(r==="import"){ v.innerHTML=IMPORT.view(); IMPORT.bind(); }
     else if(r==="admin"){ v.innerHTML=ADMIN.view(); ADMIN.bind(); }
     else if(r==="nastaveni"){ v.innerHTML=settingsView(parts[1]); settingsBind(); }
     else { v.innerHTML=V.home(); V.homeBind(); }
@@ -68,6 +69,7 @@ const APP = {
   /* ---- Formulář osoby ---- */
   personForm(p, prefill){
     const isNew=!p; p=p||D.newPerson(Object.assign({roles:{klient:{stage:S().pipelines.klient.stages[0].id}, nabor:{stage:S().pipelines.nabor.stages[0].id}}}, prefill||{}));
+    const F=(k,html)=>D.fieldOn(k)? html : ""; // pole odebraná v Nastavení se nezobrazí, jejich údaje zůstanou beze změny
     const dl=(id,arr)=>`<datalist id="${id}">${arr.map(x=>`<option value="${h(x)}">`).join("")}</datalist>`;
     const cf=S().customFields.map(f=>{ const v=(p.custom||{})[f.id];
       if(f.type==="checkbox") return `<label class="toggle"><input type="checkbox" data-cf="${f.id}" ${v?"checked":""}> ${h(f.name)}</label>`;
@@ -75,19 +77,19 @@ const APP = {
       return `<label>${h(f.name)}</label><input data-cf="${f.id}" type="${f.type==="number"?"number":f.type==="date"?"date":"text"}" value="${h(v||"")}">`; }).join("");
     APP.modal(`<h2>${isNew?"Nový kontakt":"Upravit kontakt"}</h2>
       <div class="grid g2"><div><label>Jméno</label><input id="f_firstName" value="${h(p.firstName)}"></div><div><label>Příjmení</label><input id="f_lastName" value="${h(p.lastName)}"></div>
-      <div><label>Telefon</label><input id="f_phone" type="tel" value="${h(p.phone)}"></div><div><label>E-mail</label><input id="f_email" type="email" value="${h(p.email)}"></div>
-      <div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>
-      <div><label>Město</label><input id="f_city" value="${h(p.city)}"></div><div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>
-      <div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div><div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>
-      <div><label>Pohlaví</label><select id="f_gender"><option value="">Automaticky${p.firstName||p.lastName?` (${D.GENDER[D.genderOf(Object.assign({},p,{gender:""}))]||"?"})`:""}</option><option value="m" ${p.gender==="m"?"selected":""}>Muž</option><option value="z" ${p.gender==="z"?"selected":""}>Žena</option></select></div><div></div>
-      <div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div>
-      <div><label>Doporučil ho</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div></div>
+      <div><label>Telefon</label><input id="f_phone" type="tel" value="${h(p.phone)}"></div>${F("email",`<div><label>E-mail</label><input id="f_email" type="email" value="${h(p.email)}"></div>`)}
+      ${F("birthDate",`<div><label>Datum narození</label><input id="f_birthDate" type="date" value="${h(p.birthDate||"")}"></div><div><label>Svátek</label><input value="${h(BDAY.nameDayLabel(p))}" disabled placeholder="podle jména"></div>`)}
+      ${F("city",`<div><label>Město</label><input id="f_city" value="${h(p.city)}"></div>`)}${F("address",`<div><label>Adresa</label><input id="f_address" value="${h(p.address)}"></div>`)}
+      ${F("company",`<div><label>Firma / škola</label><input id="f_company" value="${h(p.company)}"></div>`)}${F("status",`<div><label>Status</label><input id="f_status" list="dl_st" value="${h(p.status)}"></div>`)}
+      ${F("gender",`<div><label>Pohlaví</label><select id="f_gender"><option value="">Automaticky${p.firstName||p.lastName?` (${D.GENDER[D.genderOf(Object.assign({},p,{gender:""}))]||"?"})`:""}</option><option value="m" ${p.gender==="m"?"selected":""}>Muž</option><option value="z" ${p.gender==="z"?"selected":""}>Žena</option></select></div>`)}
+      ${F("category",`<div><label>Kategorie</label><input id="f_category" list="dl_cat" value="${h(p.category)}"></div>`)}
+      ${F("referredBy",`<div><label>Doporučil ho</label><input id="f_ref" list="dl_ppl" value="${h(p.referredBy&&STORE.person(p.referredBy)?D.fullName(STORE.person(p.referredBy)):"")}" placeholder="začni psát jméno"></div>`)}</div>
       <datalist id="dl_ppl">${STORE.people().filter(x=>x.id!==p.id).map(x=>`<option value="${h(D.fullName(x))}">${h(x.phone||x.category||"")}</option>`).join("")}</datalist>
       ${dl("dl_st",S().statuses)}${dl("dl_cat",S().categories)}
-      <label>Povaha (štítky)</label><div class="checks">${S().tags.map(t=>`<label class="${(p.tags||[]).includes(t)?"on":""}"><input type="checkbox" data-tag="${h(t)}" ${(p.tags||[]).includes(t)?"checked":""}>${h(t)}</label>`).join("")}</div>
+      ${F("tags",`<label>Povaha (štítky)</label><div class="checks">${S().tags.map(t=>`<label class="${(p.tags||[]).includes(t)?"on":""}"><input type="checkbox" data-tag="${h(t)}" ${(p.tags||[]).includes(t)?"checked":""}>${h(t)}</label>`).join("")}</div>`)}
       <label>Role</label><label class="toggle"><input type="checkbox" id="r_klient" ${p.roles.klient?"checked":""}> Potenciální klient</label><label class="toggle"><input type="checkbox" id="r_nabor" ${p.roles.nabor?"checked":""}> Nábor (spolupracovník)</label>
       ${cf}
-      <label>Poznámky</label><textarea id="f_notes">${h(p.notes)}</textarea>
+      ${F("notes",`<label>Poznámky</label><textarea id="f_notes">${h(p.notes)}</textarea>`)}
       <div class="row between" style="margin-top:14px">${isNew?"<span></span>":`<button class="btn danger" id="pDel">Smazat</button>`}<div class="row"><button class="btn" id="pCancel">Zrušit</button><button class="btn primary" id="pSave">Uložit</button></div></div>`,
     c=>{
       c.querySelectorAll(".checks input").forEach(i=>i.onchange=()=>i.parentElement.classList.toggle("on",i.checked));
@@ -95,14 +97,15 @@ const APP = {
       const del=c.querySelector("#pDel"); if(del) del.onclick=()=>{ if(confirmBox("Opravdu smazat "+D.fullName(p)+"?")){ BDAY.removePerson(p).catch(()=>{}); STORE.deletePerson(p.id); APP.close(); location.hash="#/lide"; } };
       c.querySelector("#pSave").onclick=()=>{
         const g=id=>c.querySelector("#f_"+id).value.trim();
-        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","gender","category","notes"].forEach(k=>data[k]=g(k));
+        const data={}; ["firstName","lastName","phone","email","birthDate","city","address","company","status","gender","category","notes"].forEach(k=>{ data[k]= c.querySelector("#f_"+k)? g(k) : (p[k]||""); });
         if(!data.firstName && !data.lastName && !data.phone){ APP.toast("Vyplň aspoň jméno nebo telefon"); return; }
         if(!isNew){ const dup=IMP.findMatch(STORE.people().filter(x=>x.id!==p.id), data); if(dup && !confirmBox(`Pozor, podobný kontakt už existuje: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto uložit?`)) return; }
         else { const dup=IMP.findMatch(STORE.people(), data); if(dup && !confirmBox(`Tento kontakt už asi máš: ${D.fullName(dup)} (${dup.phone||"bez tel."}). Přesto vytvořit nový?`)) return; }
         if(data.status && !S().statuses.includes(data.status)){ S().statuses.push(data.status); STORE.settingsChanged(); }
         if(data.category && !S().categories.includes(data.category)){ S().categories.push(data.category); STORE.settingsChanged(); }
-        data.tags=[...c.querySelectorAll("[data-tag]:checked")].map(i=>i.dataset.tag);
-        { const rn=D.norm(c.querySelector("#f_ref").value); const rp=rn? STORE.people().find(x=>x.id!==p.id && D.norm(D.fullName(x))===rn) : null;
+        data.tags= D.fieldOn("tags")? [...c.querySelectorAll("[data-tag]:checked")].map(i=>i.dataset.tag) : (p.tags||[]);
+        if(!c.querySelector("#f_ref")) data.referredBy=p.referredBy||"";
+        else { const rn=D.norm(c.querySelector("#f_ref").value); const rp=rn? STORE.people().find(x=>x.id!==p.id && D.norm(D.fullName(x))===rn) : null;
           if(rn && !rp){ APP.toast("Doporučitele „"+c.querySelector("#f_ref").value+"“ jsem v kontaktech nenašel"); return; }
           data.referredBy= rp? rp.id : ""; }
         const custom=Object.assign({},p.custom); c.querySelectorAll("[data-cf]").forEach(i=>custom[i.dataset.cf]= i.type==="checkbox"? i.checked : i.value); data.custom=custom;
@@ -122,8 +125,8 @@ const APP = {
     APP.modal(`<h2>Rychle přidat kontakt</h2>
       <div class="grid g2"><div><label>Jméno</label><input id="q_first" autofocus></div><div><label>Příjmení</label><input id="q_last"></div></div>
       <label>Telefon</label><input id="q_phone" type="tel">
-      <label>Kategorie</label><input id="q_cat" list="dl_qc"><datalist id="dl_qc">${S().categories.map(x=>`<option value="${h(x)}">`).join("")}</datalist>
-      <label>Poznámka</label><input id="q_note">
+      <div class="${D.fieldOn("category")?"":"hidden"}"><label>Kategorie</label><input id="q_cat" list="dl_qc"><datalist id="dl_qc">${S().categories.map(x=>`<option value="${h(x)}">`).join("")}</datalist></div>
+      <div class="${D.fieldOn("notes")?"":"hidden"}"><label>Poznámka</label><input id="q_note"></div>
       <label class="toggle"><input type="checkbox" id="q_k" checked> Potenciální klient</label><label class="toggle"><input type="checkbox" id="q_n" checked> Nábor</label>
       <div class="row between" style="margin-top:14px"><button class="btn" id="qMore">Víc polí…</button><div class="row"><button class="btn" id="qCancel">Zrušit</button><button class="btn primary" id="qSave">Přidat</button></div></div>`,
     c=>{
@@ -273,9 +276,8 @@ function settingsView(open){
   </div></details>
 
   <details class="sec" ${open==="import"?"open":""}><summary>Import a záloha</summary><div class="in">
-    <p class="small muted">Import CSV: <b>Kontakty.csv</b> (export z Excelu) a formulář <b>Info o kontaktu</b>. Můžeš vybrat oba soubory najednou. Stejné lidi (podle telefonu, jinak podle jména) aplikace spojí do jedné karty. Excel (.xlsx) ulož nejdřív jako CSV (UTF-8).</p>
-    <input type="file" id="csvFiles" accept=".csv,text/csv" multiple>
-    <div id="impRep" class="small" style="margin-top:8px"></div>
+    <p class="small muted">Nahraj kontakty z Excelu (.xlsx) nebo CSV. Nezáleží na tom, jak je tabulka uspořádaná, aplikace sloupce sama odhadne a ty je zkontroluješ.</p>
+    <a class="btn primary" href="#/import" id="impGo">${ic("sheet")} Nahrát kontakty z tabulky</a>
     <div class="row" style="margin-top:12px"><button class="btn" id="expJson">Stáhnout zálohu (JSON)</button><label class="btn" style="margin:0">Obnovit ze zálohy<input type="file" id="impJson" accept=".json" class="hidden"></label><button class="btn" id="expCsv">Export do CSV (Excel)</button></div>
   </div></details>
 
@@ -308,7 +310,12 @@ function settingsView(open){
   ${listEditor("statuses","Statusy (student, zaměstnanec…)")}
   ${listEditor("tags","Štítky povahy")}
   ${listEditor("decisions","Možnosti zájmu (chce / nechce)")}
-  <details class="sec"><summary>Vlastní pole na kartě</summary><div class="in">
+  <details class="sec" ${open==="pole"?"open":""}><summary>Pole na kartě</summary><div class="in">
+    <p class="small muted">Vyber, která pole má karta kontaktu mít. Odebrání údaje u lidí nesmaže, jen je skryje. Když pole vrátíš, objeví se znovu. Jméno a telefon odebrat nejde, podle nich aplikace pozná duplicity.</p>
+    <h3>Základní pole</h3>
+    <div class="fldgrid">${D.CARD_FIELDS.filter(([k])=>D.fieldOn(k)).map(([k,n])=>`<button class="btn small" data-fhide="${k}" title="Odebrat pole ${h(n)}">${h(n)} ${ic("x")}</button>`).join("")||`<span class="small muted">Všechna základní pole jsou odebraná.</span>`}</div>
+    ${D.CARD_FIELDS.some(([k])=>!D.fieldOn(k))||(s.removedFields||[]).length?`<h3>Odebraná pole</h3><div class="fldgrid">${D.CARD_FIELDS.filter(([k])=>!D.fieldOn(k)).map(([k,n])=>`<button class="btn small" data-fshow="${k}" title="Vrátit pole ${h(n)}">${ic("plus")} ${h(n)}</button>`).join("")}${(s.removedFields||[]).map(f=>`<button class="btn small" data-cfback="${h(f.id)}" title="Vrátit pole ${h(f.name)}">${ic("plus")} ${h(f.name)}</button>`).join("")}</div>`:""}
+    <h3>Vlastní pole</h3>
     <div class="editlist">${s.customFields.map((f,i)=>`<div class="er"><input data-cfname="${i}" value="${h(f.name)}"><select data-cftype="${i}" style="max-width:140px;min-height:36px;padding:4px">${[["text","text"],["number","číslo"],["date","datum"],["checkbox","ano/ne"],["select","výběr"]].map(([k,n])=>`<option value="${k}" ${f.type===k?"selected":""}>${n}</option>`).join("")}</select>
       ${f.type==="select"?`<input data-cfopt="${i}" value="${h((f.options||[]).join(", "))}" placeholder="možnosti oddělené čárkou">`:""}<button class="btn small danger" data-cfdel="${i}" title="Smazat">${ic("x")}</button></div>`).join("")}</div>
     <div class="row"><input id="ncf" class="grow" placeholder="Název nového pole"><button class="btn" id="cfAdd">+ Přidat</button></div></div></details>
@@ -387,14 +394,8 @@ function settingsBind(){
   b("lockNow",()=>lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
   on("#remDays","change",e=>{ s.remindDays=Math.max(0,+e.value||0); sv(); });
-  // import
-  const cf=document.getElementById("csvFiles");
-  if(cf) cf.onchange=async()=>{
-    const texts=await Promise.all([...cf.files].map(f=>f.text().then(text=>({name:f.name,text}))));
-    const rep=IMP.importCSV(STORE.state, texts); STORE.changed();
-    document.getElementById("impRep").innerHTML=rep.files.map(f=>f.error? `<div style="color:var(--danger)">${h(f.name)}: ${h(f.error)}</div>` : `<div>${ic("check")} ${h(f.name)}: ${f.rows} řádků → ${f.created} nových, ${f.merged} sloučeno s existujícími</div>`).join("")+`<div><b>Celkem nových ${rep.created}, sloučeno ${rep.merged}. V aplikaci je teď ${STORE.people().length} lidí.</b></div>`;
-    cf.value="";
-  };
+  // import a záloha
+  b("impGo",()=>IMPORT.reset());
   b("expJson",()=>download(`kontakty-zaloha-${D.today()}.json`, JSON.stringify({version:1,settings:s,people:STORE.state.people,events:STORE.state.events},null,1),"application/json"));
   const ij=document.getElementById("impJson");
   if(ij) ij.onchange=async()=>{ try{ const j=JSON.parse(await ij.files[0].text()); if(!j.people) throw new Error("není to záloha"); if(!confirmBox(`Sloučit zálohu (${j.people.length} lidí) s daty v aplikaci?`)) return; const m=SYNC_MERGE(STORE.state,j); Object.assign(STORE.state,{people:m.people,events:m.events,settings:m.settings}); STORE.changed(); APP.toast("Záloha načtena"); rerender(); }catch(e){ APP.toast("Chyba: "+e.message); } };
@@ -437,7 +438,10 @@ function settingsBind(){
   on("[data-cfname]","change",e=>{ s.customFields[+e.dataset.cfname].name=e.value; sv(); });
   on("[data-cftype]","change",e=>{ s.customFields[+e.dataset.cftype].type=e.value; sv(); rerender(); });
   on("[data-cfopt]","change",e=>{ s.customFields[+e.dataset.cfopt].options=e.value.split(",").map(x=>x.trim()).filter(Boolean); sv(); });
-  on("[data-cfdel]","click",e=>{ if(confirmBox("Smazat pole? Hodnoty u lidí se skryjí.")){ s.customFields.splice(+e.dataset.cfdel,1); sv(); rerender(); } });
+  on("[data-cfdel]","click",e=>{ const f=s.customFields.splice(+e.dataset.cfdel,1)[0]; s.removedFields=(s.removedFields||[]).filter(x=>x.id!==f.id).concat(f); sv(); rerender(); APP.toast("Pole „"+f.name+"“ je odebrané, údaje zůstaly"); });
+  on("[data-cfback]","click",e=>{ const f=(s.removedFields||[]).find(x=>x.id===e.dataset.cfback); if(!f) return; s.removedFields=s.removedFields.filter(x=>x!==f); if(!s.customFields.some(x=>x.id===f.id)) s.customFields.push(f); sv(); rerender(); });
+  on("[data-fhide]","click",e=>{ s.hiddenFields=[...new Set([...(s.hiddenFields||[]),e.dataset.fhide])]; sv(); rerender(); });
+  on("[data-fshow]","click",e=>{ s.hiddenFields=(s.hiddenFields||[]).filter(k=>k!==e.dataset.fshow); sv(); rerender(); });
   b("cfAdd",()=>{ const v=document.getElementById("ncf").value.trim(); if(!v) return; s.customFields.push({id:"cf_"+D.uid().slice(0,8),name:v,type:"text"}); sv(); rerender(); });
 }
 function download(name, text, type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }

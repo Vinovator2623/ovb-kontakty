@@ -2,7 +2,8 @@
 (function(){
 const LS_DATA="ovbk.data.v1", LS_META="ovbk.meta.v1";
 const enc=new TextEncoder(), dec=new TextDecoder();
-const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+// Po částech: při stovkách kontaktů by jedno velké volání spadlo a data by se neuložila
+const b64=buf=>{ let s=""; const a=new Uint8Array(buf); for(let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); };
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let key=null, saveTimer=null;
 // IndexedDB – bez limitu 5 MB (localStorage zůstává jen pro malé „meta“)

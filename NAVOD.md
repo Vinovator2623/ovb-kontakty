@@ -34,7 +34,7 @@ Na každém zařízení si zvolíš PIN a v **Nastavení → Přihlásit Google 
 
 ## 3. Import kontaktů (jen jednou, na jednom zařízení)
 
-Nastavení → Import a záloha → vyber oba soubory najednou: `Kontakty.csv` a `Info_o_kontaktu….csv`. Duplicity se sloučí.
+Nastavení → Import a záloha → **Nahrát kontakty z tabulky** → vyber Excel (.xlsx) nebo CSV, zkontroluj sloupce a potvrď. Duplicity se sloučí.
 Neimportuj stejné soubory na více zařízeních zvlášť, vznikly by dvojí karty. Ostatní zařízení si data stáhnou z Disku.
 
 ## 4. Jak to funguje

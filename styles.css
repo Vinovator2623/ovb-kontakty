@@ -631,3 +631,24 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 @media (prefers-color-scheme: dark){ [data-theme="auto"] textarea.nvtxt,[data-theme="auto"] input.nvtxtn,[data-theme="auto"] .nvtpl select{background:#0f1a28;border-color:#3a5068;color:var(--text)} }
 
 @media (prefers-color-scheme: dark){ [data-theme="auto"] .nvwarn{background:#3a2e17;border-color:#6b5426;color:#f3dfb4} [data-theme="auto"] .nvsi{background:rgba(255,255,255,.08)} [data-theme="auto"] .nvp.on{background:rgba(255,255,255,.1)} [data-theme="auto"] .nvh{border-bottom-color:rgba(255,255,255,.1)} [data-theme="auto"] .nvf input,[data-theme="auto"] .nvf select,[data-theme="auto"] .nvf textarea{background:#0f1a28;border-color:#3a5068} [data-theme="auto"] .nvt{color:#f0c27b} [data-theme="auto"] .nvy{background:#0f1a28;border-color:#3a5068} [data-theme="auto"] .nvc:has(input:checked){background:rgba(255,255,255,.08)} [data-theme="auto"] .nvamt{background:rgba(255,255,255,.05)} [data-theme="auto"] textarea.nvtxt,[data-theme="auto"] input.nvtxtn,[data-theme="auto"] .nvtpl select{background:#0f1a28;border-color:#3a5068;color:var(--text)} }
+
+/* Import kontaktů z tabulky */
+.imsteps{display:flex;gap:6px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.imsteps span{display:flex;align-items:center;gap:6px;flex:1;border-top:3px solid var(--line);padding-top:8px}
+.imsteps i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font-size:12px;flex:none}
+.imsteps .on,.imsteps .ok{border-color:var(--accent)} .imsteps .on{color:var(--text);font-weight:600} .imsteps .on i,.imsteps .ok i{background:var(--accent);color:#fff} .imsteps .ok i svg{color:#fff;width:14px;height:14px}
+.imdrop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 16px;border:2px dashed #9db1c6;border-radius:16px;cursor:pointer;margin:12px 0;color:var(--text);font-size:15px;position:relative;text-align:center}
+.imdrop svg.ic{width:34px;height:34px}.imdrop:hover,.imdrop.over,.imdrop:focus-within{border-color:var(--accent);background:var(--accent2)}
+.imfile{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.imwarn{display:flex;gap:8px;align-items:flex-start;background:#fff4e0;color:#6b4308;border:1px solid #efcf98;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.imwarn svg.ic{flex:none;margin-top:2px;color:currentColor}
+[data-theme="dark"] .imwarn{background:#3a2e17;border-color:#6b5426;color:#f3dfb4}
+.imcol{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.imcol .imh{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.imcol.off .imh{opacity:.55}.imcol.nw select{border-color:var(--warn)}.imar{color:var(--muted)}
+.imit{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.imit .imh{overflow-wrap:anywhere}.imit.off .imh{opacity:.5}
+.imq{color:#9a5b12}[data-theme="dark"] .imq{color:#f0c27b}.imq svg.ic{color:currentColor}
+.imsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.imsum div{background:var(--accent2);border-radius:14px;padding:12px;text-align:center}.imsum b{display:block;font-size:26px;line-height:1.1}.imsum span{font-size:13px;color:var(--muted)}
+.imbar{margin-top:16px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.fldgrid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.fldgrid .btn.small svg.ic{width:14px;height:14px}
+@media(max-width:600px){.imcol{grid-template-columns:1fr;gap:6px}.imar{display:none}.imit{grid-template-columns:minmax(0,1fr) 122px}.imsteps span{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (prefers-color-scheme: dark){ [data-theme="auto"] .imwarn{background:#3a2e17;border-color:#6b5426;color:#f3dfb4} [data-theme="auto"] .imq{color:#f0c27b} }
+#view:has(.impage)~.fab{display:none} /* tlačítko + by na mobilu zakrývalo výběry */
