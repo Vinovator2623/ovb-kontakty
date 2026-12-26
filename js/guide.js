@@ -103,7 +103,7 @@ function navod(){
     <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, majetek a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
     <li>Má klient vyplněnou analýzu? Nahoře v plánu klikni na <b>Přenést z analýzy</b> a vyber, co se má do plánu dostat. Co už v plánu máš jinak, se přepíše, jen když to zaškrtneš. Po úpravě analýzy můžeš přenos zopakovat.</li>
     <li>Splátky u závazků se do výdajů započítají samy, do bydlení je už nepiš.</li>
-    <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Prázdné části se v plánu nezobrazí.</li>
+    <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Kliknutím na obrázek cíle vybereš jinou ikonu nebo nahraješ vlastní obrázek, ukáže se i v PDF. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
     <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>

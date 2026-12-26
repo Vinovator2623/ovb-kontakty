@@ -805,3 +805,17 @@ body:has(.fppage) .fab{display:none}
 .testmode{--tb:calc(42px + env(safe-area-inset-top))} .testmode body{padding-top:var(--tb)} .testmode .modal{top:var(--tb)} .testmode .callbar,.testmode .nvjump{top:var(--tb)}
 @media (min-width:821px){ .testmode .nav{top:var(--tb)} }
 @media (max-width:560px){ #testBar{gap:6px;padding-inline:8px;font-size:12.5px} #testBar .tbhint{display:none} #testBar button{padding:6px 7px} }
+/* Obrázky cílů */
+.gibtn{position:relative;flex:none;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;line-height:0} .gibtn .kti{display:block}
+.gibtn i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--solidcard);border:1px solid var(--line);display:grid;place-items:center} .gibtn i .ic{width:11px;height:11px;color:var(--muted)}
+.gibtn:hover .kti,.gibtn:focus-visible .kti{box-shadow:0 0 0 2px var(--c)}
+.fpitem img.kti,.gipick img.kti{object-fit:cover;padding:0}
+.gipick h2{margin-top:0} .gipick h3{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.gigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.gigrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer} .gigrid button:hover{background:var(--cs)} .gigrid button.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--cs)}
+.gigrid .kti{width:52px;height:52px;border-radius:50%;background:var(--cs);padding:8px;box-sizing:border-box;flex:none} .gigrid button:hover .kti,.gigrid button.on .kti{background:var(--solidcard)}
+.giup{display:grid;place-items:center} .giup .ic{width:22px;height:22px;color:var(--c)}
+.fpitem .fpr:empty{display:none}
+/* tmavý režim: světlé kolečko, aby byla vidět tmavě modrá v kresbě */
+:root[data-theme="dark"] :is(.fpitem,.fpadd,.gigrid) .kti:not(.giup){background:#E9EDF6;--cs:#fff}
+@media (prefers-color-scheme:dark){ :root[data-theme="auto"] :is(.fpitem,.fpadd,.gigrid) .kti:not(.giup){background:#E9EDF6;--cs:#fff} }
