@@ -1,0 +1,28 @@
+name: Kontrola aplikace
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["data/news.json", "data/fx.json", "data/cnb.json", "data/ovb-news.enc.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Snímky obrazovek
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snimky-obrazovek
+          path: testy/vystup/
+          if-no-files-found: ignore

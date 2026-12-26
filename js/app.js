@@ -325,9 +325,11 @@ function settingsView(open){
     <button class="btn danger" id="wipe">Smazat data z tohoto zařízení</button>
     <p class="small muted">Smaže jen kopii v tomto zařízení. Data na Google Disku zůstanou.</p>
   </div></details>
-  <p class="small muted" style="margin-top:16px">OVB Hub · aplikace běží samostatně, bez napojení na AI.</p>`;
+  <p style="margin-top:16px"><button class="btn small" id="chybaBtn">Nahlásit chybu</button></p>
+  <p class="small muted">OVB Hub · aplikace běží samostatně, bez napojení na AI.</p>`;
 }
 function settingsBind(){
+  $("#chybaBtn").onclick=()=>CHYBY.okno();
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
