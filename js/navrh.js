@@ -255,7 +255,7 @@ const GRP={zak:"zak", voz:"poj", pov:"poj", hav:"poj", cest:"poj", zivot:"poj", 
 const GCOL={zak:["#0b4f8f","#e6eef8"], poj:["#1b8fc4","#e2f2fa"], uv:["#d9822b","#fcf1df"], inv:["#2f9e6e","#e4f3eb"]};
 /* Ze společného základu se ukážou jen údaje, které vybrané produkty opravdu potřebují.
    Bez výběru, u životního pojištění nebo po zapnutí „všechny údaje“ je základ širší. */
-const CONTACT="jmeno dn tel mail adr", PERSON=CONTACT+" rc kadr", AML=PERSON+" op obc pep";
+const CONTACT="jmeno dn rc tel mail adr", PERSON=CONTACT+" kadr", AML=PERSON+" op obc pep";
 const CREDIT=AML+" stav partner deti status povol cisty hruby dalsi vydaje rezerva zav exek";
 const NEED={ pov:PERSON, hav:PERSON, cest:CONTACT, nem:PERSON, dom:PERSON, odp:PERSON, odpz:PERSON, odpp:PERSON, pet:PERSON,
   zivot:AML+" stav partner deti status povol cisty hruby dalsi vydaje rezerva zav smlouvy cile rozpocet",
@@ -349,7 +349,7 @@ function docSimple(){ const M=meta();
   .hd h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:19pt;color:#0f2a4a;margin:0}.hd img{height:13mm}
   .meta{color:#5b6b7c;font-size:8.5pt;margin:0 0 4mm}
   h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#0f2a4a;margin:5mm 0 2mm;break-after:avoid}
-  h4{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#8a97a5;margin:3mm 0 1mm}
+  h4{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#8a97a5;margin:3mm 0 1mm;break-after:avoid}
   table{width:100%;border-collapse:collapse}td{padding:1.4mm 2mm;border-bottom:.25mm solid #e3e8ee;vertical-align:top}
   td:first-child{width:42%;color:#5b6b7c}td:last-child{font-weight:600;white-space:pre-wrap}tr{break-inside:avoid}
   .ft{margin-top:8mm;font-size:7.5pt;color:#8a97a5;border-top:.25mm solid #e3e8ee;padding-top:2mm}</style></head><body>
@@ -377,6 +377,7 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   .sum span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:#717a8c;font-weight:700}.sum b{font-family:'Playfair Display',Georgia,serif;font-size:15pt;font-weight:600;color:#1b2a5c}
   .sum .in{background:#e4f3eb}.sum .ex{background:#fcf1df}.sum .ok{background:#e2f2fa}.sum .neg{background:#fceae5}.sum .neg b{color:#d9614c}
   .sec{break-inside:avoid-page;margin-bottom:5mm;border-radius:4mm;overflow:hidden;border:.3mm solid #e3e7ee}
+  .cov+.sec,.sum+.sec{break-inside:auto;overflow:visible;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sh,h4{break-after:avoid}
   .sh{background:var(--cs);padding:2.6mm 4mm;display:flex;align-items:center;gap:3mm}
   .sh b{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#1b2a5c}
   .sh i{width:2.8mm;height:2.8mm;border-radius:50%;background:var(--c);display:inline-block}
@@ -398,7 +399,8 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
     ${g.map(([t,r])=>`${t?`<h4>${h(t)}</h4>`:""}<div class="kv">${r.map(([l,v])=>`<div class="${v.length>60?"w":""}"><span>${h(l)}</span><b>${h(v)}</b></div>`).join("")}</div>`).join("")}</div></div>`; }).join("")||"<p>Nic nevyplněno.</p>"}
   <div class="ft"><span>Interní podklad pro přípravu návrhu. Obsahuje osobní údaje – ukládej jen tam, kam podle pravidel OVB patří.</span><span>Zpracoval: ${M.adv||"—"}</span></div></body></html>`;
 }
-function printHtml(html){
+const printHtml=(html,title)=>PDFV.open(html,{title:title||"Podklady k návrhu", print:()=>printFrame(html)});
+function printFrame(html){
   let f=document.getElementById("nvPrint"); if(f) f.remove();
   f=document.createElement("iframe"); f.id="nvPrint"; f.title="Tisk"; f.style.cssText="position:fixed;right:0;bottom:0;width:820px;height:600px;border:0;opacity:0;pointer-events:none";
   document.body.appendChild(f);
@@ -496,7 +498,7 @@ function blankModal(){
     c.querySelector("#nbNone").onclick=()=>{ bsel={}; re(); };
     c.querySelector("#nbFull").onchange=e=>{ showAll=e.target.checked; };
     c.querySelector("#nbX").onclick=()=>{ APP.close(); rer(); };
-    c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel)); });
+    c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel),"Prázdné otázky"); });
     c.querySelector("#nbTxt").onclick=()=>{ if(!any()) return; textModal(); };
   });
 }
@@ -534,7 +536,7 @@ function tplEditor(t,txt,nm){
 }
 function pdf(){
   if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; }
-  APP.modal(`<h2>PDF – vyber vzhled</h2><p class="small muted">Otevře se okno tisku, zvol Uložit jako PDF.</p>
+  APP.modal(`<h2>PDF – vyber vzhled</h2><p class="small muted">Nejdřív uvidíš náhled stránek, pak PDF uložíš.</p>
     <div class="nvstyle"><button class="card" data-st="plan"><b>Barevný</b><span>Ve stylu finančního plánu, sekce v kartách, údaje ve dvou sloupcích.</span></button><button class="card" data-st="simple"><b>Jednoduchý</b><span>Úsporná tabulka, vhodná i pro černobílý tisk.</span></button></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="nvPx">Zrušit</button></div>`, c=>{
     c.querySelector("#nvPx").onclick=APP.close;

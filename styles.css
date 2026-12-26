@@ -669,3 +669,6 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 .wyadd input{flex:1;min-width:0}
 .wyplan .toggle{display:flex;margin:4px 0}
 .wymine{margin:4px 0;flex-wrap:nowrap}
+/* Náhled PDF po stránkách */
+.pvhead{margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.pvframe{display:block;width:100%;height:76vh;border:1px solid var(--line);border-radius:10px;background:#c9ced6}

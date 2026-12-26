@@ -364,7 +364,7 @@ function printDoc(id){
     .small{font-size:8pt} .muted{color:var(--muted)} p.small{margin-top:3mm}
     .kwhy{margin-top:5mm;break-inside:avoid} .kwhy.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .kwhy h3{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:0 0 1mm;font-weight:600} .kwhy .tick{font-size:9.2pt;padding:1.7mm 0} .kwhy.solo{margin-top:0} .kwhy.solo .tick{font-size:11pt;padding:2.6mm 0} .kwhy.solo h3{font-size:16pt;margin-bottom:2mm}
     .head svg.ill{background:#fff;border-radius:50%;padding:4mm;width:42mm;height:42mm}
-    .page.flow{height:auto;min-height:297mm;overflow:visible;padding-top:14mm;padding-bottom:26mm}
+    .page.flow{height:auto;min-height:297mm;overflow:visible;padding-top:14mm;padding-bottom:22mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     .flow summary{list-style:none;font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:2mm 0 3mm} .flow summary::-webkit-details-marker{display:none}
     .flow table{font-size:8.5pt} .flow table.num td:not(:first-child),.flow table.num th:not(:first-child){text-align:right} .flow tr{break-inside:avoid}`;
   const head=`<div class="head"><span class="num">${h(M[2].toUpperCase())}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p><svg class="ill" viewBox="0 0 64 64"><use href="#i-${M[1]}"/></svg></div>`;
@@ -386,6 +386,9 @@ function fitPages(doc){ const mm=doc.defaultView.innerWidth? 96/25.4 : 3.78; mov
     const lim=()=>pgEl.querySelector(".foot").getBoundingClientRect().top-2*mm; for(let i=0;i<4 && z>.55 && pin.getBoundingClientRect().bottom>lim();i++){ z=Math.max(.55,z*.985); pin.style.zoom=z.toFixed(3); } }); }
 function pdf(id){
   const html=printDoc(id); if(!html) return;
+  PDFV.open(html,{title:CALCS.find(x=>x[0]===id)[1], prep:fitPages, print:()=>printFrame(html)});
+}
+function printFrame(html){
   let f=document.getElementById("kPrintFrame"); if(f) f.remove();
   f=document.createElement("iframe"); f.id="kPrintFrame"; f.title="Tisk"; f.style.cssText="position:fixed;right:0;bottom:0;width:820px;height:600px;border:0;opacity:0;pointer-events:none";
   document.body.appendChild(f);
@@ -423,10 +426,10 @@ function view(id){
     ${kEdit?`<p class="small muted" style="margin:0 0 8px">Kartu přetáhni (prstem ji chyť za obrázek), nebo ji posuň šipkami. Pořadí platí jen pro tebe. Při přihlášení Googlem se přenese i na tvoje další zařízení.</p>`:""}
     <div class="ktabs${kEdit?" kedit":""}">${tabsHtml(id)}</div>
     <div class="card ksheet"><div class="khead"><div class="kht"><span class="kn">${h(M[2])}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p>
-      <button class="btn" id="kPdf" title="Uložit výpočet jako PDF ve stylu finančního plánu">${ic("download")} PDF pro klienta</button></div>${ill(M[1])}</div>
+      <button class="btn" id="kPdf" title="Ukáže PDF tak, jak se vytiskne, a pak ho uložíš">${ic("eye")} PDF pro klienta</button></div>${ill(M[1])}</div>
     <div class="kin">${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div></div>
     ${window.WHY?WHY.kalkCard(id):""}
-    <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p></div>`;
+    <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF pro klienta nejdřív ukáže náhled. Uložíš ho v okně tisku volbou Uložit jako PDF.</p></div>`;
 }
 function bind(id){
   id=id && C[id]? id : kOrder()[0]; bindOrder(id);

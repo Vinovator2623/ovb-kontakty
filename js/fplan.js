@@ -451,7 +451,7 @@ function frameModal(P, ex, title, after){
     f.onload=()=>{ try{ const d=f.contentDocument, w=f.clientWidth-30, z=Math.min(1, w/(210*3.78)); d.body.style.zoom=z; }catch(e){} if(after) after(f); };
     c.querySelector("#fpClose").onclick=()=>{ f.srcdoc=""; APP.close(); };
     const wb=c.querySelector("#fpWin"); if(wb) wb.onclick=()=>{ const u=URL.createObjectURL(new Blob([docHtml(P,ex)],{type:"text/html"})); const w=window.open(u,"_blank"); if(!w) APP.toast("Prohlížeč zablokoval nové okno"); setTimeout(()=>URL.revokeObjectURL(u),60000); };
-    const pb=c.querySelector("#fpPrint"); if(pb) pb.onclick=()=>{ try{ f.contentDocument.body.style.zoom=1; const w=f.contentWindow; w.focus(); w.print(); setTimeout(()=>{ f.contentDocument.body.style.zoom=Math.min(1,(f.clientWidth-30)/(210*3.78)); },500); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } };
+    const pb=c.querySelector("#fpPrint"); if(pb) pb.onclick=()=>{ if(PDFV.noPrint()) return; try{ f.contentDocument.body.style.zoom=1; const w=f.contentWindow; w.focus(); w.print(); setTimeout(()=>{ f.contentDocument.body.style.zoom=Math.min(1,(f.clientWidth-30)/(210*3.78)); },500); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } };
   });
 }
 function exportDialog(p,P){
