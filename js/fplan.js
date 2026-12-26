@@ -110,6 +110,9 @@ function partnersOf(P){
   (P.extraPartners||[]).forEach(k=>{ if(!keys.includes(k)) keys.push(k); });
   return keys.filter(k=>!(P.hiddenPartners||[]).includes(k));
 }
+// Produkty bez partnera mají vlastní stránku podle druhu ("k:dps"); jde skrýt stejně jako stránka partnera
+const ownPartner=x=>x.partner||(x.partnerName?"x:"+x.partnerName:"");
+const kindPages=P=>[...new Set(P.products.filter(x=>!ownPartner(x)).map(x=>"k:"+x.kind))].filter(k=>!(P.hiddenPartners||[]).includes(k));
 const partnerInfo=k=>{ if(!k) return null; if(k.startsWith("x:")) return {n:k.slice(2), logo:"", about:[]}; return T().partners[k]||null; };
 function logoHtml(k, style){ const p=partnerInfo(k); if(!p) return ""; return p.logo? `<img src="${IMG}${p.logo}" alt="${h(p.n)}" ${style?`style="${style}"`:""}>` : `<span>${h(p.n)}</span>`; }
 
@@ -306,18 +309,13 @@ function docHtml(P, ex){
       <p class="note">Modelové zhodnocení podle produktu (DPS 6 %, akciové fondy 8 %, realitní fond 7 %, konzervativní fond 4 % ročně), výnosy nejsou zaručené.${t.free>0?` Hotovostní rezervu na účtu si odkládáte ze zbývajících ${kc(t.free)}.`:""}</p>`));
   }
 
-  /* důvody u produktů, které nemají stránku partnera */
+  /* stránky produktů: podle partnera, bez partnera podle druhu. Důvody jsou vždy na stránce svého produktu. */
   const ticks=l=>l.map(w=>`<div class="tick"><svg><use href="#i-check"/></svg><span>${h(w)}</span></div>`).join("");
   const whyGroups=ps=>{ const m=new Map(); ps.forEach(x=>{ const l=WHY.texts(x); if(!l.length) return; const k=x.kind+"|"+l.join("|"), g=m.get(k); if(!g) m.set(k,{n:KINDS[x.kind].n.split(" (")[0], x, l}); }); return [...m.values()]; };
-  const shown=partnersOf(P), rest=whyGroups(P.products.filter(x=>!shown.includes(x.partner||(x.partnerName?"x:"+x.partnerName:""))));
-  for(let i=0;i<rest.length;i+=4) pages.push(page("leaf", head("Proč to řešit","Důvody, proč navržené kroky do vašeho plánu patří.","target")+`
-      <div class="grid2">${rest.slice(i,i+4).map(g=>{ const G=GOALS[g.x.goal]||GOALS.jine; return `<div class="card line" style="--c:var(--${G.c});--cs:var(--${G.c}s)"><div class="row" style="margin-bottom:1mm"><svg style="width:10mm;height:10mm;flex:none"><use href="#i-${G.ic}"/></svg><h3 style="margin:0">${h(g.x.title||g.n)}</h3></div>${ticks(g.l)}</div>`; }).join("")}</div>
-      ${rest.some(g=>["dps","dip","invest","rezerva"].includes(g.x.kind))?`<p class="note">Hodnota investic kolísá a výnosy nejsou zaručené. Daňové výhody a státní příspěvky platí při splnění zákonných podmínek.</p>`:""}`));
-
-  /* partneři */
-  partnersOf(P).forEach((k,i)=>{
-    const info=partnerInfo(k); if(!info) return;
-    const prods=P.products.filter(x=>(x.partner||(x.partnerName?"x:"+x.partnerName:""))===k);
+  const riskNote=ps=>ps.some(x=>["dps","dip","invest","rezerva"].includes(x.kind))?`<p class="note">Hodnota investic kolísá a výnosy nejsou zaručené. Daňové výhody a státní příspěvky platí při splnění zákonných podmínek.</p>`:"";
+  [...partnersOf(P),...kindPages(P)].forEach((k,i)=>{
+    const solo=k.startsWith("k:"), info=solo? {n:"", about:[]} : partnerInfo(k); if(!info) return;
+    const prods=P.products.filter(x=>solo? !ownPartner(x) && x.kind===k.slice(2) : ownPartner(x)===k);
     const [c]=COLS[i%COLS.length], e=(ex.partners||{})[k]||{};
     const kinds=[...new Set(prods.map(x=>x.kind))], title=prods.length===1? (prods[0].title||KINDS[prods[0].kind].n) : kinds.map(x=>KINDS[x].n.split(" (")[0]).slice(0,2).join(" a ")||info.n;
     const sub=[...new Set(prods.map(x=>personName(P,x.who)))].join(", ");
@@ -338,6 +336,11 @@ function docHtml(P, ex){
         ${other.some(x=>prodCalc(x).fv)?`<tr class="sum"><td>Model na konci</td>${other.map(x=>{ const v=prodCalc(x).fv; return `<td class="r">${v?mil(v)+" Kč ("+(yearNow()+Math.round(num(x.years)))+")":"–"}</td>`; }).join("")}</tr>`:`<tr class="sum"><td>Platba</td>${other.map(x=>`<td class="r">${num(x.monthly)?kc(x.monthly)+"/měs.":"–"}</td>`).join("")}</tr>`}</table>`;
     }
     const why=whyGroups(prods);
+    if(solo){ const G=GOALS[prods[0].goal]||GOALS.jine;
+      pages.push(page(G.c, head(h(title), h("Pro: "+sub), G.ic, "PRODUKT")+`
+      ${table}
+      ${why.map(g=>`<h3 style="margin-top:8mm">Proč právě tohle${why.length>1?`: ${h(g.x.title||personName(P,g.x.who))}`:""}</h3><div class="grid2" style="gap:0 8mm">${ticks(g.l)}</div>`).join("")}
+      ${prods.some(x=>prodCalc(x).fv)?`<p class="note">Model počítá s uvedeným ročním výnosem a zahrnuje aktuální poplatky. Hodnota investic kolísá a výnosy nejsou zaručené. Daňové výhody a státní příspěvky platí při splnění zákonných podmínek.</p>`:riskNote(prods)}`)); return; }
     const q=qrSvg(e.spayd);
     pages.push(page(c, `<div class="head"><span class="num">PARTNER</span><h2 style="max-width:100mm">${h(title)}</h2><p>${h(sub? "Pro: "+sub : info.n)}</p></div>
       <div class="partner-logo">${info.logo?`<img src="${IMG}${info.logo}" alt="${h(info.n)}">`:`<div style="font-weight:800;font-size:15pt;color:var(--navy);padding:2mm 1mm">${h(info.n)}</div>`}</div>
@@ -425,7 +428,7 @@ function editor(p,P){
       ${WHY.planBox(x,i)}</div>
       <div class="row between small" style="margin-top:6px"><span class="muted" data-pres="${i}"></span><span>${DEL("products",i)}</span></div></div>`).join("")}
     <div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(KINDS).map(([k,v])=>`<button class="btn small" data-ladd="products|${k}">+ ${v.n.split(" (")[0]}</button>`).join("")}</div>
-    <h3>Stránky partnerů v plánu</h3><div class="row" style="flex-wrap:wrap;gap:6px">${partnersOf(Object.assign({},P,{hiddenPartners:[]})).map(k=>`<label class="toggle" style="margin:0 10px 0 0"><input type="checkbox" data-hidep="${h(k)}" ${(P.hiddenPartners||[]).includes(k)?"":"checked"}> ${h((partnerInfo(k)||{n:k}).n)}</label>`).join("")||`<span class="small muted">Vyber partnera u produktu a stránka se přidá sama.</span>`}</div>
+    <h3>Stránky produktů a partnerů v plánu</h3><p class="small muted">Produkty bez partnera mají vlastní stránku podle druhu. Důvody jsou vždy na stránce svého produktu.</p><div class="row" style="flex-wrap:wrap;gap:6px">${[...partnersOf(Object.assign({},P,{hiddenPartners:[]})),...kindPages(Object.assign({},P,{hiddenPartners:[]}))].map(k=>`<label class="toggle" style="margin:0 10px 0 0"><input type="checkbox" data-hidep="${h(k)}" ${(P.hiddenPartners||[]).includes(k)?"":"checked"}> ${h(k.startsWith("k:")? KINDS[k.slice(2)].n.split(" (")[0] : (partnerInfo(k)||{n:k}).n)}</label>`).join("")||`<span class="small muted">Vyber partnera u produktu a stránka se přidá sama.</span>`}</div>
     <div class="row" style="margin-top:6px"><select id="fpAddP">${partnerOpts.filter(x=>x[0]&&x[0]!=="x").map(([v,n])=>`<option value="${v}">${h(n)}</option>`).join("")}</select><button class="btn small" id="fpAddPBtn">+ Přidat stránku partnera</button></div>`,true)}
   ${sec("shr","9. Shrnutí a další kroky",`<div class="grid g2">${SEL("reviewMonths","Kontroly plánu",P.reviewMonths,[[3,"každé 3 měsíce"],[6,"každých 6 měsíců"],[12,"jednou ročně"]])}</div>
     <h3>Připomínky</h3><p class="small muted">Konec fixace u závazků se doplní sám.</p>${P.reminders.map((x,i)=>`<div class="row" style="gap:6px;margin-bottom:6px"><input type="date" data-pf="reminders.${i}.date" value="${h(x.date)}" style="max-width:170px"><input data-pf="reminders.${i}.text" value="${h(x.text)}" class="grow" placeholder="např. měsíc před koncem stavebního spoření">${DEL("reminders",i)}</div>`).join("")}<button class="btn small" data-ladd="reminders">+ Připomínka</button>
@@ -491,7 +494,7 @@ function bind(){
       setPath(P,path,v);
       if(/^products\.\d+\.kind$/.test(path)){ const x=P.products[+path.split(".")[1]], K=KINDS[v]; x.goal=K.goal; if(K.rate!=null) x.rate=K.rate; x.strategy=K.strategy||""; WHY.kindChanged(x); }
       save(); info(); if(e.tagName==="SELECT"||/^people\.\d+\.name$/.test(path)&&ev==="change") rerender(); }); });
-  WHY.bindPlan(document,P,()=>{ save(); rerender(); });
+  WHY.bindPlan(document,P,()=>{ save(); rerender(); }); ARG.bindBoxes(document);
   document.querySelectorAll('[data-pf$=".name"]').forEach(e=>{ if(/^people\./.test(e.dataset.pf)) e.addEventListener("change",rerender); });
   document.querySelectorAll("[data-pfc]").forEach(e=>e.onchange=()=>{ P[e.dataset.pfc]=e.checked; save(); });
   document.querySelectorAll("[data-ladd]").forEach(b=>b.onclick=()=>{ const [list,arg]=b.dataset.ladd.split("|");

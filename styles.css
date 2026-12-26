@@ -672,3 +672,25 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 /* Náhled PDF po stránkách */
 .pvhead{margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .pvframe{display:block;width:100%;height:76vh;border:1px solid var(--line);border-radius:10px;background:#c9ced6}
+
+/* Argumenty, námitky u oblastí, osnova ÚR */
+.kpdfsel{margin:10px 0 0;align-items:center}
+.objbox{margin-top:14px}
+.objlink{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.objlink>summary{cursor:pointer;font-weight:600}
+.objlink>summary .ic{width:16px;height:16px;vertical-align:-3px}
+.objq{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}
+.objq>summary{cursor:pointer}
+.objq>div{padding:6px 0 0 16px}
+.objtop{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 12px;margin-top:8px}
+.argarea>summary{align-items:center}
+.urstep{margin-bottom:14px}
+.urn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ovb);color:#fff;font:600 14px system-ui;margin-right:8px}
+.url{padding:6px 0;border-top:1px solid var(--line)}
+.url .toggle{display:flex;align-items:flex-start}
+.url textarea{margin:4px 0 4px 30px;width:calc(100% - 30px);resize:none;overflow:hidden}
+.urhint{background:var(--bg);border-radius:12px;padding:10px 14px;margin-top:8px}
+.urhint ul{margin:4px 0;padding-left:18px}
+.url .toggle{color:var(--text);font-size:15px;line-height:1.4}
+.url .toggle input{flex:none;margin-top:1px}
+.url textarea{min-height:42px}

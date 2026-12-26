@@ -192,6 +192,7 @@ function prepModal(p){
     <div class="row" style="gap:4px;margin-bottom:8px">${V.chips(p)}</div>
     ${tp?`<h3>${h(tp.name)} (${h(tp.alias)}): jak jednat</h3>${li(tp.jednani.slice(0,3).map(x=>SKLON.forP(x,p)))}${tp.pozor&&tp.pozor.length?`<p class="small"><b>Pozor:</b> ${h(SKLON.forP(tp.pozor.join(" · "),p))}</p>`:""}`:`<p class="small muted">Typ osobnosti zatím nevyplněný (záložka Osobnost).</p>`}
     ${p.personality&&p.personality.maslow?`<p class="small"><b>Motivace:</b> ${h((T.MASLOW.find(m=>m.id===p.personality.maslow)||{}).name||"")}</p>`:""}
+    ${p.roles.klient&&WHY.picked("ja").length?`<h3>Proč řešit finance se mnou</h3>${li(WHY.picked("ja"))}`:""}
     <h3>Produkty (${act.length})</h3>${act.length? li(act.map(x=>x.type+(x.institution?" · "+x.institution:"")+(x.origin==="moje"?"":" (jinde)"))) : `<p class="small muted">Žádné.</p>`}
     ${G.length?`<h3>Mezery k probrání</h3>${li(G.map(g=>g.t))}`:""}
     ${F.length?`<h3>Domácnost</h3>${li(F.map(o=>(REL[o.f.rel]||[o.f.rel])[0]+": "+D.fullName(o.x)))}`:""}

@@ -256,6 +256,7 @@ function osoba(id){
     ${p.email&&D.fieldOn("email")?`<a class="btn" href="#" data-msg="email">${ic("mail")} E-mail</a>`:""}
     <a class="btn" href="#/analyza/${p.id}">${ic("clipboard")} Analýza${p.analyza?" "+ic("check"):""}</a>
     <a class="btn" href="#/plan/${p.id}">${ic("chart")} Finanční plán</a>
+    ${UR.button(p)}
     <button class="btn" data-act="prep">${ic("note")} Před schůzkou</button>
   </div>
   <div class="tabs">${tabs.map(([k,n])=>`<button data-ptab="${k}" class="${personTab===k?"on":""}">${n}</button>`).join("")}</div>

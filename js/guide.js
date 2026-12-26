@@ -45,6 +45,12 @@ function navod(){
     <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. Existující kontakt propojíš přes „+ Propojit existující kontakt“. U „Doporučil ho“ vybereš nebo změníš, kdo doporučil jeho.</li>
     <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů a spolupracovníků (poslední fáze procesu, u klienta stačí i produkt sjednaný tebou).</li>
     <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
+  ${S("argumenty","Argumenty a osnova ÚR",`<ul>
+    <li>V <b>Argumentech</b> máš ke každé oblasti (životní pojištění, DPS, hypotéka…) důvody i námitky pohromadě. Můžeš je upravit, odebrat a přidat vlastní.</li>
+    <li>Zaškrtnuté důvody se tisknou do PDF kalkulaček a finančního plánu. Námitky vidíš jen ty, a to i pod kalkulačkou a u produktu ve finančním plánu.</li>
+    <li>Námitku připojíš k oblasti tlačítkem „Připojit existující“ nebo při její úpravě v části Oblasti. Jedna námitka může být u víc oblastí.</li>
+    <li><b>Proč já</b>: důvody pro klienta, ukážou se v okně Před schůzkou. <b>Proč se mnou spolupracovat</b>: důvody pro zájemce o spolupráci, ukážou se v osnově ÚR.</li>
+    <li><b>Osnova ÚR</b>: u kontaktu s rolí Nábor klikni „Osnova ÚR“. Odškrtáváš body, píšeš odpovědi a dojem, nakonec další krok a termín. „Dokončit ÚR“ zapíše vše do historie. Šablonu upravíš v Argumenty → Osnova ÚR.</li></ul>`)}
   ${S("namitky","Námitky",`<ul>
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
     <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>
@@ -74,7 +80,8 @@ function navod(){
     <li><b>Prázdné otázky</b>: vybereš oblasti a stáhneš prázdný formulář k tisku, nebo si otázky zkopíruješ jako text do e-mailu či WhatsAppu. Vlastní šablony zprávy si uložíš tlačítkem <b>Uložit jako šablonu</b>, místo <b>{otázky}</b> se doplní otázky.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
-    <li>Pod výpočtem jsou <b>Důvody do PDF pro klienta</b>. Zaškrtnuté se vytisknou. Text přepíšeš v řádku, důvod odebereš křížkem a vlastní přidáš dole. Seznam platí i pro finanční plán.</li>
+    <li>U DPS a DIP si pod tlačítkem PDF zvolíš, jestli chceš společné PDF, jen DPS, nebo jen DIP.</li>
+    <li>Pod výpočtem jsou <b>Důvody do PDF a námitky</b>. Zaškrtnuté se vytisknou. Text přepíšeš v řádku, důvod odebereš křížkem a vlastní přidáš dole. Seznam platí i pro finanční plán.</li>
     <li><b>PDF pro klienta</b> nejdřív ukáže stránky tak, jak se vytisknou. Když sedí, dej <b>Uložit jako PDF</b>. Stejný náhled mají i Podklady k návrhu.</li>
     <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>
     <li><b>Otazník</b> u pojmu ukáže krátké vysvětlení.</li>

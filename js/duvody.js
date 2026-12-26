@@ -14,7 +14,8 @@ const TOPICS={
   renta:["Proč si spořit na důchod",["Státní důchod obvykle nestačí na dosavadní životní úroveň","Čím dřív začnete, tím menší částka stačí","Vlastní majetek dává volnost, kdy a jak pracovat","Na vlastní spoření může přispět stát i zaměstnavatel","*Lidí v důchodu přibývá a pracujících na jednoho důchodce ubývá","*Nebudete závislí na pomoci dětí"]],
   dps:["Proč si sjednat doplňkové penzijní spoření",["Stát přidá až 340 Kč měsíčně","Zaměstnavatel může přispívat bez daně a odvodů","Vklad nad 1 700 Kč měsíčně snižuje základ daně","Strategii volíte podle věku a vztahu k riziku","*Peníze se dědí nebo připadnou osobě, kterou určíte","*Za podmínek zákona umožní odejít do předdůchodu"]],
   dip:["Proč si sjednat dlouhodobý investiční produkt",["Vklady snižují základ daně až o 48 000 Kč ročně (společný limit s penzijkem a životním pojištěním)","Zaměstnavatel může přispívat bez daně a odvodů","Širší výběr investic než v penzijku","Pravidelné nákupy rozkládají riziko v čase","*Výhody platí při spoření aspoň 10 let a do 60 let věku"]],
-  predduchod:["Proč si naspořit na předdůchod",["Můžete skončit s prací dřív","Státní důchod se kvůli předdůchodu nekrátí jako u předčasného důchodu","Zdravotní pojištění za vás během předdůchodu za podmínek zákona platí stát","Na spoření přispívá stát a může i zaměstnavatel","*Hodí se hlavně u fyzicky náročné práce"]],
+  predcasny:["Proč uvažovat o předčasném důchodu",["S prací můžete skončit až o 3 roky dřív","Důchod dostáváte hned, i když práci ztratíte nebo na ni nestačí zdraví","Vlastní úspory nebo renta mohou nižší důchod dorovnat","Pozor: důchod se zkrátí natrvalo, proto porovnejte i předdůchod","*Podmínkou je aspoň 40 let pojištění","*Do důchodového věku si k němu můžete přivydělat jen omezeně"]],
+  predduchod:["Proč uvažovat o předdůchodu",["Můžete skončit s prací dřív","Státní důchod se kvůli předdůchodu nekrátí jako u předčasného důchodu","Zdravotní pojištění za vás během předdůchodu za podmínek zákona platí stát","Na spoření přispívá stát a může i zaměstnavatel","*Hodí se hlavně u fyzicky náročné práce"]],
   ss:["Proč si sjednat stavební spoření",["Státní podpora až 1 000 Kč ročně","Úrok znáte předem","Možnost úvěru ze stavebního spoření na bydlení","Vklady jsou ze zákona pojištěné","*Vhodné pro cíl za 6 a více let","*Spořit jde i na jméno dítěte"]],
   hypo:["Proč řešit hypotéku se mnou",["Porovnáme nabídky více bank","Splátku nastavíme tak, aby zbylo i na rezervu","Projdeme podmínky, poplatky a pojištění, nejen úrok","Pohlídáme konec fixace a možnost lepší sazby","*Připravíme podklady a ušetříme čas s vyřizováním","*Předem prověříme, jestli úvěr vychází podle příjmů"]],
   refi:["Proč řešit refinancování",["Na konci fixace jde úvěr převést nebo splatit bez poplatku","Banka nemusí sama nabídnout nejlepší sazbu","I malý rozdíl v úroku znamená za roky velkou částku","Můžete upravit splátku nebo dobu splácení","*Nabídky je dobré začít řešit několik měsíců před koncem fixace","*Jde spojit víc úvěrů do jednoho"]],
@@ -25,9 +26,11 @@ const TOPICS={
   cestovni:["Proč si sjednat cestovní pojištění",["Evropský průkaz nekryje převoz domů ani soukromé ošetření","Léčba a záchrana v zahraničí mohou stát statisíce i víc","Asistence pomůže v češtině 24 hodin denně","Pojistit jde i storno zájezdu, zavazadla a odpovědnost","*Na více cest v roce se vyplatí celoroční smlouva"]],
   pece:["Proč pojistit dlouhodobou péči",["Příspěvek od státu pokryje jen část nákladů na péči","Péče může stát desítky tisíc korun měsíčně","Rodina nemusí kvůli péči omezit práci a příjem","Můžete si zvolit péči doma nebo v zařízení"]],
   ucet:["Proč si založit spořicí účet",["Hotovost je hned po ruce","Úrok bývá vyšší než na běžném účtu","Vklady jsou ze zákona pojištěné"]],
-  jine:["Proč to řešit",[]]
+  jine:["Proč to řešit",[]],
+  ja:["Proč řešit finance se mnou",["Projdeme celé finance, ne jen jeden produkt","U každého návrhu řeknu výhody i nevýhody a rozhodnutí je na vás","Porovnám nabídky více partnerů, se kterými pracujeme","Smlouvy spolu pravidelně zkontrolujeme a upravíme podle života","*Se změnou, škodou nebo dotazem se máte na koho obrátit","*Úvodní schůzka a finanční analýza jsou zdarma","*Sejdeme se osobně i online, podle toho, co vám vyhovuje"]],
+  spoluprace:["Proč se mnou spolupracovat",["Začínáš pod vedením a na první schůzky nejdeš bez podpory","Naučíš se rozumět vlastním penězům, i když u toho nezůstaneš","Čas si plánuješ podle sebe, jde to ke škole i k práci","Výdělek záleží na tom, kolik práce do toho dáš","*Školení a společné akce s lidmi, od kterých se dá učit","*Zlepšíš se v komunikaci, organizaci a vystupování","*Postupně si můžeš vybudovat vlastní tým"]]
 };
-const KALK={invest:["invest"],cil:["cil"],renta:["renta"],dps:["dps","dip"],duchod:["renta"],predcasny:["renta"],predduchod:["predduchod"],invalid:["invalid"],nemoc:["pn"],nezam:["rezerva"],hypo:["hypo"],hypo4:["hypo"],hypo2:["refi"],hypo3:["hypoinv"]};
+const KALK={invest:["invest"],cil:["cil"],renta:["renta"],dps:["dps","dip"],duchod:["renta"],predcasny:["predcasny"],predduchod:["predduchod"],invalid:["invalid"],nemoc:["pn"],nezam:["rezerva"],hypo:["hypo"],hypo4:["hypo"],hypo2:["refi"],hypo3:["hypoinv"]};
 const S=()=>STORE.settings();
 const title=k=>(TOPICS[k]||TOPICS.jine)[0];
 const defs=k=>(TOPICS[k]||TOPICS.jine)[1].map((t,i)=>({id:k+(i+1), t:t.replace(/^\*/,""), on:t[0]!=="*"}));
@@ -68,8 +71,8 @@ function modal(keys, after){
 }
 /* ---------- kalkulačky ---------- */
 const kalkKeys=id=>KALK[id]||[];
-const kalkCard=id=>kalkKeys(id).length? `<details class="sec wysec" open><summary>Důvody do PDF pro klienta</summary><div class="in"><p class="small muted" style="margin-top:0">${HINT}</p>${editor(kalkKeys(id))}</div></details>` : "";
-const kalkPrint=id=>{ const g=kalkKeys(id).map(k=>[title(k),picked(k)]).filter(x=>x[1].length); if(!g.length) return "";
+const kalkCard=id=>kalkKeys(id).length? `<details class="sec wysec" open><summary>Důvody do PDF a námitky</summary><div class="in"><p class="small muted" style="margin-top:0">${HINT}</p>${editor(kalkKeys(id))}${ARG.box(kalkKeys(id))}</div></details>` : "";
+const kalkPrint=(id,only)=>{ const g=(only||kalkKeys(id)).map(k=>[title(k),picked(k)]).filter(x=>x[1].length); if(!g.length) return "";
   return `<div class="kwhy${g.length>1?" two":""}">${g.map(([t,l])=>`<div><h3>${h(t)}</h3>${l.map(x=>`<div class="tick"><svg><use href="#i-check"/></svg><span>${h(x)}</span></div>`).join("")}</div>`).join("")}</div>`; };
 /* ---------- finanční plán: výběr u konkrétního produktu ---------- */
 function ofProduct(x){ // [{id?,t}] – co se u produktu vytiskne
@@ -82,7 +85,7 @@ function planBox(x,i){ const on=ofProduct(x), lib=list(x.kind), mine=on.filter(w
   return `<div class="wyplan" data-wyp="${i}" style="grid-column:1/-1"><div class="row between"><label>Důvody pro klienta (${on.length})</label><button type="button" class="btn small ghost" data-wylib>Upravit společný seznam</button></div>
     ${lib.map(y=>`<label class="toggle"><input type="checkbox" data-wyid="${h(y.id)}" ${on.some(w=>w.id===y.id)?"checked":""}> ${h(y.t)}</label>`).join("")}
     ${mine.map((w,j)=>`<div class="row wymine"><span class="grow">${ic("check")} ${h(w.t)} <span class="small muted">(jen v tomto plánu)</span></span><button type="button" class="btn small ghost" data-wyrm="${j}" aria-label="Odebrat důvod">${ic("x")}</button></div>`).join("")}
-    <div class="wyadd"><input placeholder="Důvod jen pro tento plán…" aria-label="Důvod jen pro tento plán" maxlength="200"><button type="button" class="btn small" data-wyadd>+ Přidat</button></div></div>`; }
+    <div class="wyadd"><input placeholder="Důvod jen pro tento plán…" aria-label="Důvod jen pro tento plán" maxlength="200"><button type="button" class="btn small" data-wyadd>+ Přidat</button></div>${ARG.box([x.kind])}</div>`; }
 function bindPlan(root, P, changed){
   root.querySelectorAll("[data-wyp]").forEach(b=>{ const x=P.products[+b.dataset.wyp]; if(!x) return;
     const lib=()=>list(x.kind), mine=()=>ofProduct(x).filter(w=>!w.id||!lib().some(y=>y.id===w.id));
@@ -97,5 +100,6 @@ function bindPlan(root, P, changed){
 }
 // Po změně druhu produktu zůstanou jen vlastní důvody
 function kindChanged(x){ if(!Array.isArray(x.whyL)) return; const m=x.whyL.filter(w=>!w.id); if(m.length) x.whyL=list(x.kind).filter(y=>y.on).map(({id,t})=>({id,t})).concat(m); else delete x.whyL; }
-window.WHY={TOPICS, list, picked, title, editor, bind, modal, kalkCard, kalkPrint, texts, planBox, bindPlan, kindChanged};
+const fit=root=>root.querySelectorAll(".wyr textarea").forEach(grow); // výška řádků po rozbalení skryté části
+window.WHY={TOPICS, fit, list, picked, title, editor, bind, modal, kalkCard, kalkPrint, texts, planBox, bindPlan, kindChanged};
 })();
