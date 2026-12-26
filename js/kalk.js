@@ -170,7 +170,7 @@ const C={
     const rows=a.rows.map((x,i)=>({y:x.y, pause:x.pause, paid:x.paid+((b.rows[i]||b.rows[b.rows.length-1])||{}).paid, v:x.v+((b.rows[i]||b.rows[b.rows.length-1])||{}).v}));
     const own=(o+dip)*12*y, emp=e*12*y, had=num(hv)+num(hd), endAll=a.end+b.end, gain=endAll-own-emp-stT-had;
     return `${A?`${sub("Penzijko (DPS)")}<div class="grid g3">${inp("d_o","Vlastní vklad (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_r","Výnos (% ročně)",6)}${inp("d_a","Věk při začátku spoření","",{ph:"např. 25"})}${inp("d_law","Pravidla státního příspěvku","nove",{sel:[["nove","Lepší penzijko (návrh, od 4/2027)"],["dnes","Současná (2026)"]]})}${inp("d_h","Už naspořeno (Kč)",0)}</div>
-      ${nw && age==null?`<p class="small" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do 30 let.</p>`:""}`:""}
+      ${nw && age==null?`<p class="small konly" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do 30 let.</p>`:""}`:""}
       ${B?`${sub("DIP")}<div class="grid g3">${inp("d_dip","Vlastní vklad (Kč/měs.)",0)}${inp("d_rd","Výnos (% ročně)",8)}${inp("d_df","Vstupní poplatek (%)",0)}${inp("d_hd","Už naspořeno (Kč)",0)}</div>`:""}
       ${sub("Doba spoření")}<div class="grid g3">${inp("d_y","Doba vkladů (let)",30)}${inp("d_p","Pak období bez vkladů (let)",0)}${inp("d_rp","Výnos bez vkladů (%)","",{ph:"stejný"})}</div>
       ${sub("Výsledek")}
@@ -338,9 +338,9 @@ const pdfTitle=id=>{ const x=id==="dps"&&DPS_PDF[dpsScope()]; return x? x[0] : C
 function printDoc(id){
   const M=KMETA[id]||KMETA.invest, sc=id==="dps"? dpsScope() : "", T=pdfTitle(id), lead=sc? DPS_PDF[sc][1] : M[3], src=document.getElementById("kBody"); if(!src || !window.FPTPL) return "";
   let b=src.cloneNode(true); if(sc){ b=document.createElement("div"); b.innerHTML=C.dps(sc); } b.querySelectorAll(".kq,.kpop").forEach(e=>e.remove());
-  b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, raw=e.value||e.placeholder||"–", txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : /^\d{5,}$/.test(raw)? nf(+raw) : raw.replace(/^(\d+)\.(\d+)$/,"$1,$2");
+  b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, raw=e.value||(/^např/.test(e.placeholder)? "neuvedeno" : e.placeholder)||"–", txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : /^\d{5,}$/.test(raw)? nf(+raw) : raw.replace(/^(\d+)\.(\d+)$/,"$1,$2");
     const d=document.createElement("div"); d.className="kv"; d.innerHTML=`<span>${h(lab?lab.textContent:"")}</span><b>${h(txt)}</b>`; e.parentNode.replaceWith(d); });
-  b.querySelectorAll("button,.tabs").forEach(e=>e.remove());
+  b.querySelectorAll("button,.tabs,.konly").forEach(e=>e.remove());
   const det=[...b.querySelectorAll("details")]; det.forEach(d=>{ d.setAttribute("open",""); d.remove(); });
   if(det.length) b.querySelectorAll(".kgroups").forEach(g=>{ g.remove(); det.unshift(g); }); // podrobné rozdělení částek na druhou stranu
   const me=(window.EXTRA&&EXTRA.meOf())||{}, adv=[me.name,me.phone,me.email].filter(Boolean).map(h).join(" · "), dt=new Date().toLocaleDateString("cs-CZ");
