@@ -9,7 +9,7 @@ const DEF=[
   {id:"proc_ty",t:"Proč ty",min:3,l:["Říct jednu konkrétní vlastnost, kvůli které zveš právě tohoto člověka","Spojit nabídku s tím, co před chvílí zaznělo (čas, peníze, praxe ke škole)"]},
   {id:"proc_ja",t:"Proč já",min:5,add:"duvody",l:["Můj příběh: jak jsem začal{ja:|a}, co mi to dalo a co mě to naučilo"]},
   {id:"proc_my",t:"Proč my",min:4,l:["Školení, vedení a společné akce","Příležitost: lidé řeší důchod, bydlení i úspory a často nemají koho se zeptat","Příběh někoho z týmu (jen s jeho souhlasem)"]},
-  {id:"jak",t:"Jak to doopravdy funguje",min:5,l:["Náplň práce: oslovování lidí, schůzky, péče o klienty","Podnikání na živnost: daně a odvody si platí každý sám","Odměna je z provizí, začátek bývá pomalejší a příjem není jistý","Před samostatnou prací je potřeba zkouška a registrace"]},
+  {id:"jak",t:"Jak to doopravdy funguje",min:5,l:["Náplň práce: oslovování lidí, schůzky, péče o klienty","Podnikání na živnost: daně a odvody si platí každý sám","Odměna je z provizí, začátek bývá pomalejší a příjem není jistý","Když klient smlouvu brzy zruší, část provize se vrací (storno)","Než začneš jednat s klienty: maturita, odborná zkouška a registrace u ČNB, i kolik to stojí"]},
   {id:"otazky",t:"Otázky a námitky",min:7,add:"namitky",l:["Co potřebuješ vědět, aby ses mohl{|a} rozhodnout?","Co tě na tom zaujalo a co ti naopak nesedí?"]},
   {id:"dalsi",t:"Další krok",min:3,l:["Pozvat na úvodní kurz jako ochutnávku a hned dát termín","Domluvit, kdy si po kurzu zavoláte","Když to teď nesedí: poděkovat a zeptat se, komu by se to mohlo hodit"]}
 ];
