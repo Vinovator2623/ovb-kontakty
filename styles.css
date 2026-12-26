@@ -796,3 +796,12 @@ body:has(.fppage) .fab{display:none}
 .fprisk input{max-width:200px;display:block;margin-left:auto} table.fprisk th:not(:first-child){text-align:right;padding-right:14px}
 .fpnote[hidden]{display:none} .fpnote .btn{margin-left:6px} .fpend .btn{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:820px){ .fpwho{display:none} .fppage>.row:first-child .btn{padding-inline:10px;font-size:14px} .fpadd{grid-template-columns:1fr 1fr} .fpadd button{padding:6px 8px;font-size:13px} }
+/* Přenos z analýzy do plánu */
+.fpan{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;justify-content:space-between;background:var(--blues);color:var(--navy);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px} .fpan.ok{background:var(--solidcard);border:1px solid var(--line);color:var(--muted)} .fpan .ic{width:18px;height:18px;vertical-align:-4px}
+.fpah{margin:14px 0 2px;font-size:14px} .fpai{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;margin:0;border-bottom:1px solid var(--line);cursor:pointer;color:var(--text);font-size:14px} .fpai input{width:20px;height:20px;margin:0} .fpai .small{display:block;font-weight:400} .fpav{text-align:right;font-variant-numeric:tabular-nums} .fpai b{font-weight:600}
+/* Testovací režim */
+#testBar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:8px;min-height:var(--tb);box-sizing:border-box;padding:calc(4px + env(safe-area-inset-top)) 12px 4px;background:#8a4b08;color:#fff;font-size:13.5px} #testBar .tbhint{opacity:.85}
+#testBar button{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap} #testBar button:hover{background:rgba(255,255,255,.28)} #testBar #tbFill{background:#fff;color:#8a4b08}
+.testmode{--tb:calc(42px + env(safe-area-inset-top))} .testmode body{padding-top:var(--tb)} .testmode .modal{top:var(--tb)} .testmode .callbar,.testmode .nvjump{top:var(--tb)}
+@media (min-width:821px){ .testmode .nav{top:var(--tb)} }
+@media (max-width:560px){ #testBar{gap:6px;padding-inline:8px;font-size:12.5px} #testBar .tbhint{display:none} #testBar button{padding:6px 7px} }

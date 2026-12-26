@@ -154,7 +154,7 @@ function compose(p, ch, tplId){
       if(kind==="email") url=`mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(sub.value)}&body=${encodeURIComponent(txt)}`;
       p.history.unshift({id:D.uid(), date:D.today(), text:`Zpráva (${kind==="wa"?"WhatsApp":kind==="email"?"e-mail":"SMS"}): ${name}`}); STORE.touch(p);
       APP.close();
-      if(kind==="wa") window.open(url,"_blank","noopener"); else location.href=url;
+      if(window.TEST) TESTM.noCall(); else if(kind==="wa") window.open(url,"_blank","noopener"); else location.href=url;
       setTimeout(()=>APP.render(),300);
     });
   });

@@ -101,6 +101,8 @@ function navod(){
     <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
     <li>U každého produktu vybereš <b>důvody pro klienta</b> a můžeš přidat i takové, které platí jen v tomto plánu.</li>
     <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, majetek a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
+    <li>Má klient vyplněnou analýzu? Nahoře v plánu klikni na <b>Přenést z analýzy</b> a vyber, co se má do plánu dostat. Co už v plánu máš jinak, se přepíše, jen když to zaškrtneš. Po úpravě analýzy můžeš přenos zopakovat.</li>
+    <li>Splátky u závazků se do výdajů započítají samy, do bydlení je už nepiš.</li>
     <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
     <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera.</li>
@@ -164,7 +166,7 @@ function navod(){
   ${S("nastaveni","9. Nastavení a režim úprav",`<ul>
     <li><b>Synchronizace</b>: přihlášení Google, ruční synchronizace, volba seznamu v Google Tasks.</li>
     <li><b>Šifrování na Disku</b>: soubor na Google Disku zašifruješ vlastním heslem. Heslo si zapiš, bez něj data z Disku nikdo neobnoví.</li>
-    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) vypínače animací, konfet a vibrací a <b>pořadí karet v panelu</b> (najdeš ho i dole v panelu a na mobilu pod Více). <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
+    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) vypínače animací, konfet a vibrací a <b>pořadí karet v panelu</b> (najdeš ho i dole v panelu a na mobilu pod Více). <b>Testovací režim</b>: vyzkoušíš si aplikaci na smyšlených lidech, tvoje data se nezmění. Tlačítko Vyplnit ukázkou nahoře doplní prázdná pole. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
     <li><b>Záloha</b>: „Stáhnout zálohu (JSON)“ občas ulož do počítače. Export do CSV otevřeš v Excelu.</li>
     <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
     ${F("nastaveni","Nastavení a režim úprav")}`)}

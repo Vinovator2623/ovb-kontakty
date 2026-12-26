@@ -2,7 +2,7 @@
    Aplikace vidí jen soubory, které sama vytvořila (oprávnění drive.file), nic jiného na tvém Disku.
    Tento soubor je jediné místo, které řeší vzdálené úložiště – při přechodu na vlastní server se vymění jen on. */
 (function(){
-const C=window.APP_CONFIG||{};
+const C=Object.assign({},window.APP_CONFIG); if(window.TEST) C.googleClientId=""; // testovací režim se na Google nikdy nepřipojí
 const SCOPES="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/tasks email";
 // Kalendář (narozeniny a svátky) – žádá se jen, když si ho zapneš v Nastavení
 const CAL_SCOPES="https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events";

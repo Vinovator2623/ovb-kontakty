@@ -284,6 +284,8 @@ function settingsView(open){
     <div class="row" style="margin-top:12px"><button class="btn" id="navOrd">${ic("pencil")} Pořadí karet v panelu</button></div>
   </div></details>
 
+  ${TESTM.settingsHtml()}
+
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
     <div class="row" style="margin-top:10px"><button class="btn" id="chPin">Změnit PIN</button><button class="btn" id="lockNow">Zamknout teď</button></div>
@@ -347,7 +349,7 @@ function settingsView(open){
 }
 function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
-  $("#navOrd").onclick=()=>NAVO.edit();
+  $("#navOrd").onclick=()=>NAVO.edit(); TESTM.bindSettings();
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
   EXTRA.bindSettings(rerender); GROW.bindSettings();
@@ -410,7 +412,7 @@ function settingsBind(){
   b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
   FX.bindSettings(rerender); OVBN.bindSettings(rerender);
   on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} UIPREF.push(); });
-  b("lockNow",()=>lock());
+  b("lockNow",()=>window.TEST? APP.toast("V testovacím režimu se aplikace nezamyká") : lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
   on("#remDays","change",e=>{ s.remindDays=Math.max(0,+e.value||0); sv(); });
   // import a záloha
@@ -507,7 +509,7 @@ function pinScreen(mode, onDone){
   if(mode==="unlock" && BIO.enabled()) setTimeout(()=>bioTry(false),300);
 }
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
-function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
+function lock(){ if(window.TEST) return; STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
 let lastRefresh=0;
 function autoRefresh(){
   if(!STORE.isUnlocked() || !GAUTH.everSignedIn() || !GAUTH.soon() || Date.now()-lastRefresh<10000) return;
@@ -557,6 +559,7 @@ async function start(){
   SYNC.onStatus(async st=>{ if(st==="ok" && !repairTried && STORE.isUnlocked() && SYNC.orphanCount()>0){ repairTried=true;
     try{ const r=await SYNC.repairStages(); if(r.fixed) APP.toast(`Obnovil jsem fáze u ${r.fixed} přiřazení`); APP.refresh(); }catch(e){ repairTried=false; } } });
   setInterval(()=>{ if(STORE.isUnlocked() && !document.hidden) SYNC.sync(); }, 90000);
+  if(window.TEST){ TEAM.ensure(()=>TESTM.open(afterUnlock)); return; }
   TEAM.ensure(()=>{ if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
   else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); }); });
 }

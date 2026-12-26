@@ -702,7 +702,7 @@ const tx=(c,f)=>(S.txt[c.k]||{})[f]||c[f];
 const head=(c,i)=>`<div class="head"><div><span class="n">${String(i+1).padStart(2,'0')}</span><h2 data-h="n">${esc(tx(c,'n'))}</h2><p data-h="p">${esc(tx(c,'p'))}</p></div>${ico(c.ic,c.c)}</div>`;
 const editHead=c=>`<details class="edit"><summary>✎ Upravit nadpis a popisek karty</summary><label for="tx_n">Nadpis</label><input id="tx_n" value="${esc(tx(c,'n'))}" oninput="txIn('${c.k}','n',this)"><label for="tx_p">Popisek</label><input id="tx_p" value="${esc(tx(c,'p'))}" oninput="txIn('${c.k}','p',this)"></details>`;
 const navBtns=()=>`<div class="nav"><button class="btn" onclick="go(S_ch()-1)" ${S.ch==0?'disabled':''}>← Zpět</button><button class="btn pri" onclick="go(S_ch()+1)" ${S.ch==CH.length-1?'disabled':''}>Další →</button></div>`;
-const tbar=(t,x='')=>`<div class="tbar"><span class="who">${t}</span>${x}<span class="grow"></span><span class="saved">✓ Uloženo na tvůj Disk</span></div>`;
+const tbar=(t,x='')=>`<div class="tbar"><span class="who">${t}</span>${x}<span class="grow"></span><span class="saved">✓ ${window.parent.TEST?'Uloženo jen v testu':'Uloženo na tvůj Disk'}</span></div>`;
 const riskBtns=()=>`<div class="grp">Ukázat klientovi popis rizika</div><div class="rkb">${[['pn','PN'],['tn','Trvalé následky'],['zo','Závažná onemocnění'],['inv','Invalidita'],['dp','Dlouhodobá péče'],['smrt','Úmrtí']].map(([k,t])=>`<button class="chipb ${S.rk==k?'on':''}" onclick="rk('${k}');render()">${t}</button>`).join('')}</div>`;
 function advisorCol(k){return `${k=='prijmy'?riskBtns():''}${fields(k)}<div id="tip">${tip(k)}</div>${notesBox(k)}${editHead(CH.find(c=>c.k==k))}`}
 function viewA(){
