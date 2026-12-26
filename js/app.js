@@ -38,7 +38,8 @@ const APP = {
     const key=location.hash||"#/", same=SCROLL.last===key; if(SCROLL.last!=null) SCROLL.mem.set(SCROLL.last, SCROLL.take(v)); SCROLL.last=key;
     // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
     const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"||r==="ur"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","import","admin","dokumenty","argumenty","namitky","kalkulacky","partneri","navrh"].includes(r))));
+    NAVO.apply();
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"||r==="ur"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["import","admin",...NAVO.rest()].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -280,6 +281,7 @@ function settingsView(open){
   <details class="sec"><summary>Vzhled</summary><div class="in">
     <label>Barevný režim (přenese se i na tvoje další zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
   ${FX.settingsHtml()}
+    <div class="row" style="margin-top:12px"><button class="btn" id="navOrd">${ic("pencil")} Pořadí karet v panelu</button></div>
   </div></details>
 
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
@@ -345,6 +347,7 @@ function settingsView(open){
 }
 function settingsBind(){
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
+  $("#navOrd").onclick=()=>NAVO.edit();
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
   EXTRA.bindSettings(rerender); GROW.bindSettings();
@@ -538,8 +541,10 @@ async function start(){
   try{ history.scrollRestoration="manual"; history.replaceState({ovb:1},""); }catch(e){}
   $("#fab").onclick=()=>FX.fabMenu();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
-    <a href="#/dokumenty"><span>${ic("file-text")}</span>Dokumenty</a><a href="#/partneri"><span>${ic("building")}</span>Partneři</a><a href="#/argumenty"><span>${ic("lightbulb")}</span>Argumenty</a><a href="#/namitky"><span>${ic("quote")}</span>Námitky</a><a href="#/navrh"><span>${ic("clipboard")}</span>Podklady k návrhu</a><a href="#/kalkulacky"><span>${ic("calculator")}</span>Kalkulačky</a><a href="#/cile"><span>${ic("target")}</span>Cíle</a><a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a><a href="#/navod"><span>${ic("help")}</span>Návod</a><a href="#/nastaveni"><span>${ic("settings")}</span>Nastavení</a>
-    <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };
+    ${NAVO.rest().map(id=>{ const x=NAVO.item(id); return `<a href="${x.el.getAttribute("href")}"><span>${ic(x.icon)}</span>${x.name}</a>`; }).join("")}<a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a>
+    <button type="button" class="btn small" id="moreOrd" style="margin-top:8px">${ic("pencil")} Upravit pořadí</button>
+    <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>{ c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close()); c.querySelector("#moreOrd").onclick=()=>NAVO.edit(); }); };
+  $("#navEdit").onclick=()=>NAVO.edit();
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") APP.close(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") APP.close(); });
   document.addEventListener("visibilitychange",()=>{

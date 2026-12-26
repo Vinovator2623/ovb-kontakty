@@ -100,9 +100,10 @@ function navod(){
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
     <li>U každého produktu vybereš <b>důvody pro klienta</b> a můžeš přidat i takové, které platí jen v tomto plánu.</li>
-    <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
+    <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, majetek a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
+    <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
-    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V sekci Produkty ji můžeš skrýt nebo přidat jiného partnera.</li>
+    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
@@ -163,7 +164,7 @@ function navod(){
   ${S("nastaveni","9. Nastavení a režim úprav",`<ul>
     <li><b>Synchronizace</b>: přihlášení Google, ruční synchronizace, volba seznamu v Google Tasks.</li>
     <li><b>Šifrování na Disku</b>: soubor na Google Disku zašifruješ vlastním heslem. Heslo si zapiš, bez něj data z Disku nikdo neobnoví.</li>
-    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) a vypínače animací, konfet a vibrací. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
+    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) vypínače animací, konfet a vibrací a <b>pořadí karet v panelu</b> (najdeš ho i dole v panelu a na mobilu pod Více). <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
     <li><b>Záloha</b>: „Stáhnout zálohu (JSON)“ občas ulož do počítače. Export do CSV otevřeš v Excelu.</li>
     <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
     ${F("nastaveni","Nastavení a režim úprav")}`)}
