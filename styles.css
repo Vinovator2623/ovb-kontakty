@@ -527,7 +527,7 @@ a.item.swr::after{left:-60px;color:#3b82f6}
 .klist .sum{border-bottom:0;border-top:2px solid var(--c)} .klist .sum span{color:var(--navy);font-weight:600} .klist .sum b{font-size:16.5px} .klist .neg b{color:var(--red)}
 .kgroups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .kgroup{border:1px solid var(--line);border-radius:14px;padding:12px 16px 8px} .kgroup h4{margin:0 0 4px;font-size:15px;color:var(--navy)} .kgroup .klist{display:block;margin:0}
-.kbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:16px} .kbar i{display:block;min-width:2px}
+.kp .kbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:16px} .kp .kbar i{display:block;min-width:2px}
 .kbarl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin-top:6px} .kbarl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .kp .kres{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .kverd{border-radius:14px;padding:12px 16px;background:var(--teals)} .kverd b{display:block;font-size:18px;color:var(--navy)} .kverd span{font-size:14px} .kverd.v1{background:var(--ambers)} .kverd.v2{background:var(--corals)}
@@ -683,7 +683,7 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 .objq>summary{cursor:pointer}
 .objq>div{padding:6px 0 0 16px}
 .objtop{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 12px;margin-top:8px}
-.argarea>summary{align-items:center}
+
 .urstep{margin-bottom:14px}
 .urn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ovb);color:#fff;font:600 14px system-ui;margin-right:8px}
 .url{padding:6px 0;border-top:1px solid var(--line)}
@@ -700,3 +700,47 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 .urqa>div{font-weight:600;margin-top:2px}
 .urpt{display:flex;gap:8px;padding:4px 0}
 .urpt .ic{width:18px;height:18px;flex:none;color:var(--accent)}
+/* Argumenty: dlaždice oblastí a stránka oblasti */
+.argg{margin:22px 0 10px;font-family:'Playfair Display',Georgia,serif;font-size:19px;color:var(--navy)}
+.argts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.argt{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--solidcard);border:1px solid var(--line);box-shadow:var(--shadow);text-decoration:none;color:var(--text);transition:border-color .15s,box-shadow .15s}
+.argt:hover,.argt:focus-visible{border-color:var(--c);box-shadow:0 12px 26px -16px var(--c)}
+.argt .kti{width:52px;height:52px;flex:none;border-radius:50%;background:var(--cs);padding:8px}
+.argt b,.argt .small{display:block} .argt b{line-height:1.25;margin-bottom:2px}
+.argpage{--solidcard:#fff} :root[data-theme="dark"] .argpage{--solidcard:#152234}
+@media (prefers-color-scheme:dark){ :root[data-theme="auto"] .argpage{--solidcard:#152234} }
+.argh{border-radius:20px 20px 56px 20px;margin-bottom:14px} .argh p{margin-bottom:0}
+.argcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1000px){ .argcols{grid-template-columns:minmax(0,1fr)} }
+.argp{background:var(--solidcard)!important;padding:20px;--sec:var(--c)} .argp:hover{transform:none!important}
+.argp h2,.argp .wybox>.row b{font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:600;color:var(--navy);margin:0;line-height:1.25}
+.argp .objbox{margin:0}
+/* řádek důvodu: čistý text, pole se ukáže až při úpravě */
+.wyr{align-items:center;gap:10px;margin-top:0;padding:5px 0;border-bottom:1px solid var(--line)}
+.wyr input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-height:0;padding:0;margin:0;border:1.5px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;position:relative;flex:none;transition:background .15s,border-color .15s}
+.wyr input[type=checkbox]:hover{border-color:var(--c,var(--accent))}
+.wyr input[type=checkbox]:checked{background:var(--c,var(--accent));border-color:var(--c,var(--accent))}
+.wyr input[type=checkbox]:checked::after{content:"";position:absolute;left:7.5px;top:3.5px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.wyr textarea{border-color:transparent;background:transparent;padding:8px 10px;line-height:1.45}
+.wyr textarea:hover{border-color:var(--line)} .wyr textarea:focus{background:var(--card)}
+.wyr input:not(:checked)+textarea{color:var(--muted)}
+.wyr .btn{margin:0;padding:6px;min-width:34px;color:var(--muted)} .wyr .btn .ic{width:17px;height:17px;color:inherit}
+.wyr .btn:hover{color:var(--text)} .wyr [data-wdel]:hover{color:var(--danger)}
+@media (hover:hover){ .wyr .btn{opacity:0} .wyr:hover .btn,.wyr:focus-within .btn{opacity:1} .wyr:hover .btn:disabled,.wyr:focus-within .btn:disabled{opacity:.3} }
+/* námitka jako rozhovor */
+.objq{margin:0;padding:0;border:0;border-bottom:1px solid var(--line)}
+.objq>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:600}
+.objq>summary::-webkit-details-marker{display:none}
+.objq>summary::before{content:"„";font:700 26px/1 'Playfair Display',Georgia,serif;color:var(--c,var(--accent));height:26px;margin-top:-14px}
+.objq>summary::after{content:"";margin-left:auto;flex:none;width:18px;height:18px;background:var(--muted);-webkit-mask:var(--ic-chev) center/contain no-repeat;mask:var(--ic-chev) center/contain no-repeat;transition:transform .15s}
+.objq[open]>summary::after{transform:rotate(180deg)}
+.objq>div{padding:0 0 12px 22px}
+.objsay{margin:0 0 8px;padding:10px 14px;border-radius:4px 16px 16px 16px;background:var(--cs,var(--accent2));line-height:1.5}
+.objwhy,.objask{display:flex;gap:8px;margin:0 0 10px;font-size:14px;line-height:1.45} .objwhy{color:var(--muted)} .objask{margin-top:10px}
+.objwhy .ic,.objask .ic{width:18px;height:18px;flex:none;margin-top:1px}
+.objacts{justify-content:flex-end;gap:4px}
+.objlink>.objq:first-of-type{margin-top:8px}
+.wyr input[type=checkbox]{border-color:#aab6c4} :root[data-theme="dark"] .wyr input[type=checkbox]{border-color:#5c6f86}
+.wyr input[type=checkbox]:checked{border-color:var(--c,var(--accent))!important}
+.wyr{gap:6px} .wyr .btn{min-width:30px;padding:4px}
+.objlink>summary{list-style:none} .objlink>summary::-webkit-details-marker{display:none}

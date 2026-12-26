@@ -44,15 +44,17 @@ const OBJECTIONS=[
 const name=k=>NAMES[k]||WHY.title(k);
 /* ---------- námitky k oblastem: blok pro kalkulačky, finanční plán i tuto stránku ---------- */
 const linked=keys=>OBJ.all().filter(x=>OBJ.topicsOf(x).some(t=>keys.includes(t)));
-function boxInner(keys, open){ const L=linked(keys);
-  return `<details class="objlink" ${open?"open":""}><summary>${ic("quote")} Námitky a odpovědi (${L.length}) <span class="small muted">vidíš jen ty, do PDF nejdou</span></summary>
-    ${L.map(x=>`<details class="objq"><summary>${h(x.q)}</summary><div>${x.why?`<p class="small muted">${ic("lightbulb")} ${h(x.why)}</p>`:""}<ul class="objans">${(x.a||[]).map(a=>`<li>${h(a)}</li>`).join("")}</ul>${x.ask?`<p>${ic("help")} <b>Otázka zpět:</b> ${h(x.ask)}</p>`:""}
-      <div class="row" style="gap:6px;justify-content:flex-end"><button type="button" class="btn small" data-oqed="${h(x.id)}">Upravit</button><button type="button" class="btn small ghost" data-oqun="${h(x.id)}">Odpojit</button></div></div></details>`).join("")||`<p class="small muted">K této oblasti zatím není žádná námitka.</p>`}
-    <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn small" data-oqnew>+ Nová námitka</button><button type="button" class="btn small ghost" data-oqlink>Připojit existující</button></div></details>`; }
-const box=(keys, open)=>`<div class="objbox" data-objbox="${h(keys.join(","))}">${boxInner(keys, open)}</div>`;
+const objHtml=x=>`<details class="objq"><summary>${h(x.q)}</summary><div>${x.why?`<p class="objwhy">${ic("lightbulb")}<span>${h(x.why)}</span></p>`:""}${(x.a||[]).map(a=>`<p class="objsay">${h(a)}</p>`).join("")}${x.ask?`<p class="objask">${ic("help")}<span><b>Zeptej se:</b> ${h(x.ask)}</span></p>`:""}
+      <div class="row objacts"><button type="button" class="btn small ghost" data-oqed="${h(x.id)}">${ic("pencil")} Upravit</button><button type="button" class="btn small ghost" data-oqun="${h(x.id)}">${ic("x")} Odpojit</button></div></div></details>`;
+// panel = samostatná karta na stránce Argumenty, jinak sbalený blok pod kalkulačkou nebo produktem
+function boxInner(keys, open, panel){ const L=linked(keys), body=`${L.map(objHtml).join("")||`<p class="small muted">K této oblasti zatím není žádná námitka.</p>`}
+    <div class="row" style="gap:6px;margin-top:12px"><button type="button" class="btn small" data-oqnew>+ Nová námitka</button><button type="button" class="btn small ghost" data-oqlink>${ic("link")} Připojit existující</button></div>`;
+  return panel? `<div class="row between arghd"><h2>Námitky a odpovědi</h2><span class="chip grey">vidíš jen ty</span></div>${body}`
+    : `<details class="objlink" ${open?"open":""}><summary>${ic("quote")} Námitky a odpovědi (${L.length}) <span class="small muted">vidíš jen ty, do PDF nejdou</span></summary>${body}</details>`; }
+const box=(keys, open, panel)=>`<div class="objbox" data-objbox="${h(keys.join(","))}"${panel?" data-panel":""}>${boxInner(keys, open, panel)}</div>`;
 function bindBoxes(root){
   root.querySelectorAll("[data-objbox]").forEach(b=>{ const keys=b.dataset.objbox.split(",");
-    const redraw=()=>{ if(!b.isConnected) return APP.render(); b.innerHTML=boxInner(keys,true); wire(); };
+    const redraw=()=>{ if(!b.isConnected) return APP.render(); b.innerHTML=boxInner(keys,true,"panel" in b.dataset); wire(); };
     const q=id=>OBJ.all().find(x=>x.id===id);
     const wire=()=>{
       b.querySelectorAll("[data-oqed]").forEach(e=>e.onclick=()=>OBJ.edit(q(e.dataset.oqed), redraw));
@@ -73,27 +75,37 @@ function pickLink(key, after){
     q.oninput=draw; draw(); c.querySelector("#lkX").onclick=()=>{ APP.close(); if(done.size) after(); }; });
 }
 /* ---------- stránka ---------- */
+// barva a obrázek oblasti (stejný styl jako kalkulačky a finanční plán)
+const ART={zivot:["coral","family"],invalid:["coral","shield"],pn:["coral","umbrella"],pece:["coral","care"],odpovednost:["coral","shield"],
+  renta:["violet","chair"],dps:["violet","piggy"],dip:["violet","chart"],predcasny:["violet","hourglass"],predduchod:["violet","cal"],
+  rezerva:["blue","wallet"],ucet:["blue","piggy"],invest:["blue","chart"],cil:["blue","target"],
+  hypo:["amber","house"],refi:["amber","cal"],hypoinv:["amber","chart"],ss:["amber","piggy"],
+  majetek:["teal","house"],auto:["teal","umbrella"],cestovni:["teal","umbrella"],ja:["blue","shield"],spoluprace:["violet","family"]};
+const col=k=>{ const c=(ART[k]||["blue"])[0]; return `style="--c:var(--${c});--cs:var(--${c}s)"`; };
+const pl=(n,a,b,c)=>n+" "+(n===1?a:n>1&&n<5?b:c);
 let q="";
-const area=(k,open)=>{ const n=WHY.picked(k).length, all=WHY.list(k).length, o=linked([k]).length;
-  return `<details class="sec argarea" data-area="${k}" ${open?"open":""}><summary><span class="grow">${h(name(k))}</span><span class="small muted" style="margin-right:10px">důvody ${n}/${all} · námitky ${o}</span></summary><div class="in">${WHY.editor([k])}${box([k],open)}</div></details>`; };
+const tile=k=>`<a class="argt" href="#/argumenty/produkty/${k}" ${col(k)}>${KALK.ill(ART[k][1],"kti")}<span><b>${h(name(k))}</b><span class="small muted">${pl(WHY.list(k).length,"důvod","důvody","důvodů")} · ${pl(linked([k]).length,"námitka","námitky","námitek")}</span></span></a>`;
 const hit=k=>{ const n=D.norm(q); return !n || D.norm([name(k),...WHY.list(k).map(x=>x.t),...linked([k]).map(x=>x.q)].join(" ")).includes(n); };
-function areas(open){ const G=GROUPS.map(([g,ks])=>[g,ks.filter(hit)]).filter(x=>x[1].length); return G.map(([g,ks])=>`<h3 style="margin:16px 0 8px">${g}</h3>${ks.map(k=>area(k,k===open)).join("")}`).join("")||`<p class="muted">Nic nenalezeno.</p>`; }
+const tiles=()=>GROUPS.map(([g,ks])=>[g,ks.filter(hit)]).filter(x=>x[1].length).map(([g,ks])=>`<h3 class="argg">${g}</h3><div class="argts">${ks.map(tile).join("")}</div>`).join("")||`<p class="muted">Nic nenalezeno.</p>`;
+const detail=(k, tag, lead)=>`<div ${col(k)}><div class="khead argh"><div class="kht"><span class="kn">${h(tag)}</span><h2>${h(name(k)===WHY.title(k)||k==="ja"||k==="spoluprace"? WHY.title(k) : name(k))}</h2><p>${lead}</p></div>${KALK.ill(ART[k][1])}</div>
+  <div class="argcols"><section class="card argp">${WHY.editor([k])}</section><section class="card argp">${box([k],true,true)}</section></div></div>`;
 function view(tab, sub){
-  tab=TABS.some(t=>t[0]===tab)? tab : "produkty";
-  const T=`<h1>Argumenty</h1><div class="tabs">${TABS.map(([k,n])=>`<button data-atab="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}</div>`;
-  if(tab==="ur") return T+UR.tplView();
-  if(tab==="produkty") return T+`<p class="small muted">Důvody a námitky ke každé oblasti. Zaškrtnuté důvody se tisknou do PDF kalkulaček i finančního plánu, námitky vidíš jen ty. Co upravíš tady, platí všude.</p>
-    <input id="argQ" placeholder="Hledat oblast, důvod nebo námitku…" value="${h(q)}"><div id="argL">${areas(sub)}</div>`;
-  const ja=tab==="ja";
-  return T+`<p class="small muted">${ja? "Proč by měl klient řešit finance právě s tebou. Zaškrtnuté uvidíš v okně Před schůzkou na kartě klienta. Do PDF se netisknou." : "Proč by s tebou měl člověk spolupracovat. Zaškrtnuté uvidíš v osnově ÚR v kroku Proč já."} Uprav si je podle sebe, ať sedí na to, co opravdu děláš.</p>
-    <section class="card">${WHY.editor([tab])}</section><section class="card" style="margin-top:14px">${box([tab],true)}</section>`;
+  tab=TABS.some(t=>t[0]===tab)? tab : "produkty"; KALK.ensureArt();
+  const wrap=x=>`<div class="kp argpage"><h1>Argumenty</h1><div class="tabs">${TABS.map(([k,n])=>`<button data-atab="${k}" class="${k===tab?"on":""}">${n}</button>`).join("")}</div>${x}</div>`;
+  if(tab==="ur") return wrap(UR.tplView());
+  if(tab==="ja") return wrap(detail("ja","Pro klienta","Zaškrtnuté uvidíš v okně Před schůzkou na kartě klienta. Do PDF se netisknou."));
+  if(tab==="spoluprace") return wrap(detail("spoluprace","Pro ÚR","Zaškrtnuté uvidíš v osnově ÚR v kroku Proč já."));
+  const g=GROUPS.find(x=>x[1].includes(sub));
+  if(g) return wrap(`<a class="btn small ghost" href="#/argumenty" style="margin-bottom:8px">← Všechny oblasti</a><div class="ktabs">${g[1].map(k=>`<button data-aarea="${k}" class="${k===sub?"on":""}" ${col(k)}>${KALK.ill(ART[k][1],"kti")}${h(name(k))}</button>`).join("")}</div>${detail(sub,g[0],"Zaškrtnuté důvody se tisknou do PDF kalkulačky i finančního plánu. Co upravíš tady, platí všude.")}`);
+  return wrap(`<p class="muted" style="margin:0 0 12px">Vyber oblast. Uvidíš důvody pro klienta a odpovědi na jeho námitky.</p>
+    <input id="argQ" placeholder="Hledat oblast, důvod nebo námitku…" value="${h(q)}"><div id="argL">${tiles()}</div>`);
 }
 function bind(tab){
   document.querySelectorAll("[data-atab]").forEach(b=>b.onclick=()=>{ location.hash="#/argumenty/"+b.dataset.atab; });
+  document.querySelectorAll("[data-aarea]").forEach(b=>b.onclick=()=>{ location.hash="#/argumenty/produkty/"+b.dataset.aarea; });
   if(tab==="ur") return UR.tplBind();
-  const v=document.getElementById("view"), wire=r=>{ WHY.bind(r); bindBoxes(r); r.querySelectorAll(".argarea").forEach(d=>d.addEventListener("toggle",e=>{ if(e.target===d && d.open) WHY.fit(d); })); };
-  wire(v);
-  const i=document.getElementById("argQ"), L=document.getElementById("argL"); if(i) i.oninput=()=>{ q=i.value; L.innerHTML=areas(); wire(L); };
+  const v=document.getElementById("view"); WHY.bind(v); bindBoxes(v);
+  const i=document.getElementById("argQ"); if(i) i.oninput=()=>{ q=i.value; document.getElementById("argL").innerHTML=tiles(); };
 }
 window.ARG={view, bind, NAMES, GROUPS, OBJECTIONS, name, box, bindBoxes, linked};
 })();

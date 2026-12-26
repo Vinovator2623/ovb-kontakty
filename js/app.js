@@ -4,6 +4,18 @@ const h=D.esc, S=()=>STORE.settings();
 const $=s=>document.querySelector(s);
 let hiddenAt=0;
 
+/* Paměť posunutí: po překreslení zůstane stránka, posunuté pruhy, sloupce i rozbalené sekce tam, kde byly.
+   Po návratu tlačítkem Zpět se obnoví i předchozí stránka. */
+const SCROLL={
+  mem:new Map(), last:null, back:false,
+  key(e, seen){ const k=(e.id? "#"+e.id : [e.tagName, String(e.className).split(" ").filter(c=>c&&!/^(on|drop|drag|open|fx.*)$/.test(c)).join("."), e.dataset.stage||e.dataset.fps||e.dataset.area||e.dataset.obj||""].join("|"))+(e.tagName==="DETAILS"? "|"+((e.querySelector("summary")||{}).textContent||"").replace(/[\d\s.,/]+/g," ").trim().slice(0,60) : ""), n=seen[k]=(seen[k]||0)+1; return k+"~"+n; },
+  // .kbar je posuvník nástěnky, ten se srovná podle ní sám
+  each(v, fn){ const seen={}; v.querySelectorAll("*").forEach(e=>{ if(e.namespaceURI!=="http://www.w3.org/1999/xhtml" || (e.classList.contains("kbar")&&e.closest(".view")&&!e.closest(".kp"))) return; const d=e.tagName==="DETAILS"; if(d || e.scrollWidth>e.clientWidth || e.scrollHeight>e.clientHeight) fn(e, SCROLL.key(e,seen), d); }); },
+  take(v){ const m={y:window.scrollY, els:{}, open:{}}; SCROLL.each(v,(e,k,d)=>{ if(d) m.open[k]=e.open; else if(e.scrollLeft||e.scrollTop) m.els[k]=[e.scrollLeft,e.scrollTop]; }); return m; },
+  put(v, m, all){ if(!m) return; if(all) SCROLL.each(v,(e,k,d)=>{ if(d && k in m.open && e.open!==m.open[k]) e.open=m.open[k]; });
+    SCROLL.each(v,(e,k,d)=>{ const p=!d && m.els[k]; if(p){ e.scrollLeft=p[0]; e.scrollTop=p[1]; } });
+    if(all) window.scrollTo(0,m.y); }
+};
 const APP = {
   toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add("hidden"),2600); },
   modal(html, bind){ $("#modal").classList.remove("wide"); $("#modalCard").innerHTML=html; $("#modal").classList.remove("hidden"); if(bind) bind($("#modalCard")); },
@@ -23,6 +35,7 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
+    const key=location.hash||"#/", same=SCROLL.last===key; if(SCROLL.last!=null) SCROLL.mem.set(SCROLL.last, SCROLL.take(v)); SCROLL.last=key;
     // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
     const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
     document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"||r==="ur"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","import","admin","dokumenty","argumenty","namitky","kalkulacky","partneri","navrh"].includes(r))));
@@ -51,6 +64,7 @@ const APP = {
     const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
     CALLS.bindAll();
     v.querySelectorAll(".ktabs,.tabs").forEach((e,i)=>{ if(hs[i]) e.scrollLeft=hs[i]; const on=e.querySelector(".on"); if(on){ const a=on.getBoundingClientRect(), q=e.getBoundingClientRect(); if(a.left<q.left) e.scrollLeft-=q.left-a.left+16; else if(a.right>q.right) e.scrollLeft+=a.right-q.right+16; } });
+    SCROLL.put(v, SCROLL.mem.get(key), same||SCROLL.back); APP._kept=!same&&SCROLL.back&&SCROLL.mem.has(key); SCROLL.back=false;
     if(window.FX) FX.after();
   },
 
@@ -517,7 +531,11 @@ async function start(){
   // a když vyprší do 15 minut, obnoví se předem při běžném ťuknutí, takže synchronizace nemusí čekat
   document.addEventListener("click",()=>autoRefresh(), true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
-  window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
+  window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab();
+    // Stránka s číslem ve stavu historie už jednou otevřená byla = návrat tlačítkem Zpět
+    try{ SCROLL.back=!!(history.state&&history.state.ovb); if(!SCROLL.back) history.replaceState({ovb:1},""); }catch(e){ SCROLL.back=false; }
+    APP.render(); if(!APP._kept) window.scrollTo(0,0); });
+  try{ history.scrollRestoration="manual"; history.replaceState({ovb:1},""); }catch(e){}
   $("#fab").onclick=()=>FX.fabMenu();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
     <a href="#/dokumenty"><span>${ic("file-text")}</span>Dokumenty</a><a href="#/partneri"><span>${ic("building")}</span>Partneři</a><a href="#/argumenty"><span>${ic("lightbulb")}</span>Argumenty</a><a href="#/namitky"><span>${ic("quote")}</span>Námitky</a><a href="#/navrh"><span>${ic("clipboard")}</span>Podklady k návrhu</a><a href="#/kalkulacky"><span>${ic("calculator")}</span>Kalkulačky</a><a href="#/cile"><span>${ic("target")}</span>Cíle</a><a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a><a href="#/navod"><span>${ic("help")}</span>Návod</a><a href="#/nastaveni"><span>${ic("settings")}</span>Nastavení</a>

@@ -456,5 +456,5 @@ function bind(id){
   if(window.KTIPS) KTIPS.apply(id);
   wire();
 }
-window.KALK={view, bind, fv, retireAge, PAR, calc:C, pdf, printDoc, fitPages};
+window.KALK={ill, ensureArt, view, bind, fv, retireAge, PAR, calc:C, pdf, printDoc, fitPages};
 })();
