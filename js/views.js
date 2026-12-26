@@ -57,7 +57,7 @@ const HOME_BLOCKS=[["weekrev","Týden v číslech (pá–ne)",1],["links","Odkaz
 const SIDE_BLOCKS=[["ovb","Z OVB: příležitosti a akce",1],["rates","Kurzy",1],["ideas","Náměty k oslovení",1],["news","Novinky ze světa financí",1]];
 const LAYOUTS={main:[HOME_BLOCKS,"homeLayout"], side:[SIDE_BLOCKS,"sideLayout"]};
 let homeEdit=false;
-function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||[]).filter(x=>ids.includes(x)); ids.forEach((x,i)=>{ if(o.includes(x)) return; const prev=ids.slice(0,i).reverse().find(y=>o.includes(y)); o.splice(prev? o.indexOf(prev)+1 : 0, 0, x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
+function homeOrder(kind){ kind=kind||"main"; const [B,key]=LAYOUTS[kind], L=S()[key]||{}, ids=B.map(b=>b[0]); const o=(L.order||(window.VZHLED&&VZHLED.poradiHome(kind,ids))||[]).filter(x=>ids.includes(x)); ids.forEach((x,i)=>{ if(o.includes(x)) return; const prev=ids.slice(0,i).reverse().find(y=>o.includes(y)); o.splice(prev? o.indexOf(prev)+1 : 0, 0, x); }); return {order:o, hidden:new Set(L.hidden||[])}; }
 function homeLayoutHtml(BL, kind){
   kind=kind||"main"; const BB=LAYOUTS[kind][0], {order,hidden}=homeOrder(kind), full=id=>(BB.find(b=>b[0]===id)||[])[2];
   let out="", half=[];

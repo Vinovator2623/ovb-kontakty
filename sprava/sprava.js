@@ -7,7 +7,7 @@ const kop=o=>structuredClone(o), json=JSON.stringify, stejne=(a,b)=>json(a)===js
 const nf=n=>Number(n).toLocaleString("cs-CZ",{maximumFractionDigits:4}).replace(/\s/g," ");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const hledej=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-let Z=null, W=null, sekce="cisla", soubory=[], q="", posledni=null, bezi=false, verzeApp=null;
+let Z=null, W=null, sekce="vzhled", soubory=[], q="", posledni=null, bezi=false, verzeApp=null;
 let tt; function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove("on"),4500); }
 
 /* ---------- čísla ---------- */
@@ -66,7 +66,7 @@ const denZ=s=>{ const m=/^\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*$/.exec(s); if(!m||+m[
 const polozky=(k,X)=>k==="partners"? Object.entries(X.partners) : X[k];
 
 /* ---------- rozdíly ---------- */
-function stav(upravy,tym){ const o=OBSAH_SPOJ(V,upravy); return {par:o.par,pension:o.pension,care:o.care,tips:o.tips,ideas:o.ideas,templates:o.templates,partners:o.partners,objections:kop(tym.objections),docs:kop(tym.docs)}; }
+function stav(upravy,tym){ const o=OBSAH_SPOJ(V,upravy); return {par:o.par,pension:o.pension,care:o.care,tips:o.tips,ideas:o.ideas,templates:o.templates,partners:o.partners,vzhled:o.vzhled,objections:kop(tym.objections),docs:kop(tym.docs)}; }
 const zmenenaPole=(a,b)=>{ const o={}; Object.keys(b).forEach(k=>{ if(!stejne(a[k],b[k])) o[k]=b[k]; }); return o; };
 function rozdilProtiVychozimu(X){
   const u={v:1}, c={}; POLE.forEach(f=>f.cesty.forEach(p=>{ const a=cti(V,p), b=cti(X,p); if(a!==b) c[p]=b; })); if(Object.keys(c).length) u.cisla=c;
@@ -75,6 +75,7 @@ function rozdilProtiVychozimu(X){
     X[k].forEach(x=>{ const d=D.get(x.id); if(!d) s.nove.push(x); else { const z=zmenenaPole(d,x); if(Object.keys(z).length) s.zmeny[x.id]=z; } });
     if(Object.keys(s.zmeny).length||s.nove.length||s.skryte.length) u[k]=s; });
   const p={}; Object.entries(X.partners).forEach(([k,x])=>{ const z=zmenenaPole(V.partners[k]||{},x); if(Object.keys(z).length) p[k]=z; }); if(Object.keys(p).length) u.partners=p;
+  if(Object.keys(X.vzhled).length) u.vzhled=X.vzhled;
   return kop(u);
 }
 const ukaz=(k,f,v)=>{ if(f[2]==="r") return (v||[]).map(x=>"• "+x).join("\n"); if(f[2]==="d") return v?den(v):""; if(f[2]==="s"){ const L=typeof f[5]==="function"?f[5]():f[5]; return nazev(L,v); } if(f[2]==="pro") return proText(v); return v||""; };
@@ -90,23 +91,25 @@ function zmeny(A,B){
       const F=S.pole.filter(f=>!stejne(pole(o,k,f[0]),pole(x,k,f[0]))), novy=k==="docs"&&soubory.some(s=>s.doc===id);
       if(F.length||novy) L.push({s:k, n:`${S.menu}: ${S.titul(x)}`, pred:F.map(f=>ukaz(k,f,pole(o,k,f[0]))).join("\n"), po:F.map(f=>ukaz(k,f,pole(x,k,f[0]))).concat(novy?["Nový soubor: "+x.fname]:[]).join("\n"), zpet:vratit(id)}); });
     a.forEach((x,id)=>{ if(!b.has(id)) L.push({s:k, n:`${S.menu}: ${S.titul(x)}`, smaz:1, pred:"", po:"", zpet:vratit(id)}); }); });
+  EDITOR.zmeny(A.vzhled,B.vzhled).forEach(x=>L.push(Object.assign({s:"vzhled"},x)));
   return L;
 }
 const kop0=x=>Array.isArray(x)&&x[1] instanceof RegExp? x.slice() : kop(x); // vysvětlivka má v poli regulární výraz
 const rozepsane=()=>Z? zmeny(Z.stav,W) : [];
 /* Dřív zveřejněný obsah (snímek) → rozepsané úpravy */
-function pouzij(snimek){ W=stav(snimek.upravy,snimek.tym); soubory=[]; }
+function pouzij(snimek){ EDITOR.vycisti(); W=stav(snimek.upravy,snimek.tym); soubory=[]; }
 
 /* ---------- obrazovky ---------- */
-const MENU=[["cisla","Čísla a sazby"],...Object.entries(SEZ).map(([k,s])=>[k,s.menu])];
+const MENU=[["vzhled","Vzhled a karty"],["cisla","Čísla a sazby"],...Object.entries(SEZ).map(([k,s])=>[k,s.menu])];
 function kresli(){
   const L=rozepsane(), poc=k=>{ const n=L.filter(x=>x.s===k).length; return n?`<span class="poc" title="Rozepsané změny">${n}</span>`:""; };
   $("#stav").textContent=`Zveřejněná verze ${Z.verze}`;
   $("#app").innerHTML=`<div class="lay"><nav class="menu" aria-label="Části">${MENU.map(([k,n])=>`<button data-s="${k}" aria-current="${sekce===k}">${n}${poc(k)}</button>`).join("")}<hr>
     <button data-s="vydat" aria-current="${sekce==="vydat"}">Zkontrolovat a vydat${L.length?`<span class="poc">${L.length}</span>`:""}</button><button data-s="historie" aria-current="${sekce==="historie"}">Vrátit starší verzi</button></nav>
-    <main id="hl">${sekce==="cisla"?vCisla():sekce==="vydat"?vVydat(L):sekce==="historie"?vHistorie():vSeznam(sekce)}</main></div>`;
+    <main id="hl">${sekce==="vzhled"?EDITOR.html():sekce==="cisla"?vCisla():sekce==="vydat"?vVydat(L):sekce==="historie"?vHistorie():vSeznam(sekce)}</main></div>`;
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>jdi(b.dataset.s));
-  (sekce==="cisla"?bCisla:sekce==="vydat"?bVydat:sekce==="historie"?bHistorie:bSeznam)(L);
+  if(sekce==="vzhled") return EDITOR.bind({get:()=>W.vzhled, set:v=>{ W.vzhled=v; pocty(); }, priprav:ulozNahled, toast});
+  EDITOR.konec(); (sekce==="cisla"?bCisla:sekce==="vydat"?bVydat:sekce==="historie"?bHistorie:bSeznam)(L);
 }
 function jdi(s){ if(bezi) return; sekce=s; q=""; kresli(); scrollTo(0,0); }
 /* Čísla */
@@ -178,8 +181,9 @@ function uprav(k,id){
     d.close(); kresli(); toast("Uloženo do rozepsaných úprav. Zveřejní se až po vydání."); };
 }
 /* Vydání */
-const souhrn=L=>{ const c={}; L.forEach(x=>c[x.s]=(c[x.s]||0)+1); const T={cisla:"Aktualizovaná čísla v kalkulačkách.",tips:"Upravené vysvětlivky v kalkulačkách.",ideas:"Nové náměty k oslovení.",templates:"Upravené šablony zpráv.",objections:"Upravené námitky a odpovědi.",partners:"Aktualizované informace o partnerech.",docs:"Aktualizované společné dokumenty."}; return Object.keys(c).map(k=>T[k]).join("\n"); };
+const souhrn=L=>{ const c={}; L.forEach(x=>c[x.s]=(c[x.s]||0)+1); const T={vzhled:"Upravený vzhled aplikace.",cisla:"Aktualizovaná čísla v kalkulačkách.",tips:"Upravené vysvětlivky v kalkulačkách.",ideas:"Nové náměty k oslovení.",templates:"Upravené šablony zpráv.",objections:"Upravené námitky a odpovědi.",partners:"Aktualizované informace o partnerech.",docs:"Aktualizované společné dokumenty."}; return Object.keys(c).map(k=>T[k]).join("\n"); };
 let pozn=null;
+function ulozNahled(){ try{ localStorage.setItem("ovbk.nahled",json({upravy:rozdilProtiVychozimu(W),tym:{objections:W.objections,docs:W.docs}})); return true; }catch(e){ toast("Náhled se nepovedlo připravit, prohlížeč nemá místo."); return false; } }
 function vVydat(L){
   if(posledni && !L.length) return `<h1>Zkontrolovat a vydat</h1><div class="ok"><h2>Verze ${h(posledni)} je vydaná</h2><p style="margin:0">Ostatní ji uvidí během několika minut, po novém otevření aplikace. Kdyby bylo něco špatně, vrátíš se přes „Vrátit starší verzi“.</p></div>`;
   if(!L.length) return `<h1>Zkontrolovat a vydat</h1><p class="m">Zatím nemáš žádné rozepsané změny. Uprav něco vlevo v menu a pak se sem vrať.</p>`;
@@ -192,7 +196,7 @@ function vVydat(L){
 function bVydat(L){
   document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{ if(bezi) return; L[+b.dataset.z].zpet(); kresli(); });
   const p=$("#pz"); if(p) p.oninput=()=>pozn=p.value;
-  const n=$("#nah"); if(n) n.onclick=()=>{ try{ localStorage.setItem("ovbk.nahled",json({upravy:rozdilProtiVychozimu(W),tym:{objections:W.objections,docs:W.docs}})); }catch(e){ return toast("Náhled se nepovedlo připravit, prohlížeč nemá místo."); } window.open(window.SPRAVA_NAHLED||"../index.html?nahled=1","_blank"); };
+  const n=$("#nah"); if(n) n.onclick=()=>{ if(ulozNahled()) window.open(window.SPRAVA_NAHLED||"../index.html?nahled=1","_blank"); };
   const v=$("#vyd"); if(v) v.onclick=async()=>{ const nov=$("#pz").value.split("\n").map(x=>x.replace(/^[•\-]\s*/,"").trim()).filter(Boolean); if(!nov.length) return toast("Napiš aspoň jednu větu, co je nového.");
     if(!confirm("Vydat změny všem uživatelům?")) return; bezi=true; v.disabled=true; document.querySelectorAll("#hl button,#hl textarea").forEach(b=>b.disabled=true);
     try{ const r=await API.vydej({zaklad:{upravy:Z.upravy,tym:Z.tym}, upravy:rozdilProtiVychozimu(W), tym:{objections:kop(W.objections),docs:kop(W.docs)}, soubory, novinky:nov, postup:t=>$("#prub").textContent=t});
@@ -202,7 +206,7 @@ function bVydat(L){
 /* Historie */
 const datum=s=>{ const d=new Date(s); return `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}`; };
 function vHistorie(){ return `<h1>Vrátit starší verzi</h1><p class="m">Vrácení se nejdřív připraví jako rozepsaná změna. Uvidíš rozdíly a teprve potom ji vydáš.</p>
-  <section class="card"><h2>Obsah</h2><p class="m">Čísla, texty, námitky, partneři a dokumenty.</p>${Z.historie.map((x,i)=>`<div class="pol"><span class="t"><b>Verze ${h(x.v)} · ${datum(x.date)}</b><span>${h(x.pozn.join(" "))}</span></span>${i===0?`<span class="cip">poslední</span>`:""}<button class="btn s" data-h="${h(x.id)}">${i===0?"Zahodit rozepsané":"Připravit návrat"}</button></div>`).join("")||`<p class="m" style="margin:0">Historie začne prvním vydáním.</p>`}</section>
+  <section class="card"><h2>Obsah</h2><p class="m">Vzhled, čísla, texty, námitky, partneři a dokumenty.</p>${Z.historie.map((x,i)=>`<div class="pol"><span class="t"><b>Verze ${h(x.v)} · ${datum(x.date)}</b><span>${h(x.pozn.join(" "))}</span></span>${i===0?`<span class="cip">poslední</span>`:""}<button class="btn s" data-h="${h(x.id)}">${i===0?"Zahodit rozepsané":"Připravit návrat"}</button></div>`).join("")||`<p class="m" style="margin:0">Historie začne prvním vydáním.</p>`}</section>
   <section class="card"><h2>Celá aplikace (nouze)</h2><p class="m">Použij, jen když se aplikace po zásahu programátora rozbila. Vrátí se její kód. Obsah, přístupy kolegů i kontakty zůstanou, jak jsou.</p><div id="va">${verzeApp? verzeApp.map((x,i)=>`<div class="pol"><span class="t"><b>${h(x.text)}</b><span>${datum(x.date)}</span></span>${i===0?`<span class="cip">teď</span>`:`<button class="btn s d" data-v="${i}">Vrátit sem</button>`}</div>`).join("") : `<button class="btn" id="vaN">Zobrazit starší verze aplikace</button>`}</div></section>`; }
 function bHistorie(){
   document.querySelectorAll("[data-h]").forEach(b=>b.onclick=async()=>{ if(rozepsane().length && !confirm("Máš rozepsané změny. Zahodit je?")) return; b.disabled=true; b.textContent="Načítám…";
@@ -213,7 +217,7 @@ function bHistorie(){
     b.disabled=true; b.textContent="Vracím…"; try{ await API.vratAplikaci(x.sha); verzeApp=null; prijmi(await API.nacti()); kresli(); toast("Hotovo. Starší verze poběží všem během několika minut."); }catch(e){ kresli(); toast(e.message); } });
 }
 /* Přihlášení */
-function prijmi(r){ Z=Object.assign({verze:r.v},r,{stav:stav(r.upravy,r.tym)}); W=stav(r.upravy,r.tym); soubory=[]; pozn=null; }
+function prijmi(r){ EDITOR.vycisti(); Z=Object.assign({verze:r.v},r,{stav:stav(r.upravy,r.tym)}); W=stav(r.upravy,r.tym); soubory=[]; pozn=null; }
 function vstup(err, rucne){
   const p=API.maPin() && !rucne;
   $("#app").innerHTML=`<div class="vstup card"><h1>Přihlášení</h1>${p?`<p class="m">Zadej PIN, kterým otevíráš OVB Hub.</p><label for="pi">PIN</label><input id="pi" type="password" inputmode="numeric" autocomplete="off">`

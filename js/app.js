@@ -507,7 +507,7 @@ function afterUnlock(){ setTimeout(autoRefresh,0);
 
 /* ---------- START ---------- */
 async function start(){
-  if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator && !(OBSAH.nahled&&OBSAH.nahled.ukazka) && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   SYNC.init();
   SYNC.onStatus(s=>{ const e=$("#syncState"); e.innerHTML={ok:ic("check-circle")+" Synchronizováno",syncing:ic("refresh")+" Synchronizuji…",error:ic("alert")+" Chyba synchronizace",offline:ic("cloud-off")+" Offline",signedout:ic("smartphone")+" Jen v zařízení",off:ic("smartphone")+" Jen v zařízení",needtap:ic("refresh")+" Ťukni pro synchronizaci",needkey:ic("lock")+" Zadej šifrovací heslo"}[s]||""; });
   $("#syncState").onclick=()=>{ location.hash= SYNC.status==="needkey"? "#/nastaveni/sifrovani" : "#/nastaveni"; };
@@ -532,6 +532,8 @@ async function start(){
   SYNC.onStatus(async st=>{ if(st==="ok" && !repairTried && STORE.isUnlocked() && SYNC.orphanCount()>0){ repairTried=true;
     try{ const r=await SYNC.repairStages(); if(r.fixed) APP.toast(`Obnovil jsem fáze u ${r.fixed} přiřazení`); APP.refresh(); }catch(e){ repairTried=false; } } });
   setInterval(()=>{ if(STORE.isUnlocked() && !document.hidden) SYNC.sync(); }, 90000);
+  if(OBSAH.nahled && OBSAH.nahled.ukazka){ // ukázka pro Správu obsahu: smyšlená data jen v paměti
+    const s=document.createElement("script"); s.src="sprava/ukazka.js"; s.onload=async()=>{ await STORE.setup("1234"); UKAZKA(); afterUnlock(); window.UKAZKA_HOTOVA=true; }; document.body.append(s); return; }
   TEAM.ensure(()=>{ if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
   else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); }); });
 }
