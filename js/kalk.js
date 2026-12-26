@@ -372,7 +372,7 @@ function printDoc(id){
     .head svg.ill{background:#fff;border-radius:50%;padding:4mm;width:42mm;height:42mm}
     .page.flow{height:auto;min-height:297mm;overflow:visible;padding-top:14mm;padding-bottom:22mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     .flow summary{list-style:none;font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:2mm 0 3mm} .flow summary::-webkit-details-marker{display:none}
-    .flow table{font-size:8.5pt} .flow table.num td:not(:first-child),.flow table.num th:not(:first-child){text-align:right} .flow tr{break-inside:avoid}`;
+    .flow table{font-size:8.5pt} .flow table td,.flow table th{padding:1.5mm 2mm;line-height:1.3} .flow table.num td:not(:first-child),.flow table.num th:not(:first-child){text-align:right} .flow tr{break-inside:avoid}`;
   const head=`<div class="head"><span class="num">${h(M[2].toUpperCase())}</span><h2>${h(T)}</h2><p>${h(lead)}</p><svg class="ill" viewBox="0 0 64 64"><use href="#i-${M[1]}"/></svg></div>`;
   const disc=`<p class="note">Výsledky jsou orientační a nenahrazují výpočet instituce ani smluvní dokumentaci. Výnosy nejsou zaručené. Parametry státních dávek platí pro rok ${PAR.year}.</p>`;
   let out=`<section class="page" style="${st}">${head}<div class="pin">${b.innerHTML}${window.WHY?WHY.kalkPrint(id,sc?[sc]:null):""}${disc}</div>${foot()}</section>`;
@@ -383,13 +383,13 @@ function printDoc(id){
 }
 // Když by se první strana kvůli důvodům moc zmenšila, přesunou se na další stranu
 function moveWhy(doc, mm){ const w=doc.querySelector(".page:not(.flow) .pin>.kwhy"); if(!w) return;
-  const pin=w.parentNode, pg=pin.closest(".page"), avail=pg.clientHeight-pin.offsetTop-26*mm; if(pin.scrollHeight<=avail/.88) return;
-  const flow=doc.querySelector(".page.flow .pin");
+  const pin=w.parentNode, pg=pin.closest(".page"), avail=pg.clientHeight-pin.offsetTop-26*mm; const flow=doc.querySelector(".page.flow .pin"); if(pin.scrollHeight<=avail/(flow? .88 : .8)) return; // kvůli pár řádkům se nová strana nezakládá
   if(flow){ flow.prepend(w); return; }
   const n=pg.cloneNode(false), box=doc.createElement("div"), foot=pg.querySelector(".foot").cloneNode(true); n.classList.add("flow"); box.className="pin"; w.classList.add("solo"); box.append(w); foot.querySelector(".pg").textContent="2"; n.append(box,foot); pg.after(n); }
 function fitPages(doc){ const mm=doc.defaultView.innerWidth? 96/25.4 : 3.78; moveWhy(doc,mm);
   doc.querySelectorAll(".page:not(.flow) .pin").forEach(pin=>{ const pgEl=pin.closest(".page"), avail=pgEl.clientHeight-pin.offsetTop-26*mm, hh=pin.scrollHeight; if(hh<=avail) return; let z=Math.max(.55, avail/hh); pin.style.zoom=z.toFixed(3);
-    const lim=()=>pgEl.querySelector(".foot").getBoundingClientRect().top-2*mm; for(let i=0;i<4 && z>.55 && pin.getBoundingClientRect().bottom>lim();i++){ z=Math.max(.55,z*.985); pin.style.zoom=z.toFixed(3); } }); }
+    const lim=()=>pgEl.querySelector(".foot").getBoundingClientRect().top-2*mm; for(let i=0;i<4 && z>.55 && pin.getBoundingClientRect().bottom>lim();i++){ z=Math.max(.55,z*.985); pin.style.zoom=z.toFixed(3); } });
+  PDFV.fitFlow(doc); }
 function pdf(id){
   if(id==="dps"){ const sc=dpsScope(), z=k=>!num(V(k,k==="d_o"?1700:0)); // prázdný produkt nemá smysl tisknout
     if(sc==="dip" && z("d_dip") && z("d_hd")) return APP.toast("Vyplň nejdřív vklad do DIP");

@@ -37,7 +37,7 @@ const APP = {
     else if(r==="obrazovka"){ v.innerHTML=FORMS.screen(); FORMS.bindScreen(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
     else if(r==="argumenty"){ v.innerHTML=ARG.view(parts[1],parts[2]); ARG.bind(parts[1]); }
-    else if(r==="ur"){ v.innerHTML=UR.view(parts[1]); UR.bind(parts[1]); }
+    else if(r==="ur"){ v.innerHTML=UR.view(parts[1],parts[2]); UR.bind(parts[1],parts[2]); }
     else if(r==="navrh"){ v.innerHTML=NAVRH.view(); NAVRH.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
     else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }

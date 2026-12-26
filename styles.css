@@ -694,3 +694,9 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 .url .toggle{color:var(--text);font-size:15px;line-height:1.4}
 .url .toggle input{flex:none;margin-top:1px}
 .url textarea{min-height:42px}
+.ursum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ursum>div{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.urqa{padding:8px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.urqa>div{font-weight:600;margin-top:2px}
+.urpt{display:flex;gap:8px;padding:4px 0}
+.urpt .ic{width:18px;height:18px;flex:none;color:var(--accent)}

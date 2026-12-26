@@ -50,7 +50,7 @@ function navod(){
     <li>Zaškrtnuté důvody se tisknou do PDF kalkulaček a finančního plánu. Námitky vidíš jen ty, a to i pod kalkulačkou a u produktu ve finančním plánu.</li>
     <li>Námitku připojíš k oblasti tlačítkem „Připojit existující“ nebo při její úpravě v části Oblasti. Jedna námitka může být u víc oblastí.</li>
     <li><b>Proč já</b>: důvody pro klienta, ukážou se v okně Před schůzkou. <b>Proč se mnou spolupracovat</b>: důvody pro zájemce o spolupráci, ukážou se v osnově ÚR.</li>
-    <li><b>Osnova ÚR</b>: u kontaktu s rolí Nábor klikni „Osnova ÚR“. Odškrtáváš body, píšeš odpovědi a dojem, nakonec další krok a termín. „Dokončit ÚR“ zapíše vše do historie. Šablonu upravíš v Argumenty → Osnova ÚR.</li></ul>`)}
+    <li><b>Osnova ÚR</b>: u kontaktu s rolí Nábor klikni „Osnova ÚR“. Odškrtáváš body, píšeš odpovědi a dojem, nakonec další krok a termín. „Dokončit ÚR“ zapíše vše do historie a ukáže přehled schůzky. Z karty kontaktu se pak otevírá přehled, změny uděláš tlačítkem Upravit. Šablonu upravíš v Argumenty → Osnova ÚR.</li></ul>`)}
   ${S("namitky","Námitky",`<ul>
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
     <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>

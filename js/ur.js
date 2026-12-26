@@ -22,9 +22,25 @@ const total=()=>tpl().reduce((a,s)=>a+(+s.min||0),0);
 const active=p=>p.roles&&p.roles.nabor;
 const progress=p=>{ const u=p.ur||{}, ks=tpl().flatMap(s=>s.l.map(t=>s.id+"|"+t)); return {done:ks.filter(k=>(u.done||{})[k]).length, all:ks.length}; };
 
-/* ---------- vyplnění u kontaktu: #/ur/<id> ---------- */
-function view(id){
+/* ---------- přehled dokončené schůzky: #/ur/<id> ---------- */
+function summary(p){
+  const u=p.ur, done=u.done||{}, notes=u.notes||{}, say=t=>SKLON.forP(t,p), txt=k=>say(k.split("|").slice(1).join("|")), T=tpl();
+  const known=new Set(T.flatMap(s=>s.l.map(t=>s.id+"|"+t)));
+  const qa=[...known,...Object.keys(notes).filter(k=>k!=="dojem"&&!known.has(k))].filter(k=>notes[k]);
+  const pts=T.map(s=>({t:s.t, l:s.l.map(t=>s.id+"|"+t).filter(k=>!notes[k])})).filter(s=>s.l.length), skip=T.flatMap(s=>s.l.map(t=>s.id+"|"+t)).filter(k=>!done[k]&&!notes[k]).length;
+  const tile=(l,v)=>`<div><span class="small muted">${l}</span><b>${v}</b></div>`;
+  return `<div class="row"><a href="#/osoba/${h(p.id)}" class="btn small ghost">← ${h(D.fullName(p))}</a></div>
+  <div class="row between" style="margin-bottom:12px"><h1 style="margin:0">Přehled ÚR</h1><a class="btn primary" href="#/ur/${h(p.id)}/upravit">${ic("pencil")} Upravit</a></div>
+  <section class="card urstep"><div class="ursum">${tile("Kontakt",h(D.fullName(p)))}${tile("Proběhlo",D.fmtDate(u.finished))}${tile("Další krok",h(u.next||"nedomluveno"))}${tile("Kdy",u.nextDate?D.fmtDate(u.nextDate):"–")}</div></section>
+  <section class="card urstep"><h2>Co na schůzce zaznělo</h2>${qa.map(k=>`<div class="urqa"><span class="small muted">${h(txt(k))}</span><div>${h(notes[k])}</div></div>`).join("")||`<p class="small muted">Žádné zapsané odpovědi.</p>`}</section>
+  <section class="card urstep"><h2>Můj dojem</h2>${(u.traits||[]).length?`<div class="row" style="flex-wrap:wrap;gap:6px">${u.traits.map(t=>`<span class="chip">${h(t)}</span>`).join("")}</div>`:""}${notes.dojem?`<p style="white-space:pre-wrap;margin:10px 0 0">${h(notes.dojem)}</p>`:""}${!(u.traits||[]).length&&!notes.dojem?`<p class="small muted">Nevyplněno.</p>`:""}</section>
+  <details class="sec"><summary><span class="grow">Probrané body</span><span class="small muted" style="margin-right:10px">${skip?`nezaškrtnuto ${skip}`:"všechno probráno"}</span></summary><div class="in">${pts.map(s=>`<h3>${h(s.t)}</h3>${s.l.map(k=>`<div class="urpt${done[k]?"":" muted"}">${done[k]?ic("check"):"–"} <span>${h(txt(k))}</span></div>`).join("")}`).join("")}</div></details>`;
+}
+/* ---------- vyplnění u kontaktu: #/ur/<id>, po dokončení #/ur/<id>/upravit ---------- */
+const showSum=(p,mode)=>!!(p && p.ur && p.ur.finished && mode!=="upravit");
+function view(id, mode){
   const p=STORE.person(id); if(!p) return `<p>Kontakt nenalezen. <a href="#/lide">Zpět</a></p>`;
+  if(showSum(p,mode)) return summary(p);
   const u=p.ur||{}, done=u.done||{}, notes=u.notes||{}, pr=progress(p), known=new Set(), say=t=>SKLON.forP(t,p);
   const steps=tpl().map((s,i)=>`<section class="card urstep"><div class="row between"><h2><span class="urn">${i+1}</span>${h(s.t)}</h2>${+s.min?`<span class="small muted">${+s.min} min</span>`:""}</div>
     ${s.l.map(t=>{ const k=s.id+"|"+t; known.add(k); return `<div class="url"><label class="toggle"><input type="checkbox" data-urd="${h(k)}" ${done[k]?"checked":""}> ${h(say(t))}</label>${isQ(t)?`<textarea rows="1" data-urn="${h(k)}" placeholder="Odpověď…" aria-label="${h("Odpověď: "+say(t))}">${h(notes[k]||"")}</textarea>`:""}</div>`; }).join("")}
@@ -32,7 +48,7 @@ function view(id){
     ${s.add==="namitky"?ARG.box(["spoluprace"]):""}</section>`).join("");
   const old=Object.entries(notes).filter(([k,v])=>v && !known.has(k));
   const st=S().pipelines.nabor.stages, urI=st.findIndex(x=>x.metric==="ur"), cur=active(p)? st.findIndex(x=>x.id===p.roles.nabor.stage) : -1, canMove=urI>=0 && cur<urI;
-  return `<div class="row"><a href="#/osoba/${h(p.id)}" class="btn small ghost">← ${h(D.fullName(p))}</a></div>
+  return `<div class="row"><a href="#/osoba/${h(p.id)}" class="btn small ghost">← ${h(D.fullName(p))}</a>${u.finished?`<a href="#/ur/${h(p.id)}" class="btn small ghost">Zobrazit přehled</a>`:""}</div>
   <h1>Osnova ÚR</h1><p class="small muted">${h(D.fullName(p))} · asi ${total()} minut · ukládá se samo. ${u.finished?`Dokončeno ${D.fmtDate(u.finished)}. `:""}Osnovu si upravíš v <a href="#/argumenty/ur">Argumentech</a>.</p>
   <div class="progress" style="margin:0 0 14px"><i id="urBar" style="width:${pr.all?pr.done/pr.all*100:0}%"></i></div>
   ${steps}
@@ -43,12 +59,12 @@ function view(id){
     <label>Další krok</label><input id="urNext" value="${h(u.next||"")}" placeholder="např. zavolat po kurzu"><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${NEXT.map(([n,d])=>`<button type="button" class="btn small" data-urx="${d}">${n}</button>`).join("")}</div>
     <label>Kdy</label><input type="date" id="urDate" value="${h(u.nextDate||"")}" style="max-width:180px">
     ${canMove?`<label class="toggle" style="margin-top:10px"><input type="checkbox" id="urMove" checked> Posunout do fáze ${h(st[urI].name)} (započítá se do cílů)</label>`:""}
-    <div class="row between" style="margin-top:14px">${p.ur?`<button class="btn ghost" id="urReset">Vymazat a začít znovu</button>`:"<span></span>"}<button class="btn primary" id="urDone">${ic("check")} Dokončit ÚR</button></div>
+    <div class="row between" style="margin-top:14px">${p.ur?`<button class="btn ghost" id="urReset">Vymazat a začít znovu</button>`:"<span></span>"}<button class="btn primary" id="urDone">${ic("check")} ${u.finished?"Uložit změny":"Dokončit ÚR"}</button></div>
     <p class="small muted">Odpovědi a dojem se zapíšou do historie kontaktu, další krok do Dalšího kontaktu.</p></section>`;
 }
 const grow=t=>{ t.style.height="auto"; t.style.height=t.scrollHeight+2+"px"; };
-function bind(id){
-  const p=STORE.person(id); if(!p) return; const v=document.getElementById("view");
+function bind(id, mode){
+  const p=STORE.person(id); if(!p || showSum(p,mode)) return; const v=document.getElementById("view");
   const U=()=>{ if(!p.ur) p.ur={started:D.today(), done:{}, notes:{}, traits:[]}; return p.ur; }, save=()=>STORE.touch(p);
   const bar=()=>{ const x=progress(p); document.getElementById("urBar").style.width=(x.all?x.done/x.all*100:0)+"%"; };
   v.querySelectorAll("[data-urd]").forEach(c=>c.onchange=()=>{ const u=U(); if(c.checked) u.done[c.dataset.urd]=1; else delete u.done[c.dataset.urd]; save(); bar(); });
@@ -59,7 +75,7 @@ function bind(id){
   nx.onchange=dt.onchange=keep;
   v.querySelectorAll("[data-urx]").forEach(b=>b.onclick=()=>{ nx.value=b.textContent; dt.value=D.addDays(D.today(),+b.dataset.urx); keep(); });
   ARG.bindBoxes(v);
-  const rs=document.getElementById("urReset"); if(rs) rs.onclick=()=>{ if(!rs.dataset.sure){ rs.dataset.sure=1; rs.textContent="Opravdu vymazat osnovu?"; return; } delete p.ur; save(); APP.render(); };
+  const rs=document.getElementById("urReset"); if(rs) rs.onclick=()=>{ if(!rs.dataset.sure){ rs.dataset.sure=1; rs.textContent="Opravdu vymazat osnovu?"; return; } delete p.ur; save(); if(mode) location.hash="#/ur/"+p.id; else APP.render(); };
   document.getElementById("urDone").onclick=async()=>{
     keep(); const u=U(), say=t=>SKLON.forP(t,p), qa=Object.entries(u.notes).filter(([k])=>k!=="dojem").map(([k,t])=>`${say(k.split("|").slice(1).join("|"))} ${t}`);
     const txt=["Osnova ÚR",...qa, u.traits.length?"Dojem: "+u.traits.join(", ").toLowerCase()+(u.notes.dojem?". "+u.notes.dojem:""):u.notes.dojem?"Dojem: "+u.notes.dojem:"", u.next?"Další krok: "+u.next:""].filter(Boolean).join(" · ");
@@ -68,10 +84,10 @@ function bind(id){
     u.finished=u.finished||D.today();
     const mv=document.getElementById("urMove"); if(mv && mv.checked) STORE.setStage(p,"nabor",S().pipelines.nabor.stages.find(x=>x.metric==="ur").id);
     save(); if(u.nextDate) await CALLS.savePlan(p,u.nextDate,u.next||"Ozvat se po ÚR"); else APP.toast("ÚR zapsaný do historie");
-    location.hash="#/osoba/"+p.id;
+    if(mode) location.hash="#/ur/"+p.id; else { APP.render(); window.scrollTo(0,0); }
   };
 }
-const button=p=>active(p)? `<a class="btn" href="#/ur/${p.id}">${ic("handshake")} Osnova ÚR${p.ur&&p.ur.finished?" "+ic("check"):""}</a>` : "";
+const button=p=>active(p)||(p.ur&&p.ur.finished)? `<a class="btn" href="#/ur/${p.id}">${ic("handshake")} ${p.ur&&p.ur.finished?"Přehled ÚR "+ic("check"):"Osnova ÚR"}</a>` : "";
 
 /* ---------- úprava šablony: #/argumenty/ur ---------- */
 function tplView(){
