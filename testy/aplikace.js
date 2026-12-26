@@ -22,6 +22,11 @@ async function projdi(b,jmeno,okno){ const [p,E]=await otevri(b,{viewport:okno})
     T(`${jmeno} #/${r}: bez chyby`,!E.length,E.join(" | ")); T(`${jmeno} #/${r}: něco zobrazuje`,s.t>20,s.t); T(`${jmeno} #/${r}: žádné undefined/NaN`,!s.d,s.d); T(`${jmeno} #/${r}: nepřetéká do strany`,s.pres<=1,s.pres+" px");
     if(["","lide","navrh","kalkulacky/hypo","kalkulacky/dps","osoba"].includes(r)) await p.screenshot({path:`${VYSTUP}/${jmeno}-${(r||"prehled").replace("/","-")}.png`}); }
   await p.close(); }
+// Karta každého ukázkového člověka na mobilu, i když má telefon širší písmo
+async function karty(b){ const [p,E]=await otevri(b,{viewport:{width:390,height:844}}); for(const css of ["","*{letter-spacing:.05em!important}"]){ if(css) await p.addStyleTag({content:css});
+    const siroke=await p.evaluate(async()=>{ const o=[]; for(const q of STORE.people()){ location.hash="#/osoba/"+q.id; await new Promise(r=>setTimeout(r,60)); const x=document.documentElement.scrollWidth-innerWidth; if(x>1) o.push(D.fullName(q)+" o "+x+" px"); } return o; });
+    T("karty všech lidí se vejdou na mobil"+(css?" (širší písmo)":""),!siroke.length,siroke.join(", ")); }
+  T("karty všech lidí bez chyby",!E.length,E.join(" | ")); await p.close(); }
 async function vypocty(b){ const [p,E]=await otevri(b,{}); const V=await p.evaluate(()=>{ const o={}, cisty=x=>{ const d=document.createElement("div"); d.innerHTML=String(x).replace(/<(style|script|svg|button)[\s\S]*?<\/\1>/g," ").replace(/<\/(p|div|tr|h\d|li|label|td|th|span)>/g,"$& "); d.querySelectorAll("select").forEach(s=>s.replaceWith("["+(s.selectedOptions[0]||{textContent:""}).textContent+"]")); d.querySelectorAll("input").forEach(i=>i.replaceWith("["+i.getAttribute("value")+"]")); return d.textContent.replace(/\s+/g," ").trim(); };
     for(const k of Object.keys(KALK.calc)) o["kalkulačka "+k]=cisty(KALK.calc[k]());
     o["státní příspěvek DPS podle vkladu"]=[0,300,499,500,1000,1700,3000].map(x=>x+" → "+PLAN.stateDps(x)).join(", ");
@@ -34,5 +39,5 @@ async function vypocty(b){ const [p,E]=await otevri(b,{}); const V=await p.evalu
   if(ULOZ){ fs.writeFileSync(VZOR,JSON.stringify(V,null,1)+"\n"); console.log("Uloženo "+Object.keys(V).length+" výpočtů do testy/vypocty.json"); return; }
   const Z=JSON.parse(fs.readFileSync(VZOR,"utf8")); for(const k of new Set([...Object.keys(Z),...Object.keys(V)])){ const a=Z[k], c=V[k]; let i=0; while(a&&c&&i<a.length&&a[i]===c[i]) i++; T("výsledek se změnil: "+k,a===c, a&&c? `bylo:  …${a.slice(Math.max(0,i-60),i+80)}\n      je:    …${c.slice(Math.max(0,i-60),i+80)}` : a?"chybí":"nový výpočet, spusť npm run vypocty"); } }
 (async()=>{ fs.rmSync(VYSTUP,{recursive:true,force:true}); fs.mkdirSync(VYSTUP,{recursive:true}); await new Promise(r=>srv.listen(0,r)); soubory(); const b=await chromium.launch();
-  await Promise.all([vypocty(b), ...(ULOZ?[]:[projdi(b,"pocitac",{width:1280,height:800}), projdi(b,"mobil",{width:390,height:844})])]);
+  await Promise.all([vypocty(b), ...(ULOZ?[]:[projdi(b,"pocitac",{width:1280,height:800}), projdi(b,"mobil",{width:390,height:844}), karty(b)])]);
   await b.close(); srv.close(); console.log(`Aplikace: ${ok} v pořádku, ${bad} chyb`); process.exit(bad?1:0); })().catch(e=>{ console.log("PÁD "+e.message); process.exit(1); });

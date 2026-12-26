@@ -18,7 +18,11 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Obrazovky a výpočty
+        run: node testy/aplikace.js
+      - name: Správa obsahu
+        if: always()
+        run: node testy/sprava.js
       - name: Snímky obrazovek
         if: always()
         uses: actions/upload-artifact@v4
