@@ -11,18 +11,19 @@ const mil=n=>{ n=num(n); const a=Math.abs(n); return a>=1e6? (Math.round(n/1e4)/
 const yearNow=()=>+D.today().slice(0,4);
 const MONTHS=["leden","únor","březen","duben","květen","červen","červenec","srpen","září","říjen","listopad","prosinec"];
 
-/* ---------- Parametry (ověřit každý leden) ---------- */
-const PENSION={ year:2026, zv:4900, rh1:21546, rh2:195868, band2:26, vychovne:500, source:"ČSSZ, parametry pro rok 2026" };
+/* ---------- Parametry (ověřit každý leden, čísla v js/obsah-vychozi.js) ---------- */
+const PENSION=OBSAH.pension, SRC_PENSION="ČSSZ, parametry pro rok "+PENSION.year;
 // pro důchody přiznané v roce R: podíl 1. pásma a procento za rok pojištění (reforma 2024, § 15 a § 34 zák. 155/1995 Sb.)
 const band1=R=>Math.max(90, 99-Math.max(0,R-2026));
 const pctYear=R=>Math.max(1.45, 1.495-0.005*Math.max(0,R-2026));
-const CARE=[["I. lehká",1300],["II. středně těžká",5400],["III. těžká",14800],["IV. úplná",27000]];
+const CARE=OBSAH.care;
+const stateDps=FIN.stateDps, DPS=OBSAH.par.dps, DIP=OBSAH.par.dip, czk=n=>Math.round(n).toLocaleString("cs-CZ").replace(/\s/g," ")+" Kč";
 
 /* ---------- Druhy produktů ---------- */
 const KINDS={
   zivot:{n:"Životní pojištění", goal:"rizika", why:["Invalidita pojištěná už od 1. stupně","Úvěry splacené i při nejhorším scénáři","Pojištění se upraví při změně v životě (dítě, hypotéka)","Platí 24 hodin denně, doma i v zahraničí"]},
-  dps:{n:"Doplňkové penzijní spoření", goal:"duchod", rate:6, strategy:"dynamická", why:["Stát přidá až 340 Kč měsíčně","Příspěvek zaměstnavatele je bez daně","Vklad nad 1 700 Kč měsíčně snižuje daň","Dynamická strategie dlouhodobě vydělává víc"]},
-  dip:{n:"Dlouhodobý investiční produkt (DIP)", goal:"duchod", rate:8, strategy:"akciové fondy", why:["Každá investovaná koruna snižuje daň (až 48 000 Kč ročně)","Zaměstnavatel může přispívat bez daně","Výnosy se při splnění podmínek nedaní","Nákup rozložený v čase snižuje riziko"]},
+  dps:{n:"Doplňkové penzijní spoření", goal:"duchod", rate:6, strategy:"dynamická", why:[`Stát přidá až ${czk(stateDps(DPS.cap))} měsíčně`,"Příspěvek zaměstnavatele je bez daně",`Vklad nad ${czk(DPS.cap)} měsíčně snižuje daň`,"Dynamická strategie dlouhodobě vydělává víc"]},
+  dip:{n:"Dlouhodobý investiční produkt (DIP)", goal:"duchod", rate:8, strategy:"akciové fondy", why:["Každá investovaná koruna snižuje daň (až "+czk(DIP.limit)+" ročně)","Zaměstnavatel může přispívat bez daně","Výnosy se při splnění podmínek nedaní","Nákup rozložený v čase snižuje riziko"]},
   invest:{n:"Investice", goal:"investice", rate:8, strategy:"akciové fondy", why:["Výnosy po 3 letech nedaníte","Peníze lze kdykoli vybrat","Nákup rozložený v čase snižuje riziko","Investice od 500 Kč měsíčně"]},
   rezerva:{n:"Finanční rezerva", goal:"rezerva", rate:7, strategy:"realitní fond", why:["Peníze dostupné do pár dní","Výnos lepší než na běžném účtu","Stabilní fond s nízkým kolísáním","Po naplnění pokračuje jako dlouhodobá investice"]},
   ss:{n:"Stavební spoření", goal:"bydleni", rate:1, strategy:"garantovaný úrok", why:["Garantovaný úrok a státní podpora","Nárok na úvěr ze stavebního spoření","Bezpečné peníze pro střednědobý cíl","Vklady jsou pojištěné"]},
@@ -77,16 +78,15 @@ const ageOf=x=>num(x.birthYear)? yearNow()-num(x.birthYear) : "";
 const personName=(P,id)=>{ if(id==="rodina") return "rodina"; if(id==="rodice") return "rodiče"; const x=P.people.find(y=>y.id===id); return x? (x.name||"?") : (id||"rodina"); };
 // Stejné vzorce jako Kalkulačky a Excel „Investiční kalkulačka na vše“ (js/fin.js): poplatek placená ÷ (1 + poplatek), vklad na začátku měsíce
 function fvCalc(monthly, lump, years, rate, fee){ return FIN.invest({pay:monthly, lump, years, rate, fee, feeL:fee}).end; }
-const stateDps=own=>{ own=num(own); return own<500? 0 : Math.min(340, Math.round(own*0.2)); };
 function prodCalc(pr, plus){
   const own=num(plus && num(pr.monthlyPlus)? pr.monthlyPlus : pr.monthly), emp=num(pr.employer), st= pr.kind==="dps"? stateDps(own) : 0;
   const fv= num(pr.years)>0 && !["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(pr.kind)? fvCalc(own+emp+st, pr.lump, pr.years, pr.rate, pr.fee) : 0;
   return {own, emp, st, fv, total:own+emp+st};
 }
-// Odpočet ze základu daně (DPS nad 1 700 Kč + DIP), max. 48 000 Kč ročně na osobu, daň 15 %
+// Odpočet ze základu daně (DPS nad hranici příspěvku + DIP), roční strop na osobu
 function taxBack(P, plus){
   let back=0;
-  adults(P).forEach(a=>{ let d=0; P.products.filter(x=>x.who===a.id).forEach(x=>{ const c=prodCalc(x,plus); if(x.kind==="dps") d+=Math.max(0,c.own-1700)*12; if(x.kind==="dip") d+=c.own*12; }); back+=Math.min(48000,d)*0.15; });
+  adults(P).forEach(a=>{ let d=0; P.products.filter(x=>x.who===a.id).forEach(x=>{ const c=prodCalc(x,plus); if(x.kind==="dps") d+=Math.max(0,c.own-DPS.cap)*12; if(x.kind==="dip") d+=c.own*12; }); back+=Math.min(DIP.limit,d)*DIP.tax/100; });
   return Math.round(back);
 }
 // Odhad starobního důchodu v dnešních cenách
@@ -282,7 +282,7 @@ function docHtml(P, ex){
         <div class="b"><div class="n">2 · INFLACE ${String(num(P.inflation)).replace(".",",")} %</div><div class="v">${mil(capInf)} Kč</div><div class="d">v cenách roku ${Rmax}</div></div></div>
       ${dprods.length?`<div class="grid2" style="margin-top:6mm">${card(false,"")}${hasPlus?card(true,"ok"):""}</div>
       ${hasPlus?`<p style="font-size:9pt;margin-top:4mm">Doporučujeme začít rovnou Variantou Plus. Pozdější navyšování se odkládá a každý rok bez spoření se pak dohání draze.</p>`:""}`:""}
-      <p class="note">Státní důchod: orientační výpočet podle zákona o důchodovém pojištění (${PENSION.source}: základní výměra ${nf(PENSION.zv)} Kč, redukční hranice ${nf(PENSION.rh1)} a ${nf(PENSION.rh2)} Kč, ${pens.filter(x=>x.p).map(x=>`${h(x.a.name)} ${x.p.yrs} let pojištění × ${x.p.pct.toLocaleString("cs-CZ",{maximumFractionDigits:3})} %`).join(", ")}), v dnešních cenách. Skutečný důchod závisí na výdělcích za celou kariéru. Modelové zhodnocení: DPS 6 %, akciové fondy 8 % ročně, výnosy nejsou zaručené.</p>`));
+      <p class="note">Státní důchod: orientační výpočet podle zákona o důchodovém pojištění (${SRC_PENSION}: základní výměra ${nf(PENSION.zv)} Kč, redukční hranice ${nf(PENSION.rh1)} a ${nf(PENSION.rh2)} Kč, ${pens.filter(x=>x.p).map(x=>`${h(x.a.name)} ${x.p.yrs} let pojištění × ${x.p.pct.toLocaleString("cs-CZ",{maximumFractionDigits:3})} %`).join(", ")}), v dnešních cenách. Skutečný důchod závisí na výdělcích za celou kariéru. Modelové zhodnocení: DPS 6 %, akciové fondy 8 % ročně, výnosy nejsou zaručené.</p>`));
   }
 
   /* 8 plán v čase */
@@ -321,7 +321,7 @@ function docHtml(P, ex){
         <tr class="sum"><td>Platba měsíčně</td><td class="r" colspan="${Math.max(1,cols.length)}">${kc(life.reduce((s,x)=>s+num(x.monthly),0))}</td></tr></table>`; }
     const other=prods.filter(x=>x.kind!=="zivot");
     if(other.length){
-      const rowsDef=[["Osoba",x=>personName(P,x.who)],["Vlastní vklad",x=>num(x.monthly)?kc(x.monthly)+"/měs.":"–"],["Varianta Plus",x=>num(x.monthlyPlus)?kc(x.monthlyPlus)+"/měs.":""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer):""],["Státní příspěvek",x=>x.kind==="dps"&&stateDps(x.monthly)?kc(stateDps(x.monthly)):""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba",x=>num(x.years)?num(x.years)+" let":""],["Daňový odpočet",x=>x.kind==="dip"?nf(num(x.monthly)*12)+" Kč/rok":x.kind==="dps"&&num(x.monthly)>1700?nf((num(x.monthly)-1700)*12)+" Kč/rok":""]];
+      const rowsDef=[["Osoba",x=>personName(P,x.who)],["Vlastní vklad",x=>num(x.monthly)?kc(x.monthly)+"/měs.":"–"],["Varianta Plus",x=>num(x.monthlyPlus)?kc(x.monthlyPlus)+"/měs.":""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer):""],["Státní příspěvek",x=>x.kind==="dps"&&stateDps(x.monthly)?kc(stateDps(x.monthly)):""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba",x=>num(x.years)?num(x.years)+" let":""],["Daňový odpočet",x=>x.kind==="dip"?nf(num(x.monthly)*12)+" Kč/rok":x.kind==="dps"&&num(x.monthly)>DPS.cap?nf((num(x.monthly)-DPS.cap)*12)+" Kč/rok":""]];
       const extra=[]; other.forEach((x,j)=>String(x.params||"").split("\n").forEach(l=>{ const m=l.split(":"); if(m.length>1&&m[0].trim()){ let r=extra.find(e=>e[0]===m[0].trim()); if(!r){ r=[m[0].trim(),other.map(()=>"")]; extra.push(r); } r[1][j]=m.slice(1).join(":").trim(); } }));
       const used=rowsDef.filter(([,f])=>other.some(x=>f(x)));
       table+=`<table style="font-size:9.2pt;${life.length?"margin-top:4mm":""}"><tr><th></th>${other.map(x=>`<th class="r">${h(x.title||KINDS[x.kind].n.split(" (")[0])}</th>`).join("")}</tr>

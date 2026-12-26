@@ -71,6 +71,7 @@ const store = {
   },
   async persist(){
     if(!key||!this.state) return;
+    if(window.OBSAH && OBSAH.nahled) return; // náhled ze Správy obsahu nesmí nic uložit
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const ct=await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify(this.state)));
     await writeData(JSON.stringify({iv:b64(iv), ct:b64(ct)}));

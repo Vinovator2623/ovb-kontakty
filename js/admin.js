@@ -19,7 +19,7 @@ const stateOf=u=>u.status==="paused"? ["Pozastavený","warn"] : (u.until && u.un
 
 /* ---- GitHub ---- */
 async function gh(path, opt, raw){
-  if(window.PREVIEW) throw new Error("V náhledu se na GitHub nezapisuje");
+  if(window.PREVIEW || (window.OBSAH && OBSAH.nahled)) throw new Error("V náhledu se na GitHub nezapisuje");
   const r=await fetch("https://api.github.com"+path, Object.assign({}, opt, {headers:Object.assign({Authorization:"Bearer "+tok(), Accept: raw? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, (opt&&opt.headers)||{})}));
   if(!r.ok){ let m=""; try{ m=(await r.json()).message||""; }catch(e){} const e=new Error(r.status===401?"Token je neplatný nebo vypršel":r.status===403||r.status===404?"Token nemá přístup k repozitáři (Contents: Read and write)":("GitHub "+r.status+" "+m)); e.status=r.status; throw e; }
   return raw? r.arrayBuffer() : r.json();
@@ -78,6 +78,8 @@ async function publish(note){
   mu.sort((a,b)=>a.t.localeCompare(b.t));
   const admins=[]; for(const u of users.filter(u=>u.admin)) admins.push({t:u.t, w:hx(await C().enc(C().unb64(u.kek),Ka))});
   const meta={v:2, rev:(m.rev||0)+1, salt, iter, check:hx(await C().enc(Kc, te.encode("OVBK-TEAM"))), users:mu, admins, updated:new Date().toISOString().slice(0,10)};
+  // klíč historie ze Správy obsahu mohl přibýt až po otevření téhle obrazovky, nesmí se ztratit
+  if(!boot && !adm.verKey){ try{ const cur=JSON.parse(new TextDecoder().decode(await C().dec(await C().aes(TEAM.admKey()), await getRaw("docs/enc/admin.bin")))); if(cur.verKey) adm.verKey=cur.verKey; }catch(e){} }
   const save=Object.assign({}, adm); delete save.boot;
   files.push({path:"docs/enc/content.bin", data:await C().enc(Kc, te.encode(JSON.stringify(plain)))});
   files.push({path:"docs/enc/admin.bin", data:await C().enc(Ka, te.encode(JSON.stringify(save)))});
@@ -179,6 +181,6 @@ function bind(){
 }
 // Odkaz v Nastavení: správce; před zapnutím osobních kódů ho vidí každý (bez GitHub tokenu vedoucího se ale nic uložit nedá)
 function settingsLink(){ if(!(TEAM.isAdmin() || window.PREVIEW || !TEAM.personal())) return "";
-  return `<a class="btn" href="#/admin" style="display:flex;justify-content:center;gap:8px;margin:10px 0">${ic("users")} Správa týmu</a>`; }
+  return `<a class="btn" href="#/admin" style="display:flex;justify-content:center;gap:8px;margin:10px 0">${ic("users")} Správa týmu</a>${TEAM.isAdmin() && !window.PREVIEW? `<a class="btn" href="sprava/" target="_blank" rel="noopener" style="display:flex;justify-content:center;gap:8px;margin:10px 0">${ic("pencil")} Správa obsahu</a>` : ""}`; }
 window.ADMIN={view, bind, settingsLink, _publish:publish, _load:load, _state:()=>adm, newCode};
 })();

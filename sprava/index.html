@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Správa obsahu – OVB Hub</title>
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="sprava.css">
+  <script>try{ if(localStorage.getItem("ovbk.theme")==="dark") document.documentElement.dataset.theme="dark"; }catch(e){}</script>
+</head>
+<body>
+  <header class="top"><img src="../icons/icon-192.png" alt=""><b>Správa obsahu</b><span id="stav" class="stav"></span><a href="../" class="zpet">Do aplikace</a></header>
+  <div id="app"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <!-- Stránka nepotřebuje kód aplikace, jen výchozí obsah. Funguje tak i ve chvíli, kdy je aplikace rozbitá. -->
+  <script src="../js/obsah-vychozi.js"></script>
+  <script src="../js/obsah.js"></script>
+  <script src="repo.js"></script>
+  <script src="sprava.js"></script>
+</body>
+</html>
