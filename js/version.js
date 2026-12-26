@@ -1,6 +1,11 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.19", date:"2026-12-26", items:[
+    "Naplánovat hovor: ve Volání i na kartě kontaktu vybereš komu, proč a kdy. Důvod napíšeš sám, nebo ťukneš na hotový.",
+    "Volání → Naplánované ukazuje všechny termíny s důvodem ve skupinách Dnes a po termínu, Příštích 7 dní a Později.",
+    "Po zapsání hovoru se vyřízený termín sám odškrtne. Když člověk nezvedá a nedáš nové datum, zůstane v seznamu.",
+    "Jména se v oslovení správně skloňují a vzory zpráv, analýza i finanční plán se přizpůsobí muži nebo ženě podle kontaktu."]},
   {v:"3.18", date:"2026-12-23", items:[
     "Import kontaktů z Excelu (.xlsx) i CSV: Nastavení → Import a záloha → Nahrát kontakty z tabulky. Nezáleží na tom, jak je tabulka uspořádaná, aplikace sloupce sama odhadne a ty je zkontroluješ.",
     "Před uložením uvidíš, kdo je nový a kdo se sloučí s kontaktem, který už máš. Kde si aplikace není jistá, rozhodneš ty. Celý import jde hned po nahrání vrátit zpět.",
