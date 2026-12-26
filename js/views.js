@@ -252,7 +252,7 @@ function osoba(id){
     <div class="grow"><h1 style="margin:0">${h(D.fullName(p))}</h1><div class="row" style="gap:4px;margin-top:4px">${chips(p)}</div></div>
     <button class="btn" data-act="edit">${ic("pencil")} Upravit</button></div>
   <div class="row" style="margin-bottom:12px">
-    ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">${ic("phone")} Zavolat</a><a class="btn" href="#" data-msg="sms">${ic("message")} SMS / WhatsApp</a>`:""}
+    ${tel?`<a class="btn primary" href="tel:${h(tel)}" data-call="${p.id}">${ic("phone")} Zavolat</a><button class="btn" data-plan="${p.id}">${ic("calendar")} Naplánovat hovor</button><a class="btn" href="#" data-msg="sms">${ic("message")} SMS / WhatsApp</a>`:""}
     ${p.email&&D.fieldOn("email")?`<a class="btn" href="#" data-msg="email">${ic("mail")} E-mail</a>`:""}
     <a class="btn" href="#/analyza/${p.id}">${ic("clipboard")} Analýza${p.analyza?" "+ic("check"):""}</a>
     <a class="btn" href="#/plan/${p.id}">${ic("chart")} Finanční plán</a>
@@ -273,7 +273,7 @@ function personOverview(p){
   </dl>${p.notes&&D.fieldOn("notes")?`<h3>Poznámky</h3><div style="white-space:pre-wrap">${h(p.notes)}</div>`:""}</section>
   <section class="card"><h2>Další kontakt</h2>
     <label>Datum</label><input type="date" id="ncDate" value="${h(p.nextContact)}">
-    <label>Co udělat</label><input id="ncNote" value="${h(p.nextContactNote)}" placeholder="např. zavolat kvůli doporučení">
+    <label>Co udělat a proč</label><input id="ncNote" value="${h(p.nextContactNote)}" placeholder="např. zavolat kvůli doporučení">${CALLS.reasonChips()}
     <div class="row" style="margin-top:10px"><button class="btn primary" data-act="ncSave">Uložit${GT.configured()?" + Google Tasks":""}</button>
     ${p.nextContact?`<button class="btn" data-act="ncDone">${ic("check")} Hotovo</button>`:""}</div>
     <div class="row small muted" style="margin-top:6px">${[["Zítra",1],["Za 3 dny",3],["Za týden",7],["Za 14 dní",14],["Za měsíc",30]].map(([n,d])=>`<button class="btn small" data-nc="${d}">${n}</button>`).join("")}</div>
@@ -360,12 +360,9 @@ function osobaBind(id){
   act("edit",()=>APP.personForm(p));
   EXTRA.bindPerson(p);
   document.querySelectorAll("[data-nc]").forEach(b=>b.onclick=()=>{ $("#ncDate").value=D.addDays(D.today(),+b.dataset.nc); });
+  const ncN=$("#ncNote"); if(ncN) CALLS.bindReasons(ncN.closest(".card"), ncN);
   act("ncSave", async()=>{
-    p.nextContact=$("#ncDate").value; p.nextContactNote=$("#ncNote").value; STORE.touch(p);
-    if(GT.configured() && p.nextContact){
-      try{ p.nextTaskId=await GT.upsert(p.nextTaskId, `${p.nextContactNote||"Kontaktovat"}: ${D.fullName(p)}`, `Tel: ${p.phone||"-"}`, p.nextContact); STORE.touch(p); APP.toast("Uloženo i do Google Tasks"); }
-      catch(e){ APP.toast("Uloženo, ale Google Tasks selhal: "+e.message); }
-    } else APP.toast("Uloženo");
+    await CALLS.savePlan(p, $("#ncDate").value, $("#ncNote").value.trim());
     APP.render();
   });
   act("ncDone", async()=>{

@@ -105,9 +105,10 @@ function navod(){
     ${F("osoba","Karta člověka: zavolat, WhatsApp, SMS, údaje a další kontakt")}`)}
   ${S("volani","Volání (call time)",`<ol>
     <li>V menu otevři <b>Volání</b>. Nahoře vidíš dnešní hovory, kolik se dovolalo, domluvené schůzky a minuty na telefonu.</li>
-    <li>Vyber seznam: <b>Naplánované</b> (komu máš dnes nebo dřív zavolat), <b>Neoslovení</b> (lidé ve fázi Kontakt nebo Osloven znovu) nebo <b>Všichni</b>.</li>
+    <li>Vyber seznam: <b>Naplánované</b> (dnes a po termínu, příštích 7 dní, později), <b>Neoslovení</b> (lidé ve fázi Kontakt nebo Osloven znovu) nebo <b>Všichni</b>.</li>
+    <li>Hovor si připravíš přes <b>${ic("calendar")} Naplánovat hovor</b>: vyber <b>komu</b>, <b>proč</b> a <b>kdy</b>. Stejné tlačítko je u každého člověka v seznamu i na jeho kartě a termín uvidíš i na Přehledu.</li>
     <li>Klikni na <b>${ic("phone")} Zavolat</b>. Otevře se telefon. Až hovor skončíš a vrátíš se do aplikace, sám se otevře <b>Záznam hovoru</b>.</li>
-    <li>Vyber, jak to dopadlo, napiš, co jste řešili, a buď zaškrtni <b>Domluvená schůzka</b> (datum, čas, typ, místo), nebo nastav další kontakt. Rovnou můžeš posunout fázi.</li>
+    <li>Vyber, jak to dopadlo, napiš, co jste řešili, a buď zaškrtni <b>Domluvená schůzka</b> (datum, čas, typ, místo), nebo nastav další kontakt a důvod. Vyřízený termín se sám odškrtne; když nezvedá a nové datum nedáš, zůstane. Rovnou můžeš posunout fázi.</li>
     <li>Termín se zapíše do Google Tasks a hovor do karty kontaktu (záložka <b>Hovory</b>) i do Historie.</li>
     <li>Kliknutím na hovor v historii otevřeš <b>náhled</b> se vším, co jsi zapsal. Tlačítkem <b>Upravit</b> ho opravíš.</li></ol>
     <p class="small muted">Aplikace nevidí do telefonu, konec hovoru pozná podle návratu do aplikace. Délka je proto odhad, můžeš ji opravit. Na počítači se zápis sám neotevře, použij tlačítko „Zapsat hovor“ v liště nahoře.</p>`)}
