@@ -657,3 +657,15 @@ input.nvtxtn{width:100%;padding:9px 11px;border:1px solid #b9c6d4;border-radius:
 @media(max-width:600px){.imcol{grid-template-columns:1fr;gap:6px}.imar{display:none}.imit{grid-template-columns:minmax(0,1fr) 122px}.imsteps span{flex-direction:column;align-items:flex-start;gap:4px}}
 @media (prefers-color-scheme: dark){ [data-theme="auto"] .imwarn{background:#3a2e17;border-color:#6b5426;color:#f3dfb4} [data-theme="auto"] .imq{color:#f0c27b} }
 #view:has(.impage)~.fab{display:none} /* tlačítko + by na mobilu zakrývalo výběry */
+
+/* Důvody ke sjednání (kalkulačky, finanční plán) */
+.wysec{margin-top:14px}
+.wybox+.wybox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.wyr{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.wyr input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:10px}
+.wyr textarea{flex:1;min-width:0;resize:none;overflow:hidden;min-height:40px;line-height:1.4}
+.wyr .btn{flex:none;margin-top:4px;padding-left:8px;padding-right:8px}
+.wyadd{display:flex;gap:8px;margin-top:10px}
+.wyadd input{flex:1;min-width:0}
+.wyplan .toggle{display:flex;margin:4px 0}
+.wymine{margin:4px 0;flex-wrap:nowrap}

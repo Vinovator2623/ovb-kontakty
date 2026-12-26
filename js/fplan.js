@@ -306,6 +306,14 @@ function docHtml(P, ex){
       <p class="note">Modelové zhodnocení podle produktu (DPS 6 %, akciové fondy 8 %, realitní fond 7 %, konzervativní fond 4 % ročně), výnosy nejsou zaručené.${t.free>0?` Hotovostní rezervu na účtu si odkládáte ze zbývajících ${kc(t.free)}.`:""}</p>`));
   }
 
+  /* důvody u produktů, které nemají stránku partnera */
+  const ticks=l=>l.map(w=>`<div class="tick"><svg><use href="#i-check"/></svg><span>${h(w)}</span></div>`).join("");
+  const whyGroups=ps=>{ const m=new Map(); ps.forEach(x=>{ const l=WHY.texts(x); if(!l.length) return; const k=x.kind+"|"+l.join("|"), g=m.get(k); if(!g) m.set(k,{n:KINDS[x.kind].n.split(" (")[0], x, l}); }); return [...m.values()]; };
+  const shown=partnersOf(P), rest=whyGroups(P.products.filter(x=>!shown.includes(x.partner||(x.partnerName?"x:"+x.partnerName:""))));
+  for(let i=0;i<rest.length;i+=4) pages.push(page("leaf", head("Proč to řešit","Důvody, proč navržené kroky do vašeho plánu patří.","target")+`
+      <div class="grid2">${rest.slice(i,i+4).map(g=>{ const G=GOALS[g.x.goal]||GOALS.jine; return `<div class="card line" style="--c:var(--${G.c});--cs:var(--${G.c}s)"><div class="row" style="margin-bottom:1mm"><svg style="width:10mm;height:10mm;flex:none"><use href="#i-${G.ic}"/></svg><h3 style="margin:0">${h(g.x.title||g.n)}</h3></div>${ticks(g.l)}</div>`; }).join("")}</div>
+      ${rest.some(g=>["dps","dip","invest","rezerva"].includes(g.x.kind))?`<p class="note">Hodnota investic kolísá a výnosy nejsou zaručené. Daňové výhody a státní příspěvky platí při splnění zákonných podmínek.</p>`:""}`));
+
   /* partneři */
   partnersOf(P).forEach((k,i)=>{
     const info=partnerInfo(k); if(!info) return;
@@ -329,12 +337,12 @@ function docHtml(P, ex){
         ${extra.map(([n,vals])=>`<tr><td>${h(n)}</td>${vals.map(v=>`<td class="r">${h(v||"–")}</td>`).join("")}</tr>`).join("")}
         ${other.some(x=>prodCalc(x).fv)?`<tr class="sum"><td>Model na konci</td>${other.map(x=>{ const v=prodCalc(x).fv; return `<td class="r">${v?mil(v)+" Kč ("+(yearNow()+Math.round(num(x.years)))+")":"–"}</td>`; }).join("")}</tr>`:`<tr class="sum"><td>Platba</td>${other.map(x=>`<td class="r">${num(x.monthly)?kc(x.monthly)+"/měs.":"–"}</td>`).join("")}</tr>`}</table>`;
     }
-    const why=[...new Set(prods.flatMap(x=>(String(x.why||"").trim()? String(x.why).split("\n").map(s=>s.trim()).filter(Boolean) : KINDS[x.kind].why)))].slice(0,5);
+    const why=whyGroups(prods);
     const q=qrSvg(e.spayd);
     pages.push(page(c, `<div class="head"><span class="num">PARTNER</span><h2 style="max-width:100mm">${h(title)}</h2><p>${h(sub? "Pro: "+sub : info.n)}</p></div>
       <div class="partner-logo">${info.logo?`<img src="${IMG}${info.logo}" alt="${h(info.n)}">`:`<div style="font-weight:800;font-size:15pt;color:var(--navy);padding:2mm 1mm">${h(info.n)}</div>`}</div>
       ${table||`<p class="note">Parametry doplníme po schůzce.</p>`}
-      <div class="grid2" style="margin-top:6mm"><div>${why.length?`<h3 style="margin-top:0">Proč právě tohle</h3>${why.map(w=>`<div class="tick"><svg><use href="#i-check"/></svg>${h(w)}</div>`).join("")}`:""}</div>
+      <div class="grid2" style="margin-top:6mm"><div>${why.length?`<h3 style="margin-top:0">Proč právě tohle</h3>${why.map(g=>`${why.length>1?`<div class="lab" style="margin-top:2mm">${h(g.n)}</div>`:""}${ticks(g.l)}`).join("")}`:""}</div>
         <div>${info.about.length?`<h3 style="margin-top:0">O společnosti</h3>${info.about.map(a=>`<div class="tick" style="font-size:9pt"><span class="dot" style="margin-top:1.3mm;flex:none"></span>${h(a)}</div>`).join("")}`:""}
         ${q?`<div class="row" style="margin-top:4mm"><div class="qr real">${q}</div><div style="font-size:8.3pt"><b>QR platba</b><br>${num(e.amt)?kc(e.amt):""}${e.vs?"<br>VS "+h(e.vs):""}</div></div>`:""}
         <div class="card line" style="margin-top:3mm"><div class="lab">${prods.length>1?"Čísla smluv":"Číslo smlouvy"}</div>${e.contract?`<div class="cn">${h(e.contract)}</div>`:`<div style="margin-top:3mm;border-bottom:.3mm solid var(--muted)"></div>`}</div></div></div>
@@ -414,7 +422,7 @@ function editor(p,P){
       ${["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(x.kind)?"":`${F(`products.${i}.lump`,"Jednorázově (Kč)",x.lump)}${F(`products.${i}.years`,"Doba (let)",x.years)}${F(`products.${i}.rate`,"Výnos (% ročně)",x.rate)}${x.kind==="dps"?"":F(`products.${i}.fee`,"Vstupní poplatek (%)",x.fee)}${F(`products.${i}.strategy`,"Strategie",x.strategy,{txt:1})}`}
       ${F(`products.${i}.wish`,"Splněné přání (text na šipce)",x.wish,{txt:1,ph:"např. nová koupelna a kuchyň"})}
       ${F(`products.${i}.params`,"Další parametry na stránku partnera (řádek: Název: hodnota)",x.params,{ta:3,wide:1,ph:"Povinné ručení: 100 / 100 mil. Kč"})}
-      ${F(`products.${i}.why`,"Proč právě tohle (každý bod na řádek, prázdné = výchozí)",x.why,{ta:3,wide:1,ph:KINDS[x.kind].why.join("\n")})}</div>
+      ${WHY.planBox(x,i)}</div>
       <div class="row between small" style="margin-top:6px"><span class="muted" data-pres="${i}"></span><span>${DEL("products",i)}</span></div></div>`).join("")}
     <div class="row" style="flex-wrap:wrap;gap:6px">${Object.entries(KINDS).map(([k,v])=>`<button class="btn small" data-ladd="products|${k}">+ ${v.n.split(" (")[0]}</button>`).join("")}</div>
     <h3>Stránky partnerů v plánu</h3><div class="row" style="flex-wrap:wrap;gap:6px">${partnersOf(Object.assign({},P,{hiddenPartners:[]})).map(k=>`<label class="toggle" style="margin:0 10px 0 0"><input type="checkbox" data-hidep="${h(k)}" ${(P.hiddenPartners||[]).includes(k)?"":"checked"}> ${h((partnerInfo(k)||{n:k}).n)}</label>`).join("")||`<span class="small muted">Vyber partnera u produktu a stránka se přidá sama.</span>`}</div>
@@ -481,8 +489,9 @@ function bind(){
     e.addEventListener(ev,()=>{ let v=e.value; const path=e.dataset.pf;
       if(/^products\.\d+\.partner$/.test(path)){ const x=P.products[+path.split(".")[1]]; if(v==="x"){ x.partner=""; x._other=true; x.partnerName=x.partnerName||""; } else { x.partner=v; x.partnerName=""; delete x._other; } save(); rerender(); return; }
       setPath(P,path,v);
-      if(/^products\.\d+\.kind$/.test(path)){ const x=P.products[+path.split(".")[1]], K=KINDS[v]; x.goal=K.goal; if(K.rate!=null) x.rate=K.rate; x.strategy=K.strategy||""; }
+      if(/^products\.\d+\.kind$/.test(path)){ const x=P.products[+path.split(".")[1]], K=KINDS[v]; x.goal=K.goal; if(K.rate!=null) x.rate=K.rate; x.strategy=K.strategy||""; WHY.kindChanged(x); }
       save(); info(); if(e.tagName==="SELECT"||/^people\.\d+\.name$/.test(path)&&ev==="change") rerender(); }); });
+  WHY.bindPlan(document,P,()=>{ save(); rerender(); });
   document.querySelectorAll('[data-pf$=".name"]').forEach(e=>{ if(/^people\./.test(e.dataset.pf)) e.addEventListener("change",rerender); });
   document.querySelectorAll("[data-pfc]").forEach(e=>e.onchange=()=>{ P[e.dataset.pfc]=e.checked; save(); });
   document.querySelectorAll("[data-ladd]").forEach(b=>b.onclick=()=>{ const [list,arg]=b.dataset.ladd.split("|");

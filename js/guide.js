@@ -68,11 +68,13 @@ function navod(){
     <li><b>${ic("note")} Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
   ${S("navrh","Podklady k návrhu",`<ul>
     <li>V menu <b>Podklady k návrhu</b> (na mobilu Více) zaškrtneš produkty a ukážou se jen otázky, které pro návrh potřebuješ zjistit.</li>
+    <li>Společný základ se zkrátí podle výběru: třeba u auta, cestovního pojištění, nemovitosti nebo odpovědnosti se na příjem a rodinu neptá. Celý ho ukážeš přes <b>Zobrazit celý společný základ</b>. Co je skryté, do PDF ani textu nejde.</li>
     <li><b>Nic se neukládá.</b> Údaje drží jen otevřená stránka, po zavření aplikace nebo <b>Vymazat</b> zmizí. Ven je dostaneš přes <b>PDF</b> (barevné nebo jednoduché) nebo <b>Kopírovat</b>.</li>
     <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li>
     <li><b>Prázdné otázky</b>: vybereš oblasti a stáhneš prázdný formulář k tisku, nebo si otázky zkopíruješ jako text do e-mailu či WhatsAppu. Vlastní šablony zprávy si uložíš tlačítkem <b>Uložit jako šablonu</b>, místo <b>{otázky}</b> se doplní otázky.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
+    <li>Pod výpočtem jsou <b>Důvody do PDF pro klienta</b>. Zaškrtnuté se vytisknou. Text přepíšeš v řádku, důvod odebereš křížkem a vlastní přidáš dole. Seznam platí i pro finanční plán.</li>
     <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>
     <li><b>Otazník</b> u pojmu ukáže krátké vysvětlení.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
@@ -89,6 +91,7 @@ function navod(){
     <li>U partnera <b>${ic("pencil")} Upravit popis</b> změní informace o společnosti a přidá tvoje poznámky (jen u tebe).</li></ul>`)}
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
+    <li>U každého produktu vybereš <b>důvody pro klienta</b> a můžeš přidat i takové, které platí jen v tomto plánu.</li>
     <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
     <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V sekci Produkty ji můžeš skrýt nebo přidat jiného partnera.</li>

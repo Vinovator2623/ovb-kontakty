@@ -362,20 +362,28 @@ function printDoc(id){
     .kchart{width:100%;height:auto;margin-top:5mm;color:var(--muted);display:block} .kchart text{font-family:Inter,sans-serif}
     .klegend{font-size:8pt;color:var(--muted)} .klegend span{margin-right:5mm} .klegend i{display:inline-block;width:6mm;margin-right:1.5mm;vertical-align:middle}
     .small{font-size:8pt} .muted{color:var(--muted)} p.small{margin-top:3mm}
+    .kwhy{margin-top:5mm;break-inside:avoid} .kwhy.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .kwhy h3{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:0 0 1mm;font-weight:600} .kwhy .tick{font-size:9.2pt;padding:1.7mm 0} .kwhy.solo{margin-top:0} .kwhy.solo .tick{font-size:11pt;padding:2.6mm 0} .kwhy.solo h3{font-size:16pt;margin-bottom:2mm}
     .head svg.ill{background:#fff;border-radius:50%;padding:4mm;width:42mm;height:42mm}
     .page.flow{height:auto;min-height:297mm;overflow:visible;padding-top:14mm;padding-bottom:26mm}
     .flow summary{list-style:none;font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:2mm 0 3mm} .flow summary::-webkit-details-marker{display:none}
     .flow table{font-size:8.5pt} .flow table.num td:not(:first-child),.flow table.num th:not(:first-child){text-align:right} .flow tr{break-inside:avoid}`;
   const head=`<div class="head"><span class="num">${h(M[2].toUpperCase())}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p><svg class="ill" viewBox="0 0 64 64"><use href="#i-${M[1]}"/></svg></div>`;
   const disc=`<p class="note">Výsledky jsou orientační a nenahrazují výpočet instituce ani smluvní dokumentaci. Výnosy nejsou zaručené. Parametry státních dávek platí pro rok ${PAR.year}.</p>`;
-  let out=`<section class="page" style="${st}">${head}<div class="pin">${b.innerHTML}${disc}</div>${foot()}</section>`;
+  let out=`<section class="page" style="${st}">${head}<div class="pin">${b.innerHTML}${window.WHY?WHY.kalkPrint(id):""}${disc}</div>${foot()}</section>`;
   if(det.length) out+=`<section class="page flow" style="${st}"><div class="pin">${det.map(d=>d.outerHTML).join("")}</div>${foot()}</section>`;
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${h(c[1])}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>${css}</style></head><body>${FPTPL.icons}${out}</body></html>`;
 }
-function fitPages(doc){ const mm=doc.defaultView.innerWidth? 96/25.4 : 3.78;
-  doc.querySelectorAll(".page:not(.flow) .pin").forEach(pin=>{ const pgEl=pin.closest(".page"), avail=pgEl.clientHeight-pin.offsetTop-26*mm, hh=pin.scrollHeight; if(hh>avail) pin.style.zoom=Math.max(.55, avail/hh).toFixed(3); }); }
+// Když by se první strana kvůli důvodům moc zmenšila, přesunou se na další stranu
+function moveWhy(doc, mm){ const w=doc.querySelector(".page:not(.flow) .pin>.kwhy"); if(!w) return;
+  const pin=w.parentNode, pg=pin.closest(".page"), avail=pg.clientHeight-pin.offsetTop-26*mm; if(pin.scrollHeight<=avail/.88) return;
+  const flow=doc.querySelector(".page.flow .pin");
+  if(flow){ flow.prepend(w); return; }
+  const n=pg.cloneNode(false), box=doc.createElement("div"), foot=pg.querySelector(".foot").cloneNode(true); n.classList.add("flow"); box.className="pin"; w.classList.add("solo"); box.append(w); foot.querySelector(".pg").textContent="2"; n.append(box,foot); pg.after(n); }
+function fitPages(doc){ const mm=doc.defaultView.innerWidth? 96/25.4 : 3.78; moveWhy(doc,mm);
+  doc.querySelectorAll(".page:not(.flow) .pin").forEach(pin=>{ const pgEl=pin.closest(".page"), avail=pgEl.clientHeight-pin.offsetTop-26*mm, hh=pin.scrollHeight; if(hh<=avail) return; let z=Math.max(.55, avail/hh); pin.style.zoom=z.toFixed(3);
+    const lim=()=>pgEl.querySelector(".foot").getBoundingClientRect().top-2*mm; for(let i=0;i<4 && z>.55 && pin.getBoundingClientRect().bottom>lim();i++){ z=Math.max(.55,z*.985); pin.style.zoom=z.toFixed(3); } }); }
 function pdf(id){
   const html=printDoc(id); if(!html) return;
   let f=document.getElementById("kPrintFrame"); if(f) f.remove();
@@ -417,12 +425,14 @@ function view(id){
     <div class="card ksheet"><div class="khead"><div class="kht"><span class="kn">${h(M[2])}</span><h2>${h(c[1])}</h2><p>${h(M[3])}</p>
       <button class="btn" id="kPdf" title="Uložit výpočet jako PDF ve stylu finančního plánu">${ic("download")} PDF pro klienta</button></div>${ill(M[1])}</div>
     <div class="kin">${id.startsWith("hypo")?`<div class="tabs ksubtabs">${HSUB.map(([k,n])=>`<button data-kc="${k}" class="${k===id?"on":""}">${n}</button>`).join("")}</div>`:""}<div id="kBody">${C[id]()}</div></div></div>
+    ${window.WHY?WHY.kalkCard(id):""}
     <p class="small muted" style="margin-top:10px">Výsledky jsou orientační a nenahrazují výpočet instituce. Parametry dávek platí pro rok ${PAR.year}. PDF uložíš v okně tisku volbou Uložit jako PDF.</p></div>`;
 }
 function bind(id){
   id=id && C[id]? id : kOrder()[0]; bindOrder(id);
   document.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{ location.hash="#/kalkulacky/"+b.dataset.kc; });
   document.getElementById("kPdf").onclick=()=>pdf(id);
+  if(window.WHY) document.querySelectorAll(".wysec").forEach(e=>WHY.bind(e));
   const openState=()=>[...document.querySelectorAll("#kBody details")].map(d=>d.open);
   const wire=()=>document.querySelectorAll("#kBody [data-k]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{
     vals[e.dataset.k]=e.value; try{ localStorage.setItem(LS,JSON.stringify(vals)); }catch(x){}
@@ -432,5 +442,5 @@ function bind(id){
   if(window.KTIPS) KTIPS.apply(id);
   wire();
 }
-window.KALK={view, bind, fv, retireAge, PAR, calc:C, pdf, printDoc};
+window.KALK={view, bind, fv, retireAge, PAR, calc:C, pdf, printDoc, fitPages};
 })();
