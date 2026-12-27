@@ -112,6 +112,7 @@ async function viaGoogle(fin, draw){
 }
 
 async function loadContent(){ const r=await fetch(BASE+"content.bin?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw new Error("content "+r.status); content=JSON.parse(new TextDecoder().decode(await dec(key, await r.arrayBuffer())));
+  if(window.OBSAH && OBSAH.nahled && OBSAH.nahled.tym) Object.assign(content, OBSAH.nahled.tym); // náhled námitek a dokumentů ze Správy obsahu
   fkey=content.fk? await aes(unb64(content.fk)) : key; return content; }
 const TEAM={
   // Zavolá done(), až je přístup odemčený (hned, pokud už kód na zařízení je)

@@ -63,5 +63,7 @@ function loanRun(B, ratePct, pay, extra){
 function loanBalance(P, ratePct, years, k){ P=num(P); const r=num(ratePct)/100/12, n=Math.round(num(years)*12), pay=n<=0?0: r? P*r/(1-Math.pow(1+r,-n)) : P/n; let B=P, it=0;
   for(let i=0;i<Math.min(k,n);i++){ const x=B*r; it+=x; B-=pay-x; } return {pay, balance:Math.max(0,B), interest:it}; }
 const annuity=(P, ratePct, months)=>{ const r=num(ratePct)/100/12; return months<=0? 0 : r? num(P)*r/(1-Math.pow(1+r,-months)) : num(P)/months; };
-window.FIN={num, per, prate, fvDue, pmt, invest, effRate, payout, needPay, loan, loanRun, loanBalance, annuity};
+// Státní příspěvek na penzijko podle současných pravidel (čísla v OBSAH.par.dps)
+const stateDps=own=>{ const Q=OBSAH.par.dps; own=num(own); return own<Q.min? 0 : Math.round(Math.min(own,Q.cap)*Q.pct/100); };
+window.FIN={stateDps, num, per, prate, fvDue, pmt, invest, effRate, payout, needPay, loan, loanRun, loanBalance, annuity};
 })();

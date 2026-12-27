@@ -41,31 +41,11 @@ function view(cat){
 /* ---------- Partneři ---------- */
 const ALIAS={kb:["kb ","komercni"],burinka:["burinka","stavebni sporitelna"],cs:["ceska sporitelna"],mpss:["modra pyramida","mpss"],generali:["generali"],unicredit:["unicredit"],raiffeisen:["raiffeisen"]};
 // Doplňující údaje o partnerech (typ, skupina, web). Upravit si je může každý sám v detailu partnera.
-const PINFO={
-  allianz:{typ:"Pojišťovna a penzijní společnost", skup:"Allianz SE (Německo)", web:"https://www.allianz.cz"},
-  amundi:{typ:"Investiční společnost", skup:"Crédit Agricole (Francie)", web:"https://www.amundi.cz"},
-  conseq:{typ:"Investiční a penzijní společnost", skup:"Conseq Finance (Česko)", web:"https://www.conseq.cz"},
-  direct:{typ:"Pojišťovna", skup:"Direct Group (Česko)", web:"https://www.direct.cz"},
-  generali:{typ:"Pojišťovna", skup:"Generali Group (Itálie)", web:"https://www.generaliceska.cz"},
-  kb:{typ:"Banka a pojišťovna", skup:"Société Générale (Francie)", web:"https://www.kb.cz"},
-  kooperativa:{typ:"Pojišťovna", skup:"Vienna Insurance Group (Rakousko)", web:"https://www.koop.cz"},
-  mbank:{typ:"Banka", skup:"mBank (Polsko)", web:"https://www.mbank.cz"},
-  metlife:{typ:"Životní pojišťovna", skup:"MetLife (USA)", web:"https://www.metlife.cz"},
-  mpss:{typ:"Stavební spořitelna", skup:"Komerční banka / Société Générale", web:"https://www.modrapyramida.cz"},
-  nn:{typ:"Životní pojišťovna a penzijní společnost", skup:"NN Group (Nizozemsko)", web:"https://www.nn.cz"},
-  raiffeisen:{typ:"Banka a stavební spořitelna", skup:"Raiffeisen Bank International (Rakousko)", web:"https://www.rb.cz"},
-  burinka:{typ:"Stavební spořitelna", skup:"Česká spořitelna / Erste Group", web:"https://www.burinka.cz"},
-  unicredit:{typ:"Banka", skup:"UniCredit (Itálie)", web:"https://www.unicreditbank.cz"},
-  uniqa:{typ:"Pojišťovna", skup:"UNIQA Insurance Group (Rakousko)", web:"https://www.uniqa.cz"},
-  youplus:{typ:"Životní pojišťovna", skup:"Lichtenštejnsko", web:""},
-  cs:{typ:"Banka a penzijní společnost", skup:"Erste Group (Rakousko)", web:"https://www.csas.cz"},
-  cpp:{typ:"Pojišťovna", skup:"Vienna Insurance Group (Rakousko)", web:"https://www.cpp.cz"},
-  csob:{typ:"Banka, pojišťovna, stavební spořitelna", skup:"KBC Group (Belgie)", web:"https://www.csob.cz"}
-};
+const PINFO=OBSAH.partners;
 const partners=()=>Object.entries((window.FPTPL&&FPTPL.partners)||{}).sort((a,b)=>a[1].n.localeCompare(b[1].n,"cs"));
 // údaje partnera včetně vlastních úprav
 function pdata(key){
-  const p=(FPTPL.partners||{})[key]; if(!p) return null;
+  const p=(FPTPL.partners||{})[key]; if(!p) return null; // jméno, logo a popis
   const e=(S().partnerEdit||{})[key]||{}, i=PINFO[key]||{};
   return {n:p.n, logo:p.logo, about:e.about||p.about||[], typ:e.typ??i.typ??"", skup:e.skup??i.skup??"", web:e.web??i.web??"", note:e.note||"", edited:!!(S().partnerEdit||{})[key]};
 }

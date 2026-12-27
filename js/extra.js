@@ -113,21 +113,15 @@ function bindToday(){
 }
 
 /* ---------- Šablony zpráv ---------- */
-const DEFAULT_TPL=[
-  {id:"doporuceni", name:"Prosba o doporučení", ch:"sms", subject:"", body:"Ahoj {jmeno}, ještě jednou díky za důvěru. Jsi s tím, co jsme nastavili, spokojený? Pokud ano, napadá tě někdo z rodiny nebo kamarádů, komu bych mohl taky pomoct? Stačí mi jméno a číslo, ozvu se sám a v klidu. {moje_jmeno}"},
-  {id:"fixace", name:"Konec fixace hypotéky", ch:"sms", subject:"", body:"Ahoj {jmeno}, blíží se konec fixace tvé hypotéky. Banka ti pošle nabídku, ale často není nejlepší. Rád ti porovnám nabídky a ohlídám, ať zbytečně nepřeplácíš. Kdy by se ti hodilo to probrat? {moje_jmeno}"},
-  {id:"pozvanka", name:"Pozvánka na analýzu", ch:"sms", subject:"", body:"Ahoj {jmeno}, tady {moje_jmeno}. Jak jsme se bavili, rád bych ti ukázal, jak si nastavit finance, aby ti na konci měsíce zbylo víc. Zabere to asi hodinu a je to nezávazné. Hodilo by se ti to tento nebo příští týden?"},
-  {id:"pripominka", name:"Připomenutí schůzky", ch:"sms", subject:"", body:"Ahoj {jmeno}, jen připomínám naši schůzku. Kdyby se něco změnilo, dej mi prosím vědět. Těším se! {moje_jmeno}"},
-  {id:"narozeniny", name:"Přání k narozeninám", ch:"sms", subject:"", body:"Ahoj {jmeno}, všechno nejlepší k narozeninám! Hlavně zdraví, radost a ať se ti daří. {moje_jmeno}"},
-  {id:"svatek", name:"Přání k svátku", ch:"sms", subject:"", body:"Ahoj {jmeno}, přeju ti krásný svátek! {moje_jmeno}"},
-  {id:"dekuji", name:"Poděkování za doporučení", ch:"sms", subject:"", body:"Ahoj {jmeno}, moc děkuju za doporučení, vážím si toho. Dám ti vědět, jak to dopadlo. {moje_jmeno}"},
-  {id:"shrnuti", name:"Shrnutí po schůzce", ch:"email", subject:"Shrnutí naší schůzky", body:"Dobrý den, {jmeno},\n\nděkuji za dnešní schůzku. Posílám krátké shrnutí:\n\n• Co jsme probrali: \n• Na čem jsme se domluvili: \n• Další krok: \n\nKdybyste měl jakýkoli dotaz, klidně se ozvěte.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
-  {id:"servis", name:"Roční servisní schůzka", ch:"email", subject:"Roční kontrola Vašich financí", body:"Dobrý den, {jmeno},\n\nje to zhruba rok od našeho posledního setkání, a proto bych Vám rád nabídl krátkou kontrolu Vašich smluv a financí. Za rok se často změní příjmy, bydlení nebo rodina a smlouvy je dobré tomu přizpůsobit.\n\nHodil by se Vám termín v příštích dvou týdnech?\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"},
-  {id:"vyroci", name:"Výročí smlouvy", ch:"email", subject:"Blíží se výročí Vaší smlouvy", body:"Dobrý den, {jmeno},\n\nblíží se výročí Vaší smlouvy. Je to dobrá příležitost zkontrolovat, jestli Vám stále vyhovuje a jestli neexistuje lepší varianta.\n\nMůžeme se na to krátce podívat? Stačí odpovědět na tento e-mail nebo mi zavolat.\n\nS pozdravem\n{moje_jmeno}\n{muj_telefon}\n{muj_email}"}
-];
+const DEFAULT_TPL=OBSAH.templates;
 function templates(){ const s=S(); if(!Array.isArray(s.templates)) s.templates=JSON.parse(JSON.stringify(DEFAULT_TPL));
   // nové výchozí šablony doplnit jednou (smazanou už znovu nepřidávat)
   s.tplAdded=s.tplAdded||[]; ["doporuceni","fixace"].forEach(id=>{ if(s.tplAdded.includes(id)) return; s.tplAdded.push(id); if(!s.templates.some(t=>t.id===id)) s.templates.push(JSON.parse(JSON.stringify(DEFAULT_TPL.find(t=>t.id===id)))); });
+  // Výchozí text, který si poradce neupravil, převezme novou podobu ze Správy obsahu (t.zaklad = z jakého textu šablona vznikla)
+  const sig=t=>JSON.stringify([t.name,t.ch,t.subject||"",t.body]);
+  s.templates.forEach(t=>{ const o=OBSAH.vychozi.templates.find(x=>x.id===t.id), n=DEFAULT_TPL.find(x=>x.id===t.id); if(!n) return;
+    if(sig(t)===sig(n)){ t.zaklad=sig(n); return; }
+    if(t.zaklad===sig(t) || (!t.zaklad && o && sig(t)===sig(o))){ Object.assign(t,{name:n.name, ch:n.ch, subject:n.subject, body:n.body}); t.zaklad=sig(n); } });
   return s.templates; }
 const fill=(txt,p)=>SKLON.fill(txt,p);
 function compose(p, ch, tplId){

@@ -16,7 +16,7 @@ function setStatus(s){ SYNC.status=s; statusListeners.forEach(f=>f(s)); }
 
 /* ---------- Přihlášení Google (Google Identity Services) ---------- */
 const G = {
-  configured(){ return !!C.googleClientId; },
+  configured(){ return !!C.googleClientId && !(window.OBSAH && OBSAH.nahled); },
   init(){
     if(!this.configured() || (window.google&&google.accounts)) return;
     const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true;

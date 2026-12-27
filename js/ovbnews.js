@@ -26,7 +26,7 @@ async function decrypt(blob){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function load(){
-  if(window.PREVIEW) return window.OVBN_SAMPLE||{items:[]};
+  if(window.OVBN_SAMPLE) return OVBN_SAMPLE;
   const blob=await fetch("data/ovb-news.enc.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   if(!blob || !blob.ct) return {items:[]};
   try{ return await decrypt(blob); }catch(e){ throw new Error(e.message==="nokey"? "nokey" : "badkey"); }

@@ -1,31 +1,13 @@
 /* Kalkulačky: investice, cíl, důchodová mezera, DPS a DIP, důchod, invalidita, nemocenská, nezaměstnanost, hypotéka.
    Spořicí vzorce jsou v js/fin.js (stejné jako Excel „Investiční kalkulačka na vše“ a Finanční plán).
-   Parametry státních dávek jsou v PAR a aktualizují se každý leden. Výsledky jsou orientační. */
+   Parametry státních dávek jsou v PAR a aktualizují se každý leden (js/obsah-vychozi.js). Výsledky jsou orientační. */
 (function(){
 const h=D.esc, num=FIN.num;
 const nf=n=>Math.round(n).toLocaleString("cs-CZ").replace(/ /g," ");
 const kc=n=>nf(n)+" Kč";
 const pc=n=>(Math.round(n*100)/100).toLocaleString("cs-CZ")+" %";
 const short=n=>{ const a=Math.abs(n); return a>=1e6? (Math.round(n/1e5)/10).toLocaleString("cs-CZ")+" mil." : a>=1e3? Math.round(n/1e3).toLocaleString("cs-CZ")+" tis." : nf(n); };
-const PAR={ year:2026,
-  // nemocenské: redukční hranice denního VZ (sdělení MPSV 397/2025 Sb.), sazby ČSSZ
-  nem:{rh:[1633,2449,4897], pct:[60,66,72]},
-  // náhrada mzdy: hodinové redukční hranice 2026
-  nm:{rh:[285.78,428.58,856.98], hoursMonth:40*52/12},
-  // podpora v nezaměstnanosti od 1. 1. 2026 (MPSV): max 38 537 Kč, 80/50/40 %
-  unemp:{max:38537, tiers:{a:[80,80,50,50,40], b:[80,80,80,50,50,50,40,40], c:[80,80,80,50,50,50,40,40,40,40,40]}},
-  inv:{pct:{1:0.5,2:0.75,3:1.5}},
-  dip:{limit:48000, tax:15},
-  // předčasný důchod (§ 31, § 36 z. 155/1995 Sb.): max 3 roky dříve, 40 let pojištění, krácení 1,5 % VZ (0,75 % při 45 letech) za každých započatých 90 dní
-  early:{maxM:36, minY:40, halfY:45, pct:1.5, half:0.75},
-  // předdůchod z DPS: max 5 let dříve, min. 2 roky výplaty, min. splátka 30 % průměrné mzdy (2026 orientačně 14 452 Kč), min. 5 let spoření
-  pre:{maxY:5, minY:2, min:14452},
-  // bonita: závazný strop LTV 80 % (do 36 let na vlastní bydlení 90 %), DTI/DSTI závazně vypnuté (ČNB 25. 11. 2026).
-  // Doporučení ČNB (Věstník 17/2025): zvýšená obezřetnost nad DTI 8 a DSTI 40 % (i se sazbou +2 p. b.), splatnost zpravidla do 30 let, investiční úvěr LTV 70 % a DTI 7.
-  bon:{ltv:80, ltvY:90, young:36, dti:8, dsti:40, stress:2, maxY:30, inv:{ltv:70, dti:7}},
-  // životní minimum (MPSV, stav 10/2026), Kč/měs.
-  zm:{single:5500, first:5000, next:3750, kids:[2480,3050,3490]}
-};
+const PAR=OBSAH.par; // čísla jsou v js/obsah-vychozi.js, úpravy ze Správy obsahu v data/obsah.js
 const CALCS=[
   ["invest","Investice",ic("trending")],["cil","Kolik spořit na cíl",ic("target")],["renta","Důchodová mezera",ic("armchair")],["dps","DPS a DIP",ic("landmark")],
   ["duchod","Státní důchod",ic("wallet")],["predcasny","Předčasný důchod",ic("forward")],["predduchod","Předdůchod",ic("sunset")],["invalid","Invalidní důchod",ic("accessibility")],["nemoc","Nemocenská",ic("thermometer")],["nezam","Nezaměstnanost",ic("briefcase")],["pojist","Porovnání pojistek",ic("shield")],
@@ -103,10 +85,10 @@ function yearTable(rows, cols, o){
 const SAVE_SER=[{k:"v",n:"hodnota",c:"var(--accent)",fill:1,w:3},{k:"paid",n:"vloženo",c:"var(--navy2)",fill:1,dash:1}];
 const SAVE_COLS=[["paid","Vloženo celkem"],["gain","Výnos",r=>r.v-r.paid],["v","Hodnota"]];
 
-const stateDps=own=>own<500? 0 : Math.min(340, Math.round(Math.min(own,1700)/5));
+const stateDps=FIN.stateDps, dpsMax=()=>FIN.stateDps(PAR.dps.cap);
 // Novela „Lepší penzijko“ (sněmovní tisk 285, Sněmovna 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027):
 // do 30. narozenin 40 % z vkladu (strop vkladu 1 700 Kč → max. 680 Kč), do 18 let nárok už od 100 Kč, od 30 let beze změny.
-const stateDpsNew=(own,age)=>{ const young=age!=null && age<30, minV=age!=null && age<18? 100 : 500; return own<minV? 0 : Math.round(Math.min(own,1700)*(young?0.4:0.2)); };
+const stateDpsNew=(own,age)=>{ const Q=PAR.dps, young=age!=null && age<Q.youngAge, minV=age!=null && age<18? Q.kidMin : Q.min; return own<minV? 0 : Math.round(Math.min(own,Q.cap)*(young?Q.youngPct:Q.pct)/100); };
 // důchodový věk podle reformy 2024 (orientačně): ročník do 1965 → 65, pak +1 měsíc za ročník, od 1989 → 67
 function retireAge(by){ by=num(by); if(by<=1965) return {y:65,m:0}; const add=Math.min(24, by-1965); return {y:65+Math.floor(add/12), m:add%12}; }
 function redDaily(d){ const [a,b,c]=PAR.nem.rh; return Math.min(d,a)*0.9 + Math.max(0,Math.min(d,b)-a)*0.6 + Math.max(0,Math.min(d,c)-b)*0.3; }
@@ -134,7 +116,7 @@ const C={
         w? [`Měsíční výběr po ${nf(w)} let`,kc(wd)+" / měs.",1] : null])}
       ${chart(x.rows, SAVE_SER, num(o.pause)? {mark:Math.ceil(yrs), markLabel:"konec vkladů"} : null)}
       ${yearTable(x.rows, SAVE_COLS)}
-      ${note("Vklad na začátku každého období, investuje se částka po odečtení poplatku. Modelové výnosy: akciové fondy 8 %, realitní fond 7 %, DPS dynamická 6 %, konzervativní 4 % ročně."+(dip?" DIP: odpočet max. 48 000 Kč ročně, společný limit s DPS a životním pojištěním, daň 15 %. Vrácená daň se nepřičítá k investici, je to peníz navíc.":""))}`; },
+      ${note("Vklad na začátku každého období, investuje se částka po odečtení poplatku. Modelové výnosy: akciové fondy 8 %, realitní fond 7 %, DPS dynamická 6 %, konzervativní 4 % ročně."+(dip?" DIP: odpočet max. "+kc(PAR.dip.limit)+" ročně, společný limit s DPS a životním pojištěním, daň "+PAR.dip.tax+" %. Vrácená daň se nepřičítá k investici, je to peníz navíc.":""))}`; },
   cil(){ const t=num(V("c_t",2000000)), y=num(V("c_y",30)), r=num(V("c_r",6)), have=num(V("c_h",0));
     const haveF=have*Math.pow(1+r/100,y), need=Math.max(0,t-haveF), m=FIN.needPay(need,y,r), x=FIN.invest({pay:m, years:y, rate:r, have});
     const ages=[10,20,30,40].map(yy=>[yy, FIN.needPay(t,yy,r)]);
@@ -158,22 +140,22 @@ const C={
     const hv=A? V("d_h",0) : 0, hd=B? V("d_hd",0) : 0, pause=V("d_p",0), rP=V("d_rp","");
     const law=V("d_law","nove"), ageS=V("d_a",""), age=ageS===""? null : num(ageS), nw=law==="nove";
     // státní příspěvek: podle novely se mění v 18 a ve 30 letech (počítá se po celých letech)
-    const dedA=Math.min(PAR.dip.limit, Math.max(0,oAll-1700)*12), dedB=Math.min(PAR.dip.limit-dedA, dipAll*12), ded=(A?dedA:0)+(B?dedB:0), tax=ded*PAR.dip.tax/100, taxT=tax*y;
-    const ph=[]; if(nw && age!=null){ let t=0; for(const lim of [18,30,999]){ const len=Math.max(0, Math.min(y, lim-age)-t); if(len>0){ ph.push({len, st:stateDpsNew(o, age+t)}); t+=len; } } }
+    const dedA=Math.min(PAR.dip.limit, Math.max(0,oAll-PAR.dps.cap)*12), dedB=Math.min(PAR.dip.limit-dedA, dipAll*12), ded=(A?dedA:0)+(B?dedB:0), tax=ded*PAR.dip.tax/100, taxT=tax*y;
+    const ph=[]; if(nw && age!=null){ let t=0; for(const lim of [18,PAR.dps.youngAge,999]){ const len=Math.max(0, Math.min(y, lim-age)-t); if(len>0){ ph.push({len, st:stateDpsNew(o, age+t)}); t+=len; } } }
     else ph.push({len:y, st: nw? stateDpsNew(o,null) : stateDps(o)});
     for(let i=ph.length-1;i>0;i--) if(ph[i].st===ph[i-1].st){ ph[i-1].len+=ph[i].len; ph.splice(i,1); }
     let a=null, base=0, off=0;
     ph.forEach((f,i)=>{ const last=i===ph.length-1, x=FIN.invest({pay:o+e+f.st, years:f.len, rate:r, have: a? a.endSave : hv, pause: last? pause : 0, rateP:rP});
       const rows=a? x.rows.slice(1).map(z=>({y:z.y+off, pause:z.pause, paid:z.paid-a.endSave+base, v:z.v})) : x.rows;
       a={endSave:x.endSave, end:x.end, rows:(a? a.rows:[]).concat(rows)}; base=a.rows.filter(z=>!z.pause).slice(-1)[0].paid; off+=f.len; });
-    const stT=ph.reduce((t,f)=>t+f.st*12*f.len,0), st1=ph[0].st, stYoung=ph.some(f=>f.st>340);
-    let acc=0; const stTiles=ph.map((f,i)=>{ const from=age!=null? age+acc : null; acc+=f.len; return [ph.length>1? (i===0? `Státní příspěvek do ${age+acc} let` : `Státní příspěvek od ${from} let`) : "Státní příspěvek", kc(f.st)+" / měs.", f.st>340]; });
+    const stT=ph.reduce((t,f)=>t+f.st*12*f.len,0), st1=ph[0].st, stYoung=ph.some(f=>f.st>dpsMax());
+    let acc=0; const stTiles=ph.map((f,i)=>{ const from=age!=null? age+acc : null; acc+=f.len; return [ph.length>1? (i===0? `Státní příspěvek do ${age+acc} let` : `Státní příspěvek od ${from} let`) : "Státní příspěvek", kc(f.st)+" / měs.", f.st>dpsMax()]; });
     const b=FIN.invest({pay:dip, years:y, rate:rd, fee:fd, have:hd, pause, rateP:rP});
     const rows=a.rows.map((x,i)=>({y:x.y, pause:x.pause, paid:x.paid+((b.rows[i]||b.rows[b.rows.length-1])||{}).paid, v:x.v+((b.rows[i]||b.rows[b.rows.length-1])||{}).v}));
     const pyS=V("d_w",""), py=Math.max(0,num(pyS)), prt=num(V("d_rw",0)), ann=v=>FIN.payout(v,py,prt), rA=py?ann(a.end):0, rB=py?ann(b.end):0; // renta: naspořené se vyplatí za zadaný počet let
     const own=(o+dip)*12*y, emp=e*12*y, had=num(hv)+num(hd), endAll=a.end+b.end, gain=endAll-own-emp-stT-had;
-    return `${A?`${sub("Penzijko (DPS)")}<div class="grid g3">${inp("d_o","Vlastní vklad (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_r","Výnos (% ročně)",6)}${inp("d_a","Věk při začátku spoření","",{ph:"např. 25"})}${inp("d_law","Pravidla státního příspěvku","nove",{sel:[["nove","Lepší penzijko (návrh, od 4/2027)"],["dnes","Současná (2026)"]]})}${inp("d_h","Už naspořeno (Kč)",0)}</div>
-      ${nw && age==null?`<p class="small konly" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do 30 let.</p>`:""}`:""}
+    return `${A?`${sub("Penzijko (DPS)")}<div class="grid g3">${inp("d_o","Vlastní vklad (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_r","Výnos (% ročně)",6)}${inp("d_a","Věk při začátku spoření","",{ph:"např. 25"})}${inp("d_law","Pravidla státního příspěvku","nove",{sel:[["nove","Lepší penzijko (návrh, od 4/2027)"],["dnes","Současná ("+PAR.year+")"]]})}${inp("d_h","Už naspořeno (Kč)",0)}</div>
+      ${nw && age==null?`<p class="small konly" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do ${PAR.dps.youngAge} let.</p>`:""}`:""}
       ${B?`${sub("DIP")}<div class="grid g3">${inp("d_dip","Vlastní vklad (Kč/měs.)",0)}${inp("d_rd","Výnos (% ročně)",8)}${inp("d_df","Vstupní poplatek (%)",0)}${inp("d_hd","Už naspořeno (Kč)",0)}</div>`:""}
       ${sub("Doba spoření")}<div class="grid g3">${inp("d_y","Doba vkladů (let)",30)}${inp("d_p","Pak období bez vkladů (let)",0)}${inp("d_rp","Výnos bez vkladů (%)","",{ph:"stejný"})}</div>
       ${sub("Renta z naspořeného (nepovinné)")}<div class="grid g3">${inp("d_w","Vyplácet po dobu (let)","",{ph:"např. 20"})}${inp("d_rw","Výnos při výplatě (% ročně)",0)}</div>
@@ -190,7 +172,7 @@ const C={
       ])}
       ${chart(rows, SAVE_SER, num(pause)? {mark:Math.ceil(y), markLabel:"konec vkladů"} : null)}
       ${yearTable(rows, [["paid",A?"Vloženo vč. státu a zaměstn.":"Vloženo"],["gain","Výnos",r=>r.v-r.paid],["v",only? only.toUpperCase() : "DPS + DIP"]])}
-      ${note((!A? "" : nw? "Lepší penzijko (novela schválená Sněmovnou 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027): do 30. narozenin státní příspěvek 40 % z vkladu, nejvýše z 1 700 Kč (max. 680 Kč měsíčně). Do 18 let nárok už od vkladu 100 Kč, jinak od 500 Kč. Od 30 let beze změny: 20 %, max. 340 Kč. Kalkulačka počítá vyšší příspěvek po celých letech do 30. Novela dále ruší poplatek za zhodnocení a poplatek za správu omezuje na 0,5 % ročně. Do 36 let půjde po 10 letech spoření jednou vybrat až třetinu vlastních vkladů a jejich výnosu." : "Současná pravidla: státní příspěvek 20 % z vkladu od 500 Kč, max. 340 Kč (při vkladu 1 700 Kč).")+" Vklad na začátku měsíce. Odpočet: "+(only==="dip"?"vklad do DIP":only==="dps"?"vklad nad 1 700 Kč měsíčně":"vklad DPS nad 1 700 Kč měsíčně + DIP")+", dohromady za všechny produkty na stáří max. 48 000 Kč ročně, daň 15 %."+(only==="dip"&&dedB<dipAll*12?" Část limitu už využívá penzijko, proto se tady odpočet počítá jen ze zbytku.":"")+" Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění)."+(py?` Renta: naspořená částka rozdělená na ${nf(py*12)} stejných měsíčních výplat, při výplatě počítám výnos ${pr(prt)} % ročně, před zdaněním a v budoucích cenách.${A&&py<10?" U renty z DPS kratší než 10 let se z výnosů platí daň 15 %.":""}`:""))}`; },
+      ${note((!A? "" : nw? `Lepší penzijko (novela schválená Sněmovnou 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027): do ${PAR.dps.youngAge}. narozenin státní příspěvek ${PAR.dps.youngPct} % z vkladu, nejvýše z ${kc(PAR.dps.cap)} (max. ${kc(PAR.dps.cap*PAR.dps.youngPct/100)} měsíčně). Do 18 let nárok už od vkladu ${kc(PAR.dps.kidMin)}, jinak od ${kc(PAR.dps.min)}. Od ${PAR.dps.youngAge} let beze změny: ${PAR.dps.pct} %, max. ${kc(dpsMax())}. Kalkulačka počítá vyšší příspěvek po celých letech do ${PAR.dps.youngAge}. Novela dále ruší poplatek za zhodnocení a poplatek za správu omezuje na 0,5 % ročně. Do 36 let půjde po 10 letech spoření jednou vybrat až třetinu vlastních vkladů a jejich výnosu.` : `Současná pravidla: státní příspěvek ${PAR.dps.pct} % z vkladu od ${kc(PAR.dps.min)}, max. ${kc(dpsMax())} (při vkladu ${kc(PAR.dps.cap)}).`)+" Vklad na začátku měsíce. Odpočet: "+(only==="dip"?"vklad do DIP":only==="dps"?`vklad nad ${kc(PAR.dps.cap)} měsíčně`:`vklad DPS nad ${kc(PAR.dps.cap)} měsíčně + DIP`)+", dohromady za všechny produkty na stáří max. "+kc(PAR.dip.limit)+" ročně, daň "+PAR.dip.tax+" %."+(only==="dip"&&dedB<dipAll*12?" Část limitu už využívá penzijko, proto se tady odpočet počítá jen ze zbytku.":"")+" Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění)."+(py?` Renta: naspořená částka rozdělená na ${nf(py*12)} stejných měsíčních výplat, při výplatě počítám výnos ${pr(prt)} % ročně, před zdaněním a v budoucích cenách.${A&&py<10?" U renty z DPS kratší než 10 let se z výnosů platí daň 15 %.":""}`:""))}`; },
   duchod(){ const by=num(V("p_b",1990)), g=num(V("p_g",45000)), yrs=V("p_y",""), kids=num(V("p_k",0));
     const ra=retireAge(by), auto=Math.max(0,ra.y-20), p=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs, kids});
     const empty=!num(yrs);
@@ -226,7 +208,7 @@ const C={
       ${note(`Pravidla ${PAR.year}: výplata nejdřív 5 let před důchodovým věkem, nejméně 2 roky, měsíční splátka aspoň 30 % průměrné mzdy (orientačně ${kc(PAR.pre.min)}), smlouva aspoň 5 let (u novějších smluv možná 10 let, ověř u penzijní společnosti). Jen z DPS, transformovaný fond je potřeba převést. Výplata se počítá jako rovnoměrné čerpání s výnosem ${pr(rp)} %. Orientační odhad.`)}`; },
   invalid(){ const age=num(V("v_a",35)), g=num(V("v_g",45000)), yrs=num(V("v_y",13)), deg=num(V("v_d",3)), by=new Date().getFullYear()-age;
     const ra=retireAge(by), dop=Math.max(0, ra.y+ra.m/12-age), total=yrs+dop;
-    const vz=Math.min(g,PLAN.PENSION.rh1)*0.99 + Math.max(0,Math.min(g,PLAN.PENSION.rh2)-PLAN.PENSION.rh1)*0.26;
+    const vz=Math.min(g,PLAN.PENSION.rh1)*0.99 + Math.max(0,Math.min(g,PLAN.PENSION.rh2)-PLAN.PENSION.rh1)*PLAN.PENSION.band2/100;
     const pv=vz*PAR.inv.pct[deg]/100*total, tot=PLAN.PENSION.zv+pv;
     return `<div class="grid g3">${inp("v_a","Věk dnes",35)}${inp("v_g","Průměrná hrubá mzda (Kč/měs.)",45000)}${inp("v_y","Odpracované roky (pojištění)",13)}${inp("v_d","Stupeň invalidity","3",{sel:[[1,"I. stupeň"],[2,"II. stupeň"],[3,"III. stupeň"]]})}</div>
       ${res([["Započtená doba",nf(total)+" let"],["Základní výměra",kc(PLAN.PENSION.zv)],["Procentní výměra",kc(pv)],["Odhad invalidního důchodu",kc(tot),1],["Proti hrubé mzdě",Math.round(tot/g*100)+" %"]])}
@@ -238,9 +220,9 @@ const C={
     return `<div class="grid g3">${inp("n_g","Hrubá mzda (Kč/měs.)",45000)}${inp("n_n","Čistý příjem (Kč/měs.)",35000)}</div>
       <table class="t" style="margin-top:10px"><tr><th>Období</th><th>Dávka</th><th>Za měsíc</th></tr>
       <tr><td>1.–14. den (náhrada mzdy od zaměstnavatele)</td><td>${kc(nmh)}/hod.</td><td rowspan="2">${kc(m1)}<br><span class="small" style="color:var(--danger)">chybí ${kc(gap1)}</span></td></tr>
-      <tr><td>15.–30. den (nemocenské 60 %)</td><td>${kc(nd[0])}/den</td></tr>
-      <tr><td>31.–60. den (66 %)</td><td>${kc(nd[1])}/den</td><td>${kc(m2)} <span class="small" style="color:var(--danger)">chybí ${kc(Math.max(0,net-m2))}</span></td></tr>
-      <tr><td>od 61. dne (72 %)</td><td>${kc(nd[2])}/den</td><td>${kc(m3)} <span class="small" style="color:var(--danger)">chybí ${kc(Math.max(0,net-m3))}</span></td></tr></table>
+      <tr><td>15.–30. den (nemocenské ${PAR.nem.pct[0]} %)</td><td>${kc(nd[0])}/den</td></tr>
+      <tr><td>31.–60. den (${PAR.nem.pct[1]} %)</td><td>${kc(nd[1])}/den</td><td>${kc(m2)} <span class="small" style="color:var(--danger)">chybí ${kc(Math.max(0,net-m2))}</span></td></tr>
+      <tr><td>od 61. dne (${PAR.nem.pct[2]} %)</td><td>${kc(nd[2])}/den</td><td>${kc(m3)} <span class="small" style="color:var(--danger)">chybí ${kc(Math.max(0,net-m3))}</span></td></tr></table>
       ${res([["Doporučené denní odškodné z pojištění",kc(Math.max(0,net-m2)/30)+" / den",1]])}
       ${note(`Parametry ${PAR.year}: redukční hranice denního základu ${PAR.nem.rh.map(nf).join(" / ")} Kč (90 / 60 / 30 %), náhrada mzdy 60 % redukovaného hodinového výdělku (hranice ${PAR.nm.rh.map(x=>String(x).replace(".",",")).join(" / ")} Kč). Náhrada za 10 pracovních dní po 8 hodinách, výdělek z ${nf(PAR.nm.hoursMonth)} hodin měsíčně. OSVČ náhradu mzdy nedostávají a nemocenské jen při dobrovolném pojištění.`)}`; },
   nezam(){ const net=num(V("u_n",35000)), age=num(V("u_a",30));
@@ -248,7 +230,7 @@ const C={
     return `<div class="grid g3">${inp("u_n","Průměrný čistý příjem (Kč/měs.)",35000)}${inp("u_a","Věk",30)}</div>
       <table class="t" style="margin-top:10px"><tr><th>Měsíc</th><th>%</th><th>Podpora</th><th>Chybí do příjmu</th></tr>${ms.map((m,i)=>`<tr><td>${i+1}.</td><td>${t[i]} %</td><td>${kc(m)}</td><td style="color:var(--danger)">${kc(Math.max(0,net-m))}</td></tr>`).join("")}</table>
       ${res([["Podpora celkem",kc(sum),1],["Délka",t.length+" měsíců"]])}
-      ${note(`Od 1. 1. 2026: 80 % čistého výdělku v prvních měsících, pak 50 % a 40 %. Maximum ${kc(PAR.unemp.max)} měsíčně. Do 52 let 5 měsíců, 52–57 let 8 měsíců, nad 57 let 11 měsíců. Podmínka: aspoň 12 měsíců pojištění za poslední 2 roky. Zdroj: MPSV.`)}`; },
+      ${note(`Pravidla ${PAR.year}: 80 % čistého výdělku v prvních měsících, pak 50 % a 40 %. Maximum ${kc(PAR.unemp.max)} měsíčně. Do 52 let 5 měsíců, 52–57 let 8 měsíců, nad 57 let 11 měsíců. Podmínka: aspoň 12 měsíců pojištění za poslední 2 roky. Zdroj: MPSV.`)}`; },
   hypo(){ const P=num(V("h_p",4000000)), r=num(V("h_r",4.9)), y=num(V("h_y",30)), x=num(V("h_x",0));
     const L=FIN.loan(P,r,y), L2=x? FIN.loan(P,r+x,y) : null, first=L.rows[0]||{interest:0,principal:0};
     const half=L.rows.find(z=>z.balance<=P/2);
@@ -287,14 +269,14 @@ const C={
       ${tr("<b>DTI</b> · dluhy k ročnímu příjmu",one(dti)+"×",lDti+"×",ok.dti)}
       ${tr("<b>DSTI</b> · splátky k příjmu",one(dsti)+" %",B.dsti+" %",ok.dsti)}
       ${tr(`<b>DSTI při úroku ${one(rS)} %</b>`,one(dstiS)+" %",B.dsti+" %",ok.dstiS)}
-      ${tr("<b>Splatnost</b>",nf(y)+" let","30 let",ok.y)}</table>
+      ${tr("<b>Splatnost</b>",nf(y)+" let",B.maxY+" let",ok.y)}</table>
       ${kgroups([
         ["Rozpočet při úroku "+one(r)+" %",[["Čistý příjem",kc(I)],["Výdaje domácnosti","− "+kc(ex)],s?["Ostatní splátky","− "+kc(s)]:null,["Splátka hypotéky","− "+kc(pay)],["Zbude měsíčně",kc(left),"sum"+(left<0?" neg":"")]]],
         ["Zátěžový test: úrok "+one(rS)+" %",[["Čistý příjem",kc(I)],["Výdaje domácnosti","− "+kc(ex)],s?["Ostatní splátky","− "+kc(s)]:null,["Splátka hypotéky","− "+kc(payS)],["Zbude měsíčně",kc(leftS),"sum"+(leftS<0?" neg":"")]]]
       ])}
       ${note(`Nejvyšší úvěr omezuje <b>${caps[0][0]}</b>. `+(e<zm? `Zadané výdaje jsou pod životním minimem domácnosti, počítám proto s ním (${kc(zm)}).` : `Životní minimum domácnosti je ${kc(zm)}, počítám s vyššími zadanými výdaji.`)+(age>0 && age+y>67? ` Na konci splácení bude žadateli ${nf(age+y)} let. Splatnost nemá přesáhnout dobu, kdy bude mít příjem z práce, banka ji může zkrátit.`:"")+(d>0&&!s?" Máš zadané dluhy, ale žádné splátky, doplň je.":s>0&&!d?" Máš zadané splátky, ale žádné dluhy, doplň je kvůli DTI.":""))}
-      ${note(inv? "Investiční úvěr (pronájem, třetí a další nemovitost): ČNB od 1. 4. 2026 doporučuje LTV nejvýš 70 % a DTI nejvýš 7. Závazný strop LTV je 80 %." : "Závazný je jen strop LTV: 80 %, při věku do 36 let a vlastním bydlení 90 %. Banka smí strop překročit u 5 % objemu nových úvěrů.")}
-      ${note("DTI a DSTI teď závazné nejsou. ČNB ale bankám doporučuje být velmi obezřetné nad DTI 8 a nad DSTI 40 %, a to i při úroku o 2 p. b. vyšším. Zákon 257/2016 Sb. bance ukládá posoudit, jestli klient zvládne splácet. Do ostatních dluhů patří i nevyčerpané úvěry, banky obvykle počítají i limity karet a kontokorentů. Příjem z podnikání, provizí a pronájmu si každá banka upravuje podle sebe. Pravidla ČNB ke dni 25. 11. 2026.")}`; },
+      ${note(inv? `Investiční úvěr (pronájem, třetí a další nemovitost): ČNB od 1. 4. 2026 doporučuje LTV nejvýš ${B.inv.ltv} % a DTI nejvýš ${B.inv.dti}. Závazný strop LTV je ${B.ltv} %.` : `Závazný je jen strop LTV: ${B.ltv} %, při věku do ${B.young} let a vlastním bydlení ${B.ltvY} %. Banka smí strop překročit u 5 % objemu nových úvěrů.`)}
+      ${note(`DTI a DSTI teď závazné nejsou. ČNB ale bankám doporučuje být velmi obezřetné nad DTI ${B.dti} a nad DSTI ${B.dsti} %, a to i při úroku o ${B.stress} p. b. vyšším. Zákon 257/2016 Sb. bance ukládá posoudit, jestli klient zvládne splácet. Do ostatních dluhů patří i nevyčerpané úvěry, banky obvykle počítají i limity karet a kontokorentů. Příjem z podnikání, provizí a pronájmu si každá banka upravuje podle sebe. Pravidla ČNB ke dni ${B.date}.`)}`; },
   // Rozjetá hypotéka: kolik zbývá, kdy splatím, refixace, mimořádná splátka
   hypo2(){ const P=num(V("h2_p",4000000)), r=num(V("h2_r",4.9)), y=num(V("h2_y",30)), done=num(V("h2_d",10)), bal=V("h2_b",""), r2s=V("h2_r2",""), E=num(V("h2_e",0)), mode=V("h2_m","doba");
     const k=Math.round(done*12), n=Math.round(y*12), left=Math.max(0,n-k), S=FIN.loanBalance(P,r,y,k), B=num(bal)||S.balance, r2=r2s===""? r : num(r2s);

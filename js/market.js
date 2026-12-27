@@ -78,40 +78,9 @@ function newsHtml(N){
 /* ---------- Náměty k oslovení ---------- */
 const P=n=>p=>(p.products||[]).some(x=>D.prodActive(x) && String(x.type||"").startsWith(n));
 const isClient=p=>(p.products||[]).some(D.prodActive);
-const IDEAS=[
-  {id:"odpocty", from:"11-15", to:"12-31", title:"Konec roku: daňové odpočty",
-    why:"Platby na penzijko, DIP nebo životní pojištění, které mají jít do odpočtu za letošní rok, musí odejít do 31. 12.",
-    who:"Klienti s DPS, DIP nebo životním pojištěním", match:p=>P("DPS")(p)||P("DIP")(p)||P("Životní")(p),
-    sms:"Ahoj {jmeno}, blíží se konec roku. Jestli chceš ještě letos využít daňový odpočet za penzijko, DIP nebo životko, platba musí odejít do 31. 12. Mám ti rychle spočítat, kolik by se vyplatilo doplatit? {moje_jmeno}"},
-  {id:"vanoce", from:"12-10", to:"12-31", title:"Vánoční a novoroční přání",
-    why:"Krátké přání bez prodeje udrží vztah a otevře dveře na leden.",
-    who:"Všichni klienti", match:isClient,
-    sms:"Ahoj {jmeno}, přeju ti krásné Vánoce a do nového roku hlavně zdraví a pohodu. Děkuju, že mi důvěřuješ. {moje_jmeno}"},
-  {id:"novyrok", from:"01-02", to:"01-31", title:"Nový rok, nové cíle",
-    why:"Lidé v lednu řeší rozpočet a plány. Dobrá chvíle nabídnout revizi financí nebo finanční plán.",
-    who:"Klienti a rozpracované kontakty", match:p=>isClient(p)||(p.roles&&p.roles.klient),
-    sms:"Ahoj {jmeno}, šťastný nový rok! Jestli máš na letošek nějaký finanční cíl, rád ti pomůžu sestavit plán, jak ho dosáhnout. Hodila by se ti krátká schůzka? {moje_jmeno}"},
-  {id:"potvrzeni", from:"01-15", to:"03-15", title:"Potvrzení k daňovému přiznání",
-    why:"Klienti s DPS, DIP nebo životním pojištěním potřebují potvrzení od instituce pro odpočet. Pomoc s tím je dobrá servisní záminka.",
-    who:"Klienti s DPS, DIP nebo životním pojištěním", match:p=>P("DPS")(p)||P("DIP")(p)||P("Životní")(p),
-    sms:"Ahoj {jmeno}, blíží se daňové přiznání. Potřebuješ potvrzení od pojišťovny nebo penzijní společnosti kvůli odpočtu? Rád ti pomůžu ho zajistit. {moje_jmeno}"},
-  {id:"majetek", from:"03-01", to:"04-30", title:"Jarní kontrola pojištění majetku",
-    why:"Ceny nemovitostí a vybavení rostou. Starší pojištění bývá podpojištěné.",
-    who:"Klienti s pojištěním majetku", match:P("Majetek"),
-    sms:"Ahoj {jmeno}, na jaře doporučuju zkontrolovat pojištění bytu a domácnosti. Ceny šly nahoru a starší smlouvy bývají podpojištěné. Mám se na to podívat? {moje_jmeno}"},
-  {id:"dovolena", from:"05-15", to:"07-15", title:"Dovolená a cestovní pojištění",
-    why:"Před létem lidi řeší cesty. Přirozená záminka se ozvat a připomenout pojištění.",
-    who:"Všichni klienti", match:isClient,
-    sms:"Ahoj {jmeno}, chystáš se letos na dovolenou? Kdybys řešil cestovní pojištění nebo chtěl zkontrolovat, co máš, ozvi se. {moje_jmeno}"},
-  {id:"skola", from:"08-15", to:"09-30", title:"Začátek školy: spoření pro děti",
-    why:"Rodiče na začátku školního roku myslí na děti. Dobrá chvíle mluvit o spoření a zajištění rodiny.",
-    who:"Kontakty s dětmi", match:p=>!!((p.custom||{}).deti),
-    sms:"Ahoj {jmeno}, začíná škola. Přemýšlel jsi někdy o spoření pro děti? Rád ti ukážu, kolik se dá naspořit i s malou měsíční částkou. {moje_jmeno}"},
-  {id:"servis", from:"10-01", to:"11-14", title:"Podzimní servis smluv",
-    why:"Před koncem roku je čas projít smlouvy a změny v životě (nová práce, bydlení, dítě).",
-    who:"Všichni klienti", match:isClient,
-    sms:"Ahoj {jmeno}, před koncem roku procházím s klienty smlouvy, jestli pořád sedí na jejich situaci. Našel bys půl hodinky? {moje_jmeno}"}
-];
+// Komu námět patří (i.pro): skupina lidí, nebo {produkty:["DPS","DIP"]} = klienti s aktivním produktem, který tak začíná
+const PRO={klienti:isClient, rozpracovane:p=>isClient(p)||!!(p.roles&&p.roles.klient), deti:p=>!!((p.custom||{}).deti)};
+const IDEAS=OBSAH.ideas.map(i=>Object.assign({}, i, {match: i.pro&&i.pro.produkty? p=>i.pro.produkty.some(n=>P(n)(p)) : PRO[i.pro]||(()=>false)}));
 const md=s=>s.slice(5);
 const activeIdeas=(t=D.today())=>IDEAS.filter(i=>{ const x=md(t); return i.from<=i.to? (x>=i.from && x<=i.to) : (x>=i.from || x<=i.to); });
 function ideasHtml(){
