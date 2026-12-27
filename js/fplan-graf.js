@@ -59,6 +59,22 @@ function bar(parts){
   parts=parts.filter(p=>p[1]>0.5); const t=parts.reduce((a,p)=>a+p[1],0); if(!t) return "";
   return `<div class="fphbar">${parts.map(p=>`<i style="width:${(p[1]/t*100).toFixed(2)}%;background:${p[2]}"></i>`).join("")}</div><div class="fpleg">${parts.map(p=>`<span><i style="width:2.6mm;height:2.6mm;border-radius:50%;background:${p[2]}"></i>${p[0]} <b>${kfmt(p[1])}</b> (${Math.round(p[1]/t*100)} %)</span>`).join("")}</div>`;
 }
-const css=`.fpleg{display:flex;flex-wrap:wrap;gap:.5mm 4mm;font-size:7.8pt;color:var(--muted);margin-top:1mm}.fpleg span{display:inline-flex;align-items:center;gap:1.2mm}.fpleg i{width:5mm;flex:none}.fpleg b{color:var(--navy)}.fphbar{display:flex;height:5mm;border-radius:2.5mm;overflow:hidden;margin-top:2.5mm}.fphbar i{display:block;height:100%}.ok2{color:var(--green);font-weight:700}`;
-window.FPG={life, curve, bar, css};
+/* Porovnání pojistek (plán i kalkulačka). rows: {n, u, a, b, pa, pb, note}; a = stará, b = nová nebo doporučená, pa/pb = progrese (1, 5, 10).
+   o: {la, lb, hi, plan (vpravo „chybí / stačí“), pay:[stará, nová, text nové]} */
+const PROG=[["","bez progrese"],["5","progrese 5×"],["10","progrese 10×"]];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const unit=(u,v)=>Math.round(v).toLocaleString("cs-CZ")+(!u||u==="Kč"?"":u==="Kč/měs."?"/měs.":" "+u);
+const amount=(u,v,p)=>unit(u,v)+(p>1?`<small class="fpprog">progrese ${p}×, až ${unit(u,v*p)}</small>`:"");
+// nejvyšší plnění obou smluv a co je pro klienta výhodnější
+const diff=r=>{ const a=(+r.a||0)*(+r.pa||1), b=(+r.b||0)*(+r.pb||1); return {a, b, d:b-a, win:a===b||(!a&&!b)?"":b>a?"b":"a", prog:(+r.a&&+r.pa>1)||(+r.b&&+r.pb>1)}; };
+function compare(rows,o){
+  const w=(x,k)=>o.hi&&x===k?" win":"", pay=o.pay||[0,0], pw=pay[0]&&pay[1]&&pay[0]!==pay[1]? (pay[0]<pay[1]?"a":"b") : "", pd=pay[1]-pay[0];
+  return `<table class="fpcmp"><tr><th>Riziko</th><th class="r">${esc(o.la)}</th><th class="r">${esc(o.lb)}</th><th class="r">Rozdíl</th></tr>${rows.map(r=>{ const x=diff(r);
+    const t=o.plan? (!x.b?["","–"]:x.d>0?["red","chybí "+unit(r.u,x.d)]:["ok2","stačí"]) : !x.d?["","stejné"]:x.d>0?["ok2","+"+unit(r.u,x.d)]:["red","−"+unit(r.u,-x.d)];
+    return `<tr><td>${esc(r.n)}${r.note?`<small class="fpcn">${esc(r.note)}</small>`:""}</td><td class="r${w(x.win,"a")}">${+r.a?amount(r.u,+r.a,+r.pa):"nemá"}</td><td class="r${w(x.win,"b")}">${+r.b?amount(r.u,+r.b,+r.pb):o.plan?"–":"nemá"}</td><td class="r ${t[0]}">${t[1]}${x.prog&&x.d?`<small class="fpprog">v nejvyšším plnění</small>`:""}</td></tr>`; }).join("")}
+    ${pay[0]||pay[1]?`<tr class="sum"><td>Platba měsíčně</td><td class="r${w(pw,"a")}">${pay[0]?kc(pay[0]):"–"}</td><td class="r${w(pw,"b")}">${pay[1]?kc(pay[1]):pay[2]||"–"}</td><td class="r">${pay[0]&&pay[1]?(pd?(pd>0?"+":"−")+kc(Math.abs(pd)):"stejná"):""}</td></tr>`:""}</table>`;
+}
+const progNote=rows=>rows.some(r=>diff(r).prog)?" Progrese: rozdíl počítáme z nejvyššího plnění (při nejtěžších následcích). U lehčích úrazů rozhoduje hlavně základní částka.":"";
+const css=`.fpcmp{font-size:9.2pt}.fpcmp small{display:block;font-size:7.4pt;font-weight:500;color:var(--muted);line-height:1.3}.fpcmp .fpcn{white-space:pre-wrap;max-width:70mm}.fpcmp td.win{background:var(--greensoft);color:var(--green);font-weight:700}.fpprog{display:block;font-size:7.4pt;font-weight:500;color:var(--muted)}.fpleg{display:flex;flex-wrap:wrap;gap:.5mm 4mm;font-size:7.8pt;color:var(--muted);margin-top:1mm}.fpleg span{display:inline-flex;align-items:center;gap:1.2mm}.fpleg i{width:5mm;flex:none}.fpleg b{color:var(--navy)}.fphbar{display:flex;height:5mm;border-radius:2.5mm;overflow:hidden;margin-top:2.5mm}.fphbar i{display:block;height:100%}.ok2{color:var(--green);font-weight:700}`;
+window.FPG={life, curve, bar, compare, diff, unit, amount, progNote, PROG, css};
 })();

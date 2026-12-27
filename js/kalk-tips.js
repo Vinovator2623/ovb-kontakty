@@ -11,6 +11,8 @@ const T=[
   ["dps,invest",/^(DIP$|Je to DIP)/,"DIP (dlouhodobý investiční produkt)","Investiční účet na stáří, třeba s fondy. Stát nepřispívá, ale vklady si odečteš z daní. Podmínka: spořit aspoň 10 let a vybírat nejdřív v 60 letech. Při dřívějším výběru se daňová úleva vrací."],
   ["predduchod",/^V DPS mám/,"DPS (doplňkové penzijní spoření)","Spoření na důchod u penzijní společnosti se státním příspěvkem. Předdůchod jde čerpat jen z něj, ne ze starého penzijního připojištění."],
   ["dps",/^Pravidla státního/,"Lepší penzijko","Připravovaná změna zákona. Lidem do 30 let zvyšuje státní příspěvek z 20 % na 40 % vkladu. Zatím neplatí, proto si tu můžeš přepnout i současná pravidla."],
+  ["dps",/^Měsíční renta/,"Renta","Kolik by šlo z naspořených peněz vybírat každý měsíc, aby vydržely právě zadaný počet let. Pak jsou peníze vyčerpané."],
+  ["dps",/^Výnos při výplatě/,"Výnos při výplatě","Kolik peníze vydělávají, když už se vyplácejí. Nula je opatrný odhad: peníze jen leží a postupně se vybírají."],
   ["dps",/^Státní příspěvek/,"Státní příspěvek","Peníze, které ti stát každý měsíc přidá k vlastnímu vkladu. Počítá se nejvýš z vkladu 1 700 Kč."],
   ["dps",/^Zaměstnavatel/,"Příspěvek zaměstnavatele","Benefit od firmy. Do 50 000 Kč ročně se z něj neplatí daň ani odvody, takže je výhodnější než stejně vysoké zvýšení mzdy."],
   ["dps,invest",/^Odpočet ze základu/,"Odpočet ze základu daně","Částka, o kterou si snížíš příjem, ze kterého se počítá daň. Nejvýš 48 000 Kč ročně dohromady za penzijko nad 1 700 Kč měsíčně, DIP a životní pojištění."],

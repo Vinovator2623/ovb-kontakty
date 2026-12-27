@@ -28,7 +28,7 @@ const PAR={ year:2026,
 };
 const CALCS=[
   ["invest","Investice",ic("trending")],["cil","Kolik spořit na cíl",ic("target")],["renta","Důchodová mezera",ic("armchair")],["dps","DPS a DIP",ic("landmark")],
-  ["duchod","Státní důchod",ic("wallet")],["predcasny","Předčasný důchod",ic("forward")],["predduchod","Předdůchod",ic("sunset")],["invalid","Invalidní důchod",ic("accessibility")],["nemoc","Nemocenská",ic("thermometer")],["nezam","Nezaměstnanost",ic("briefcase")],
+  ["duchod","Státní důchod",ic("wallet")],["predcasny","Předčasný důchod",ic("forward")],["predduchod","Předdůchod",ic("sunset")],["invalid","Invalidní důchod",ic("accessibility")],["nemoc","Nemocenská",ic("thermometer")],["nezam","Nezaměstnanost",ic("briefcase")],["pojist","Porovnání pojistek",ic("shield")],
   ["hypo","Hypotéka",ic("home")],["hypo4","Bonita k hypotéce",ic("home"),1],["hypo2","Rozjetá hypotéka",ic("home"),1],["hypo3","Hypotéka + investice",ic("home"),1]
 ];
 // Styl finančního plánu: barva kapitoly, ilustrace (FPTPL.icons), oblast a krátký popis
@@ -43,6 +43,7 @@ const KMETA={
   invalid:["coral","shield","Zajištění příjmu","Jaký invalidní důchod by stát vyplácel a kolik by chybělo do příjmu."],
   nemoc:["coral","umbrella","Zajištění příjmu","Kolik dostaneš od státu při pracovní neschopnosti a o kolik přijdeš."],
   nezam:["coral","wallet","Zajištění příjmu","Podpora v nezaměstnanosti a jak dlouho by vydržela rezerva."],
+  pojist:["coral","shield","Zajištění příjmu","Co kryje dosavadní smlouva, co nová a jaký je mezi nimi rozdíl."],
   hypo:["amber","house","Bydlení","Měsíční splátka, úroky celkem a průběh splácení nové hypotéky."],
   hypo4:["amber","house","Bydlení","Jestli úvěr projde podle pravidel ČNB, kolik si půjčit nejvíc a co udělá vyšší úrok."],
   hypo2:["amber","house","Bydlení","Zbývající dluh, refixace a mimořádné splátky u hypotéky, kterou už splácíš."],
@@ -56,9 +57,10 @@ const whenM=m=>{ const d=new Date(); d.setMonth(d.getMonth()+Math.round(m)); ret
 const pr=v=>String(v).replace(".",",");
 const PERS=[["m","měsíčně"],["q","čtvrtletně"],["y","ročně"]];
 const LS="ovbk.kalk";
+const saveVals=()=>{ try{ localStorage.setItem(LS,JSON.stringify(vals)); }catch(x){} };
 let vals={}; try{ vals=JSON.parse(localStorage.getItem(LS)||"{}"); }catch(e){}
 const V=(k,d)=> vals[k]!=null? vals[k] : d;
-const inp=(k,label,d,o)=>{ o=o||{}; return `<div><label>${label}</label>${o.sel?`<select data-k="${k}">${o.sel.map(([v,n])=>`<option value="${v}" ${String(V(k,d))===String(v)?"selected":""}>${n}</option>`).join("")}</select>`:`<input data-k="${k}" inputmode="decimal" value="${h(V(k,d))}"${o.ph?` placeholder="${h(o.ph)}"`:""}>`}</div>`; };
+const inp=(k,label,d,o)=>{ o=o||{}; return `<div><label>${label}</label>${o.sel?`<select data-k="${k}">${o.sel.map(([v,n])=>`<option value="${v}" ${String(V(k,d))===String(v)?"selected":""}>${n}</option>`).join("")}</select>`:`<input data-k="${k}" ${o.txt?"":'inputmode="decimal" '}value="${h(V(k,d))}"${o.ph?` placeholder="${h(o.ph)}"`:""}>`}</div>`; };
 // Výsledky: hlavní čísla (3. prvek = 1) jako dlaždice nahoře, ostatní jako řádky s částkou zarovnanou vpravo
 const klist=rows=>`<div class="klist">${rows.map(([l,v,c])=>`<div class="${c||""}"><span>${l}</span><b>${v}</b></div>`).join("")}</div>`;
 const res=rows=>{ rows=rows.filter(Boolean); const big=rows.filter(r=>r[2]), other=rows.filter(r=>!r[2]);
@@ -168,24 +170,27 @@ const C={
     let acc=0; const stTiles=ph.map((f,i)=>{ const from=age!=null? age+acc : null; acc+=f.len; return [ph.length>1? (i===0? `Státní příspěvek do ${age+acc} let` : `Státní příspěvek od ${from} let`) : "Státní příspěvek", kc(f.st)+" / měs.", f.st>340]; });
     const b=FIN.invest({pay:dip, years:y, rate:rd, fee:fd, have:hd, pause, rateP:rP});
     const rows=a.rows.map((x,i)=>({y:x.y, pause:x.pause, paid:x.paid+((b.rows[i]||b.rows[b.rows.length-1])||{}).paid, v:x.v+((b.rows[i]||b.rows[b.rows.length-1])||{}).v}));
+    const pyS=V("d_w",""), py=Math.max(0,num(pyS)), prt=num(V("d_rw",0)), ann=v=>FIN.payout(v,py,prt), rA=py?ann(a.end):0, rB=py?ann(b.end):0; // renta: naspořené se vyplatí za zadaný počet let
     const own=(o+dip)*12*y, emp=e*12*y, had=num(hv)+num(hd), endAll=a.end+b.end, gain=endAll-own-emp-stT-had;
     return `${A?`${sub("Penzijko (DPS)")}<div class="grid g3">${inp("d_o","Vlastní vklad (Kč/měs.)",1700)}${inp("d_e","Zaměstnavatel (Kč/měs.)",0)}${inp("d_r","Výnos (% ročně)",6)}${inp("d_a","Věk při začátku spoření","",{ph:"např. 25"})}${inp("d_law","Pravidla státního příspěvku","nove",{sel:[["nove","Lepší penzijko (návrh, od 4/2027)"],["dnes","Současná (2026)"]]})}${inp("d_h","Už naspořeno (Kč)",0)}</div>
       ${nw && age==null?`<p class="small konly" style="margin:8px 0 0;color:var(--warn)">Zadej věk, ať kalkulačka pozná, jestli má nárok na vyšší příspěvek pro mladé do 30 let.</p>`:""}`:""}
       ${B?`${sub("DIP")}<div class="grid g3">${inp("d_dip","Vlastní vklad (Kč/měs.)",0)}${inp("d_rd","Výnos (% ročně)",8)}${inp("d_df","Vstupní poplatek (%)",0)}${inp("d_hd","Už naspořeno (Kč)",0)}</div>`:""}
       ${sub("Doba spoření")}<div class="grid g3">${inp("d_y","Doba vkladů (let)",30)}${inp("d_p","Pak období bez vkladů (let)",0)}${inp("d_rp","Výnos bez vkladů (%)","",{ph:"stejný"})}</div>
+      ${sub("Renta z naspořeného (nepovinné)")}<div class="grid g3">${inp("d_w","Vyplácet po dobu (let)","",{ph:"např. 20"})}${inp("d_rw","Výnos při výplatě (% ročně)",0)}</div>
       ${sub("Výsledek")}
-      ${res([["Na konci máš"+(only? "" : dip||num(hd)?" (DPS + DIP)":""),kc(endAll),1],[A?"Dostaneš navíc od státu":"Vrácená daň celkem",kc(stT+taxT),1],["Tvoje vklady celkem",kc(own),1]])}
+      ${res([["Na konci máš"+(only? "" : dip||num(hd)?" (DPS + DIP)":""),kc(endAll),1],[A?"Dostaneš navíc od státu":"Vrácená daň celkem",kc(stT+taxT),1],["Tvoje vklady celkem",kc(own),1],py?[`Měsíční renta po dobu ${nf(py)} ${py===1?"roku":"let"}`,kc(rA+rB),1]:null])}
       ${kbar([["Tvoje vklady",own,"var(--c)"],["Stát",stT,"var(--teal)"],["Zaměstnavatel",emp,"var(--blue)"],["Už naspořeno",had,"var(--muted)"],["Výnos",gain,"var(--amber)"]])}
       ${kgroups([
         ["Každý měsíc",[A?["Ty do DPS",kc(o)]:null,dip?["Ty do DIP",kc(dip)]:null,e?["Zaměstnavatel",kc(e)]:null,...(A?stTiles:[]).map(([l,v])=>[l,v.replace(" / měs.","")]),["Jde na spoření"+(ph.length>1?" (na začátku)":""),kc(o+dip+e+st1),"sum"]]],
         ["Z čeho se to složí za "+nf(y)+" let",[["Tvoje vklady",kc(own)],A?["Státní příspěvky",kc(stT)]:null,e?["Od zaměstnavatele",kc(emp)]:null,had?["Už naspořeno na začátku",kc(had)]:null,["Výnos"+(num(fd)&&dip?" po poplatku":""),kc(gain)],["Na konci",kc(endAll),"sum"]]],
         ded? ["Vrácená daň (mimo spoření)",[["Odpočet ze základu daně",kc(ded)+" / rok"],["Daň zpět každý rok",kc(tax)],["Vráceno za celou dobu",kc(taxT),"sum"]]] : null,
+        py&&A&&B&&(dip||num(hd))? [`Renta po dobu ${nf(py)} ${py===1?"roku":"let"}`,[["Z DPS měsíčně",kc(rA)],["Z DIP měsíčně",kc(rB)],["Dohromady měsíčně",kc(rA+rB),"sum"]]] : null,
         only==="dip"? (taxT? ["Na konci",[["DIP",kc(b.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : null) :
         dip||num(hd)? ["Na konci",[["DPS",kc(a.end)],["DIP",kc(b.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : taxT? ["Na konci",[["DPS",kc(a.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : null
       ])}
       ${chart(rows, SAVE_SER, num(pause)? {mark:Math.ceil(y), markLabel:"konec vkladů"} : null)}
       ${yearTable(rows, [["paid",A?"Vloženo vč. státu a zaměstn.":"Vloženo"],["gain","Výnos",r=>r.v-r.paid],["v",only? only.toUpperCase() : "DPS + DIP"]])}
-      ${note((!A? "" : nw? "Lepší penzijko (novela schválená Sněmovnou 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027): do 30. narozenin státní příspěvek 40 % z vkladu, nejvýše z 1 700 Kč (max. 680 Kč měsíčně). Do 18 let nárok už od vkladu 100 Kč, jinak od 500 Kč. Od 30 let beze změny: 20 %, max. 340 Kč. Kalkulačka počítá vyšší příspěvek po celých letech do 30. Novela dále ruší poplatek za zhodnocení a poplatek za správu omezuje na 0,5 % ročně. Do 36 let půjde po 10 letech spoření jednou vybrat až třetinu vlastních vkladů a jejich výnosu." : "Současná pravidla: státní příspěvek 20 % z vkladu od 500 Kč, max. 340 Kč (při vkladu 1 700 Kč).")+" Vklad na začátku měsíce. Odpočet: "+(only==="dip"?"vklad do DIP":only==="dps"?"vklad nad 1 700 Kč měsíčně":"vklad DPS nad 1 700 Kč měsíčně + DIP")+", dohromady za všechny produkty na stáří max. 48 000 Kč ročně, daň 15 %."+(only==="dip"&&dedB<dipAll*12?" Část limitu už využívá penzijko, proto se tady odpočet počítá jen ze zbytku.":"")+" Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění).")}`; },
+      ${note((!A? "" : nw? "Lepší penzijko (novela schválená Sněmovnou 9. 12. 2026, čeká na Senát, navržená účinnost 1. 4. 2027): do 30. narozenin státní příspěvek 40 % z vkladu, nejvýše z 1 700 Kč (max. 680 Kč měsíčně). Do 18 let nárok už od vkladu 100 Kč, jinak od 500 Kč. Od 30 let beze změny: 20 %, max. 340 Kč. Kalkulačka počítá vyšší příspěvek po celých letech do 30. Novela dále ruší poplatek za zhodnocení a poplatek za správu omezuje na 0,5 % ročně. Do 36 let půjde po 10 letech spoření jednou vybrat až třetinu vlastních vkladů a jejich výnosu." : "Současná pravidla: státní příspěvek 20 % z vkladu od 500 Kč, max. 340 Kč (při vkladu 1 700 Kč).")+" Vklad na začátku měsíce. Odpočet: "+(only==="dip"?"vklad do DIP":only==="dps"?"vklad nad 1 700 Kč měsíčně":"vklad DPS nad 1 700 Kč měsíčně + DIP")+", dohromady za všechny produkty na stáří max. 48 000 Kč ročně, daň 15 %."+(only==="dip"&&dedB<dipAll*12?" Část limitu už využívá penzijko, proto se tady odpočet počítá jen ze zbytku.":"")+" Vrácená daň se nepřičítá k investici. Příspěvek zaměstnavatele do 50 000 Kč ročně je bez daně a odvodů (společný limit pro DPS, DIP a pojištění)."+(py?` Renta: naspořená částka rozdělená na ${nf(py*12)} stejných měsíčních výplat, při výplatě počítám výnos ${pr(prt)} % ročně, před zdaněním a v budoucích cenách.${A&&py<10?" U renty z DPS kratší než 10 let se z výnosů platí daň 15 %.":""}`:""))}`; },
   duchod(){ const by=num(V("p_b",1990)), g=num(V("p_g",45000)), yrs=V("p_y",""), kids=num(V("p_k",0));
     const ra=retireAge(by), auto=Math.max(0,ra.y-20), p=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs, kids});
     const empty=!num(yrs);
@@ -331,13 +336,45 @@ const C={
       ${note("Pozor: jednorázové splacení a mimořádné splátky jdou bez poplatku hlavně ke konci fixace, jinak podle smlouvy (banka smí účtovat jen skutečné náklady). Zisk z podílových fondů je při držbě nad 3 roky osvobozený od daně (časový test). Výpočet nezahrnuje daně, inflaci ani změnu úroku při refixaci.")}`; }
 };
 
+/* ---------- porovnání dvou pojistek ---------- */
+// řádky: {k, n, u (vlastní riziko), a, b (stará, nová), pa, pb (progrese), note}
+const zList=()=>vals.z_l||(vals.z_l=PLAN.RISKSTD.map(k=>({k})));
+const zRows=()=>zList().map(x=>{ const d=PLAN.RISKDEF[x.k]||{}; return {k:x.k, own:!PLAN.RISKDEF[x.k], n:d.n||x.n||"", u:d.u||x.u||"Kč", a:num(x.a), b:num(x.b), pa:x.k==="tn"?num(x.pa):0, pb:x.k==="tn"?num(x.pb):0, note:x.note||""}; });
+C.pojist=print=>{ const L=zRows(), raw=zList(), hi=V("z_hi","ano")==="ano", pa=num(V("z_pa","")), pb=num(V("z_pb","")), na=V("z_na","")||"Stará", nb=V("z_nb","")||"Nová";
+  const F=L.filter(r=>r.a||r.b), D=F.map(FPG.diff), up=D.filter(d=>d.d>0).length, dn=D.filter(d=>d.d<0).length, pd=pb-pa;
+  const tiles=F.length? res([["Nová kryje víc",`${up} z ${F.length}`,1],["Nová kryje míň",`${dn} z ${F.length}`,1],pa&&pb?["Rozdíl v platbě",pd?(pd>0?"+":"−")+kc(Math.abs(pd))+" / měs.":"stejná",1]:null]) : "";
+  const foot=note(`${dn&&!print?"<b>Pozor, v některých rizicích je nová smlouva horší.</b> ":""}Částky v Kč.${FPG.progNote(F)} Porovnání ukazuje jen částky a cenu. Rozhoduje i rozsah krytí, výluky, čekací doby a zdravotní stav. Stará smlouva se ruší až ve chvíli, kdy platí nová.`);
+  if(print) return `${FPG.compare(F.map(r=>Object.assign({},r,{n:r.n||"Další riziko"})),{la:na, lb:nb, hi, pay:[pa,pb]})}${tiles}${foot}`;
+  const left=Object.keys(PLAN.RISKDEF).filter(k=>!L.some(r=>r.k===k)), win=(r,k)=>hi&&FPG.diff(r).win===k?" win":"";
+  const cell=(r,i,k,l)=>`<div class="zc${win(r,k)}" data-l="${l}"><input data-k="z.${i}.${k}" inputmode="decimal" value="${h(raw[i][k]||"")}" placeholder="–" aria-label="${h(l+": "+r.n)}">${r.k==="tn"?`<select data-k="z.${i}.p${k}" aria-label="${l}: progrese">${FPG.PROG.map(([v,t])=>`<option value="${v}" ${String(raw[i]["p"+k]||"")===v?"selected":""}>${t}</option>`).join("")}</select>`:""}</div>`;
+  const pw=hi&&pa&&pb&&pa!==pb? (pa<pb?"a":"b") : "";
+  return `<div class="grid g3">${inp("z_na","Stará pojistka","",{txt:1,ph:"např. pojišťovna"})}${inp("z_nb","Nová pojistka","",{txt:1,ph:"např. pojišťovna"})}${inp("z_hi","Zvýraznit výhodnější částku","ano",{sel:[["ano","Ano"],["ne","Ne"]]})}</div>
+    <div class="ztab"><div class="zr zh"><span>Riziko</span><span>Stará</span><span>Nová</span><span>Rozdíl</span><span>Poznámka</span><span></span></div>
+    <div id="zList">${L.map((r,i)=>{ const x=FPG.diff(r); return `<div class="zr" data-zk="${h(r.k)}"><div class="zn"><span class="nogrip" aria-hidden="true">${ic("grip")}</span>${r.own?`<span class="zown"><input data-k="z.${i}.n" value="${h(r.n)}" placeholder="Název rizika" aria-label="Název rizika"><select data-k="z.${i}.u" aria-label="Jednotka">${PLAN.UNITS.map(u=>`<option ${u===r.u?"selected":""}>${u}</option>`).join("")}</select></span>`:`<span>${r.n} <span class="small muted">${r.u}</span></span>`}</div>
+      ${cell(r,i,"a","Stará")}${cell(r,i,"b","Nová")}<div class="zd ${x.d>0?"up":x.d<0?"dn":""}">${!r.a&&!r.b?"":!x.d?"stejné":(x.d>0?"+":"−")+FPG.unit(r.u,Math.abs(x.d))}${x.prog&&x.d?`<small>v nejvyšším plnění</small>`:""}</div>
+      <input class="zt" data-k="z.${i}.note" value="${h(r.note)}" placeholder="poznámka do PDF" aria-label="${h("Poznámka: "+r.n)}">
+      <div class="zb"><button type="button" class="btn small ghost" data-zmv="-1" ${i?"":"disabled"} aria-label="${h(r.n)}: posunout nahoru">${ic("arrow-up")}</button><button type="button" class="btn small ghost" data-zmv="1" ${i<L.length-1?"":"disabled"} aria-label="${h(r.n)}: posunout dolů">${ic("arrow-down")}</button><button type="button" class="btn small ghost" data-zdel aria-label="${h(r.n)}: odebrat" title="Odebrat">${ic("x")}</button></div></div>`; }).join("")}</div>
+    <div class="zr zp"><div class="zn"><b>Platba měsíčně</b> <span class="small muted">Kč</span></div>${[["a",pa],["b",pb]].map(([k])=>`<div class="zc${pw===k?" win":""}" data-l="${k==="a"?"Stará":"Nová"}"><input data-k="z_p${k}" inputmode="decimal" value="${h(V("z_p"+k,""))}" placeholder="–" aria-label="Platba měsíčně, ${k==="a"?"stará":"nová"}"></div>`).join("")}<div class="zd">${pa&&pb?(pd?(pd>0?"+":"−")+kc(Math.abs(pd)):"stejná"):""}</div></div></div>
+    <div class="row zadd"><select id="zNew" aria-label="Které riziko přidat">${left.map(k=>`<option value="${k}">${PLAN.RISKDEF[k].n}</option>`).join("")}<option value="">Vlastní riziko…</option></select><button type="button" class="btn small" data-zadd>+ Přidat riziko</button><span class="grow"></span><button type="button" class="btn small ghost" data-zclr>Vymazat vše</button></div>
+    ${tiles}${foot}<p class="small muted konly">Rozepsané porovnání zůstane jen v tomto zařízení. Do poznámek nepiš jméno klienta ani číslo smlouvy.</p>`; };
+// tlačítka porovnání; redraw překreslí kalkulačku
+function bindZ(redraw){
+  const box=document.getElementById("zList"); if(!box) return; const body=document.getElementById("kBody"), keep=()=>{ saveVals(); redraw(); }, keys=()=>[...box.children].map(e=>e.dataset.zk);
+  body.onclick=e=>{ const b=e.target.closest("[data-zmv],[data-zdel],[data-zadd],[data-zclr]"); if(!b) return; const L=zList(), r=b.closest(".zr"), i=r?L.findIndex(x=>x.k===r.dataset.zk):-1, ask=t=>{ if(b.dataset.sure) return true; b.dataset.sure=1; b.textContent=t; return false; };
+    if(b.dataset.zmv){ const d=+b.dataset.zmv, k=L[i].k; [L[i],L[i+d]]=[L[i+d],L[i]]; keep(); const n=[...document.querySelectorAll("#zList .zr")].find(x=>x.dataset.zk===k), t=n.querySelector(`[data-zmv="${d}"]`); (t.disabled? n.querySelector("[data-zmv]:not(:disabled)") : t).focus(); }
+    else if(b.dataset.zdel!=null){ if(!ask("Odebrat?")) return; L.splice(i,1); keep(); }
+    else if(b.dataset.zadd!=null){ const k=document.getElementById("zNew").value; L.push(k?{k}:{k:"own-"+D.uid(),n:"",u:"Kč"}); keep(); const t=document.querySelector("#zList .zr:last-child input"); if(t) t.focus(); }
+    else { if(!ask("Opravdu vymazat?")) return; Object.keys(vals).filter(k=>k.startsWith("z_")).forEach(k=>delete vals[k]); keep(); } };
+  NAVO.drag(box,()=>{ const L=zList(); vals.z_l=keys().map(k=>L.find(x=>x.k===k)); keep(); });
+}
+
 /* ---------- export do PDF (tisk) ---------- */
 const dpsScope=()=>["dps","dip"].includes(vals.d_pdf)? vals.d_pdf : "";
 const DPS_PDF={dps:["Doplňkové penzijní spoření","Státní příspěvek, příspěvek zaměstnavatele a daňová úleva."],dip:["Dlouhodobý investiční produkt","Investice na stáří s daňovou úlevou a možným příspěvkem zaměstnavatele."]};
 const pdfTitle=id=>{ const x=id==="dps"&&DPS_PDF[dpsScope()]; return x? x[0] : CALCS.find(c=>c[0]===id)[1]; };
 function printDoc(id){
   const M=KMETA[id]||KMETA.invest, sc=id==="dps"? dpsScope() : "", T=pdfTitle(id), lead=sc? DPS_PDF[sc][1] : M[3], src=document.getElementById("kBody"); if(!src || !window.FPTPL) return "";
-  let b=src.cloneNode(true); if(sc){ b=document.createElement("div"); b.innerHTML=C.dps(sc); } b.querySelectorAll(".kq,.kpop").forEach(e=>e.remove());
+  let b=src.cloneNode(true); if(sc){ b=document.createElement("div"); b.innerHTML=C.dps(sc); } if(id==="pojist"){ b=document.createElement("div"); b.innerHTML=C.pojist(true); } b.querySelectorAll(".kq,.kpop").forEach(e=>e.remove());
   b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, raw=e.value||(/^např/.test(e.placeholder)? "neuvedeno" : e.placeholder)||"–", txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : /^\d{5,}$/.test(raw)? nf(+raw) : raw.replace(/^(\d+)\.(\d+)$/,"$1,$2");
     const d=document.createElement("div"); d.className="kv"; d.innerHTML=`<span>${h(lab?lab.textContent:"")}</span><b>${h(txt)}</b>`; e.parentNode.replaceWith(d); });
   b.querySelectorAll("button,.tabs,.konly").forEach(e=>e.remove());
@@ -346,7 +383,7 @@ function printDoc(id){
   const me=(window.EXTRA&&EXTRA.meOf())||{}, adv=[me.name,me.phone,me.email].filter(Boolean).map(h).join(" · "), dt=new Date().toLocaleDateString("cs-CZ");
   let pg=0; const foot=()=>`<div class="foot"><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"><span>Modelový výpočet · ${dt}${adv?" · "+adv:""}</span><span class="pg">${++pg}</span></div>`;
   const st=`--c:var(--${M[0]});--cs:var(--${M[0]}s)`;
-  const css=FPTPL.css+`
+  const css=FPTPL.css+FPG.css+`
     .pin{--accent:var(--c);--accent2:var(--cs);--navy2:var(--navy);--warn:var(--amber);--danger:var(--red);--bg:#F6F7FA}
     .pin .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm 4mm;margin-bottom:2mm}
     .kv{background:#fff;border:.35mm solid var(--line);border-radius:3mm;padding:2mm 3mm}
@@ -394,6 +431,7 @@ function pdf(id){
   if(id==="dps"){ const sc=dpsScope(), z=k=>!num(V(k,k==="d_o"?1700:0)); // prázdný produkt nemá smysl tisknout
     if(sc==="dip" && z("d_dip") && z("d_hd")) return APP.toast("Vyplň nejdřív vklad do DIP");
     if(sc==="dps" && z("d_o") && z("d_h")) return APP.toast("Vyplň nejdřív vklad do penzijka"); }
+  if(id==="pojist" && !zRows().some(x=>x.a||x.b)) return APP.toast("Vyplň nejdřív částky aspoň u jednoho rizika");
   const html=printDoc(id); if(!html) return;
   PDFV.open(html,{title:pdfTitle(id), prep:fitPages, print:()=>printFrame(html)});
 }
@@ -448,11 +486,11 @@ function bind(id){
     document.querySelectorAll("[data-kpdf]").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",x===b); }); });
   if(window.WHY) document.querySelectorAll(".wysec").forEach(e=>{ WHY.bind(e); ARG.bindBoxes(e); });
   const openState=()=>[...document.querySelectorAll("#kBody details")].map(d=>d.open);
-  const wire=()=>document.querySelectorAll("#kBody [data-k]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{
-    vals[e.dataset.k]=e.value; try{ localStorage.setItem(LS,JSON.stringify(vals)); }catch(x){}
-    const k=e.dataset.k, pos=e.selectionStart, op=openState(); document.getElementById("kBody").innerHTML=C[id]();
-    document.querySelectorAll("#kBody details").forEach((d,i)=>{ if(op[i]!=null) d.open=op[i]; }); if(window.KTIPS) KTIPS.apply(id); wire();
-    const n=document.querySelector(`#kBody [data-k="${k}"]`); if(n){ n.focus(); if(n.setSelectionRange&&pos!=null) try{ n.setSelectionRange(pos,pos); }catch(x){} } }));
+  const redraw=()=>{ const op=openState(); document.getElementById("kBody").innerHTML=C[id]();
+    document.querySelectorAll("#kBody details").forEach((d,i)=>{ if(op[i]!=null) d.open=op[i]; }); if(window.KTIPS) KTIPS.apply(id); wire(); };
+  const wire=()=>{ bindZ(redraw); document.querySelectorAll("#kBody [data-k]").forEach(e=>e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{
+    const k=e.dataset.k, pos=e.selectionStart, z=k.match(/^z\.(\d+)\.(\w+)$/); if(z) zList()[+z[1]][z[2]]=e.value; else vals[k]=e.value; saveVals(); redraw();
+    const n=document.querySelector(`#kBody [data-k="${k}"]`); if(n){ n.focus(); if(n.setSelectionRange&&pos!=null) try{ n.setSelectionRange(pos,pos); }catch(x){} } })); };
   if(window.KTIPS) KTIPS.apply(id);
   wire();
 }

@@ -827,3 +827,13 @@ body:has(.fppage) .fab{display:none}
 .fprx{white-space:nowrap;text-align:right} .fprx .btn{padding:6px 7px}
 .fpradd{margin-top:10px} .fpradd select{width:auto;max-width:280px;flex:1}
 .fppages label{display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;min-width:0} .fppages input{width:auto} .fppages .off label span{color:var(--muted);text-decoration:line-through}
+.fprisk select.fpprg{margin-top:4px;min-width:134px;font-size:13px} .fprisk .fpnt{text-align:left;min-width:190px} .fprisk th.l{text-align:left} .fprisk td{vertical-align:middle}
+/* Kalkulačka Porovnání pojistek */
+.ztab{margin-top:16px} .zr{display:grid;grid-template-columns:minmax(150px,1.4fr) minmax(104px,1fr) minmax(104px,1fr) minmax(96px,.9fr) minmax(120px,1.3fr) 104px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.zh{font-size:12.5px;color:var(--muted);font-weight:600} .zh span:nth-child(2),.zh span:nth-child(3),.zh span:nth-child(4){text-align:right}
+.zn{display:flex;align-items:center;gap:6px;min-width:0} .zn .nogrip{cursor:grab} .zn .nogrip .ic{width:18px;height:18px} .zp .zn{padding-left:24px} .zr.drag{opacity:.5}
+.zown{display:grid;gap:4px;flex:1;min-width:0} .zc input{text-align:right;font-variant-numeric:tabular-nums} .zc select{margin-top:4px;font-size:13px;padding:6px 8px;min-height:36px}
+.zc.win input{background:#E4F3EB;border-color:#3E9B6E;color:#246647;font-weight:700} :root[data-theme="dark"] .zc.win input{background:#1b3a29;color:#a8e0c2} @media (prefers-color-scheme:dark){ :root[data-theme="auto"] .zc.win input{background:#1b3a29;color:#a8e0c2} }
+.zd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums} .zd small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)} .zd.up{color:var(--teal)} .zd.dn{color:var(--danger)}
+.zb{white-space:nowrap;min-width:100px;text-align:right} .zb .btn{padding:6px 7px} .zadd{margin-top:12px} .zadd select{width:auto;max-width:280px}
+@media (max-width:900px){ .zh{display:none} .zr{grid-template-columns:1fr 1fr;padding:12px 0} .zn{grid-column:1/-1;padding-right:104px} .zp .zn{padding-left:0} .zr{position:relative} .zb{position:absolute;right:0;top:8px} .zc::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)} .zd{grid-column:1/-1;text-align:left} .zd:empty{display:none} .zd:not(:empty)::before{content:"Rozdíl: ";font-weight:400;color:var(--muted)} .zd small{display:inline;margin-left:6px} .zt{grid-column:1/-1} }

@@ -30,7 +30,7 @@ const TOPICS={
   ja:["Proč řešit finance se mnou",["Projdeme celé finance, ne jen jeden produkt","U každého návrhu řeknu výhody i nevýhody a rozhodnutí je na vás","Neplatí mě jedna banka ani pojišťovna, porovnám vám nabídky více partnerů","Smlouvy spolu pravidelně zkontrolujeme a upravíme podle života","*Se změnou, škodou nebo dotazem se máte na koho obrátit","*Úvodní schůzka a finanční analýza jsou zdarma","*Sejdeme se osobně i online, podle toho, co vám vyhovuje"]],
   spoluprace:["Proč se mnou spolupracovat",["Začínáš pod vedením a na první schůzky nejdeš bez podpory","Naučíš se rozumět vlastním penězům, i když u toho nezůstaneš","Čas si plánuješ podle sebe, jde to ke škole i k práci","Výdělek záleží na tom, kolik práce do toho dáš","*Školení a společné akce s lidmi, od kterých se dá učit","*Zlepšíš se v komunikaci, organizaci a vystupování","*Postupně si můžeš vybudovat vlastní tým"]]
 };
-const KALK={invest:["invest"],cil:["cil"],renta:["renta"],dps:["dps","dip"],duchod:["renta"],predcasny:["predcasny"],predduchod:["predduchod"],invalid:["invalid"],nemoc:["pn"],nezam:["rezerva"],hypo:["hypo"],hypo4:["hypo"],hypo2:["refi"],hypo3:["hypoinv"]};
+const KALK={invest:["invest"],cil:["cil"],renta:["renta"],dps:["dps","dip"],duchod:["renta"],predcasny:["predcasny"],predduchod:["predduchod"],invalid:["invalid"],nemoc:["pn"],nezam:["rezerva"],pojist:["zivot"],hypo:["hypo"],hypo4:["hypo"],hypo2:["refi"],hypo3:["hypoinv"]};
 const S=()=>STORE.settings();
 const title=k=>(TOPICS[k]||TOPICS.jine)[0];
 const defs=k=>(TOPICS[k]||TOPICS.jine)[1].map((t,i)=>({id:k+(i+1), t:t.replace(/^\*/,""), on:t[0]!=="*"}));

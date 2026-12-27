@@ -83,6 +83,8 @@ function navod(){
     <li>U DPS a DIP si pod tlačítkem PDF zvolíš, jestli chceš společné PDF, jen DPS, nebo jen DIP.</li>
     <li>Pod výpočtem jsou <b>Důvody do PDF a námitky</b>. Zaškrtnuté se vytisknou. Text přepíšeš v řádku, důvod odebereš křížkem a vlastní přidáš dole. Seznam platí i pro finanční plán.</li>
     <li><b>PDF pro klienta</b> nejdřív ukáže stránky tak, jak se vytisknou. Když sedí, dej <b>Uložit jako PDF</b>. Stejný náhled mají i Podklady k návrhu.</li>
+    <li><b>Porovnání pojistek</b>: opiš částky ze staré a nové smlouvy, uvidíš rozdíl u každého rizika i v platbě. Poznámky a zvýraznění výhodnější částky se tisknou do PDF.</li>
+    <li>U <b>DPS a DIP</b> zadej, kolik let se má naspořené vyplácet, a kalkulačka spočítá měsíční rentu.</li>
     <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>
     <li><b>Otazník</b> u pojmu ukáže krátké vysvětlení.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
@@ -107,6 +109,8 @@ function navod(){
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
     <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera. Strategii vybereš ze seznamu, volba „nezobrazovat“ ji v PDF vynechá.</li>
     <li>V kroku Zajištění rizika <b>přidáš, odebereš a seřadíš</b>. Má klient pojistku už teď? Rozbal <b>Současná pojistka pro porovnání</b> a opiš částky: v plánu přibude stránka Dnes a Doporučeno. Když nic nevyplníš, porovnání se neukáže.</li>
+    <li>U trvalých následků vybereš <b>progresi</b> 5× nebo 10×. V porovnání se počítá s nejvyšším plněním. Ke každému riziku můžeš připsat poznámku a výhodnější částku nechat zvýraznit.</li>
+    <li>Doporučená <b>rezerva</b> jsou 3 čisté měsíční příjmy domácnosti.</li>
     <li><b>Pořadí stránek</b> změníš v kroku Shrnutí nebo přímo v okně Export do PDF. Odškrtnutá stránka se nevytiskne.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
