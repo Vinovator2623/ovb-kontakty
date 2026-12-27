@@ -58,10 +58,10 @@ function load(file){ return new Promise((ok,no)=>{ const u=URL.createObjectURL(f
   im.onload=()=>{ const Z=240, w=im.naturalWidth||Z, H=im.naturalHeight||Z, png=/png|svg|webp/.test(file.type), c=document.createElement("canvas"), x=c.getContext("2d"); c.width=c.height=Z;
     const k=(png?Math.min:Math.max)(Z/w,Z/H); x.fillStyle="#fff"; x.fillRect(0,0,Z,Z); x.drawImage(im,(Z-w*k)/2,(Z-H*k)/2,w*k,H*k); end(); ok(c.toDataURL("image/jpeg",.85)); }; // logo nebo kresba se vejde celá, fotka vyplní čtverec
   im.src=u; }); }
-function pick(g,def,color,done){
+function pick(g,def,color,done,o){ o=o||{};
   ensure(); const cur=okImg(g.img)?"":IDS.has(g.icon)?g.icon:"auto", b=(k,n,d)=>`<button type="button" data-gi="${k}" class="${cur===k?"on":""}" aria-pressed="${cur===k}">${draw(d,def,"kti")}<span>${n}</span></button>`;
-  APP.modal(`<div class="kp argpage gipick" style="--c:var(--${color});--cs:var(--${color}s)"><h2>Obrázek cíle</h2>
-    <div class="gigrid">${b("auto","Podle názvu",{name:g.name})}<button type="button" id="giOwn" class="${cur===""?"on":""}">${okImg(g.img)?draw(g,def,"kti"):`<span class="kti giup">${ic("plus")}</span>`}<span>${okImg(g.img)?"Změnit vlastní":"Vlastní obrázek"}</span></button></div><input type="file" id="giFile" accept="image/*" hidden>
+  APP.modal(`<div class="kp argpage gipick" style="--c:var(--${color});--cs:var(--${color}s)"><h2>${o.title||"Obrázek cíle"}</h2>
+    <div class="gigrid">${b("auto",o.auto||"Podle názvu",o.autoArt||{name:g.name})}<button type="button" id="giOwn" class="${cur===""?"on":""}">${okImg(g.img)?draw(g,def,"kti"):`<span class="kti giup">${ic("plus")}</span>`}<span>${okImg(g.img)?"Změnit vlastní":"Vlastní obrázek"}</span></button></div><input type="file" id="giFile" accept="image/*" hidden>
     ${GROUPS.map(([t,l])=>`<h3>${t}</h3><div class="gigrid">${l.map(([k,n])=>b(k,n,{icon:k})).join("")}</div>`).join("")}
     <p class="small muted">Barvu bere obrázek podle typu cíle. Vlastní obrázek se zmenší a uloží k plánu, je vidět i v PDF.</p></div>`, c=>{
     c.querySelectorAll("[data-gi]").forEach(e=>e.onclick=()=>{ delete g.img; if(e.dataset.gi==="auto") delete g.icon; else g.icon=e.dataset.gi; APP.close(); done(); });

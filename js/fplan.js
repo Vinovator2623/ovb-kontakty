@@ -46,6 +46,7 @@ const RISKDEF={ death:{n:"Úmrtí",u:"Kč",why:"splacení úvěrů, příjem rod
 const RISKSTD=["death","inv","tn","zo","pn","hosp","ltc"], UNITS=["Kč","Kč/den","Kč/měs."];
 const riskList=P=>(P.riskList||RISKSTD.map(k=>({k}))).map(r=>Object.assign({n:"",u:"Kč",why:""},RISKDEF[r.k],r));
 const ownRisks=P=>P.riskList||(P.riskList=RISKSTD.map(k=>({k})));
+const rokyG=n=>{ n=num(n); return String(n).replace(".",",")+" "+(n===1||!Number.isInteger(n)?"roku":"let"); };
 const riskFmt=(r,v,p)=>!num(v)? "–" : FPG.amount(r.u,num(v),r.k==="tn"?num(p):0);
 const roky=n=>{ n=num(n); return String(n).replace(".",",")+" "+(n===1?"rok":n>1&&n<5&&Number.isInteger(n)?"roky":Number.isInteger(n)?"let":"roku"); };
 const nowOf=(P,id)=>(P.risksNow||{})[id]||{};
@@ -91,12 +92,28 @@ const adults=P=>P.people.filter(x=>x.kind==="adult");
 const ageOf=x=>num(x.birthYear)? yearNow()-num(x.birthYear) : "";
 const personName=(P,id)=>{ if(id==="rodina") return "rodina"; if(id==="rodice") return "rodiče"; const x=P.people.find(y=>y.id===id); return x? (x.name||"?") : (id||"rodina"); };
 // Stejné vzorce jako Kalkulačky a Excel „Investiční kalkulačka na vše“ (js/fin.js): poplatek placená ÷ (1 + poplatek), vklad na začátku měsíce
-function fvCalc(monthly, lump, years, rate, fee){ return FIN.invest({pay:monthly, lump, years, rate, fee, feeL:fee}).end; }
 const stateDps=own=>{ own=num(own); return own<500? 0 : Math.min(340, Math.round(own*0.2)); };
-function prodCalc(pr, plus){
-  const own=num(plus && num(pr.monthlyPlus)? pr.monthlyPlus : pr.monthly), emp=num(pr.employer), st= pr.kind==="dps"? stateDps(own) : 0;
-  const fv= num(pr.years)>0 && !["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(pr.kind)? fvCalc(own+emp+st, pr.lump, pr.years, pr.rate, pr.fee) : 0;
-  return {own, emp, st, fv, total:own+emp+st};
+/* Frekvence placení: částka v poli „monthly“ platí za zvolené období. Do měsíčních výdajů a součtů jde jen měsíční platba. */
+const FREQ=[["m","měsíčně","/měs."],["q","čtvrtletně","/čtvrtletí"],["h","pololetně","/půl roku"],["y","ročně","/rok"],["o","jednorázově"," jednorázově"]];
+const FPER={m:12,q:4,h:2,y:1,o:0};
+const freqOf=x=>FREQ.find(f=>f[0]===x.freq)||FREQ[0], payM=x=>freqOf(x)[0]==="m"? num(x.monthly) : 0;
+const payAmt=(x,plus)=>num(plus && num(x.monthlyPlus)? x.monthlyPlus : x.monthly);
+const payTxt=(x,plus)=>payAmt(x,plus)? kc(payAmt(x,plus))+freqOf(x)[2] : "–";
+const payMix=(L,plus)=>FREQ.map(f=>{ const v=L.filter(x=>freqOf(x)===f).reduce((s,x)=>s+payAmt(x,plus),0); return v? kc(v)+f[2] : ""; }).filter(Boolean).join(" + ")||kc(0)+"/měs.";
+const offPay=P=>P.products.filter(x=>x.kind!=="hypo"&&freqOf(x)[0]!=="m"&&num(x.monthly));
+// vývoj spoření: vlastní vklad v zadané frekvenci, příspěvky státu a zaměstnavatele měsíčně
+function prodSim(x, plus){ const c=prodBase(x,plus), o={years:x.years, rate:x.rate, fee:x.fee, feeL:x.fee}, f=freqOf(x)[0];
+  if(f==="m") return FIN.invest(Object.assign({pay:c.total, lump:x.lump},o));
+  const a=FIN.invest(Object.assign({pay:f==="o"?0:payAmt(x,plus), per:f, lump:num(x.lump)+(f==="o"?payAmt(x,plus):0)},o)), b=FIN.invest(Object.assign({pay:c.emp+c.st},o));
+  return {end:a.end+b.end, gain:a.gain+b.gain, rows:a.rows.map((q,i)=>({y:q.y, v:q.v+b.rows[i].v, paid:q.paid+b.rows[i].paid}))}; }
+// renta z naspořených peněz: rovnoměrná výplata, bez dalšího výnosu
+const rentYears=(P,x)=>x.rentY===""||x.rentY==null? num(P.payoutYears)||20 : num(x.rentY);
+const rentOf=(P,x)=>{ const y=rentYears(P,x), v=["dps","dip"].includes(x.kind)&&y>0? prodCalc(x).fv/(y*12) : 0; return v>0? {y, v} : null; };
+function prodCalc(pr, plus){ const b=prodBase(pr,plus); return Object.assign(b,{fv: num(pr.years)>0 && !["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(pr.kind)? prodSim(pr,plus).end : 0}); }
+// own = vlastní vklad přepočtený na měsíc
+function prodBase(pr, plus){
+  const own=payAmt(pr,plus)*FPER[freqOf(pr)[0]]/12, emp=num(pr.employer), st= pr.kind==="dps"? stateDps(own) : 0;
+  return {own, emp, st, total:own+emp+st};
 }
 // Odpočet ze základu daně (DPS nad 1 700 Kč + DIP), max. 48 000 Kč ročně na osobu, daň 15 %
 function taxBack(P, plus){
@@ -122,7 +139,7 @@ const moneyAuto=(P,k)=>P.assets.filter(x=>MONEY.find(m=>m[2].test(x.n||""))===MO
 const moneyOf=(P,k)=>{ const v=(P.money||{})[k]; return v===""||v==null? moneyAuto(P,k) : num(v); };
 function totals(P){
   const net=adults(P).reduce((s,a)=>s+num(a.net),0)+num(P.otherIncome), exp=expRows(P).reduce((s,x)=>s+num(x.v),0);
-  const own=P.products.filter(x=>x.kind!=="hypo").reduce((s,x)=>s+num(x.monthly),0);
+  const own=P.products.filter(x=>x.kind!=="hypo").reduce((s,x)=>s+payM(x),0);
   const bonus=P.products.reduce((s,x)=>{ const c=prodCalc(x); return s+c.emp+c.st; },0);
   const assets=P.assets.reduce((s,x)=>s+num(x.v),0), debts=P.debts.reduce((s,x)=>s+num(x.balance),0);
   return {net, exp, own, bonus, free:net-exp-own, assets, debts, worth:assets-debts, tax:taxBack(P)};
@@ -199,27 +216,28 @@ function docPages(P, ex){
       <div class="card line"><div class="lab">Závazky</div><div class="val" style="font-size:15pt">${mil(t.debts)} Kč</div><div class="sub">${P.debts.map(x=>`${h(x.n)}${num(x.rate)?" "+String(x.rate).replace(".",",")+" %":""}${num(x.pay)?", splátka "+kc(x.pay):""}${x.fixTo?", fixace do "+D.fmtDate(x.fixTo):""}`).join(" · ")}</div></div></div>`:""}`));
 
   /* 3 rozpočet */
-  const sumG=gs=>P.products.filter(x=>gs.includes(x.goal) && x.kind!=="hypo").reduce((s,x)=>s+num(x.monthly),0);
+  const sumG=gs=>P.products.filter(x=>gs.includes(x.goal) && x.kind!=="hypo").reduce((s,x)=>s+payM(x),0);
+  // když se skupina platí jen ročně, čtvrtletně apod., ukáže se tato platba místo nuly
+  const sumTxt=(gs,v)=>{ const L=offPay(P).filter(x=>gs.includes(x.goal)); return v||!L.length? kc(v) : payMix(L); };
   const longT=sumG(["duchod","deti","investice"]), midT=sumG(["bydleni","auto","jine"]), res=sumG(["rezerva"]), base=sumG(["rizika","pece"]);
   const descOf=gs=>[...new Set(P.products.filter(x=>gs.includes(x.goal)&&x.kind!=="hypo"&&num(x.monthly)).map(x=>(x.title||KINDS[x.kind].n.replace(/ \(.*\)/,"")).toLowerCase()))].slice(0,3).join(", ").replace(/^(.{52}).+$/,"$1…");
   const ex2=expRows(P).filter(x=>num(x.v)>0).sort((a,b)=>num(b.v)-num(a.v)), exTot=ex2.reduce((s,x)=>s+num(x.v),0)||1, barCols=["#1B2A5C","#2A9D8F","#1BA3D9","#E39B2D","#7B6CB0","#9AA3B2","#4C9F70","#E76F51"];
   let bx=0; const bars=ex2.map((x,i)=>{ const w=num(x.v)/exTot*520, s=`<rect x="${bx}" y="0" width="${Math.max(1,w-2)}" height="24" fill="${barCols[i%8]}"/>${w>70?`<text x="${bx+8}" y="16" fill="#fff" font-weight="600">${h(x.n.split(" ")[0])} ${nf(x.v)}</text>`:""}`; bx+=w; return s; }).join("");
   const resMonths=t.net? num(P.reserveNow)/t.net : 0, inPlan=t.own, pctPlan=t.net? Math.round(inPlan/t.net*100) : 0;
-  const row=(y,fill,dot,title,desc,v)=>`<rect x="64" y="${y}" width="392" height="38" rx="8" fill="${fill}"/><circle cx="86" cy="${y+19}" r="9" fill="${dot}"/><text x="104" y="${y+16}" fill="#1B2A5C" font-weight="700">${title}</text><text x="104" y="${y+31}" fill="#717A8C" font-size="10.5">${h(desc)}</text><text x="440" y="${y+24}" text-anchor="end" fill="#1B2A5C" font-weight="700" font-size="14">${kc(v)}</text>`;
+  const row=(y,fill,dot,title,desc,v)=>`<rect x="64" y="${y}" width="392" height="38" rx="8" fill="${fill}"/><circle cx="86" cy="${y+19}" r="9" fill="${dot}"/><text x="104" y="${y+16}" fill="#1B2A5C" font-weight="700">${title}</text><text x="104" y="${y+31}" fill="#717A8C" font-size="10.5">${h(desc)}</text><text x="440" y="${y+24}" text-anchor="end" fill="#1B2A5C" font-weight="700" font-size="14">${v}</text>`;
   add("rozp","Rozpočtový domeček",page("teal", head("Váš rozpočtový domeček","Nejdřív pevné základy, pak rezerva, a teprve potom přání.","wallet")+`
     <svg viewBox="0 0 520 330" width="100%" style="display:block;margin:0 0 5mm"><g font-family="Inter">
       <polygon points="260,6 504,96 16,96" fill="#1B2A5C"/><rect x="370" y="22" width="26" height="44" fill="#1B2A5C"/>
       <text x="260" y="70" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="1.5">PŘÍJEM ${kc(t.net)}</text>
       <rect x="44" y="96" width="432" height="188" fill="#F6F7FA"/><g font-size="13">
-      ${row(108,"#EEEBF7","#7B6CB0","Dlouhodobá přání",descOf(["duchod","deti","investice"])||"důchod, děti, investice",longT)}
-      ${row(152,"#E5F3EB","#4C9F70","Střednědobá přání",descOf(["bydleni","auto","jine"])||"bydlení, auto, větší nákupy",midT)}
-      ${row(196,"#E2F2FA","#1BA3D9","Rezerva",descOf(["rezerva"])||"dostupná do pár dní",res)}
-      ${row(240,"#ECEEF2","#9AA3B2","Osobní spotřeba",ex2.slice(0,4).map(x=>x.n.toLowerCase()).join(", ").replace(/^(.{52}).+$/,"$1…"),t.exp)}</g>
-      <rect x="20" y="284" width="480" height="40" rx="6" fill="#2A9D8F"/><text x="40" y="309" fill="#fff" font-size="13" font-weight="700" letter-spacing="1.2">ZÁKLADY · ZAJIŠTĚNÍ PŘÍJMŮ A MAJETKU</text><text x="480" y="309" text-anchor="end" fill="#fff" font-size="14" font-weight="700">${kc(base)}</text></g></svg>
-    ${ex2.length?`<h3 style="margin-top:0">Kam jdou peníze z osobní spotřeby</h3><svg viewBox="0 0 520 58" width="100%" style="display:block"><g font-family="Inter" font-size="10.5">${bars}
-      <text x="0" y="44" fill="#717A8C">${ex2.map((x,i)=>`<tspan ${i?'dx="12"':""} fill="${barCols[i%8]}">●</tspan> ${h(x.n.toLowerCase())} ${nf(x.v)}`).join("")}</text></g></svg>`:""}
+      ${row(108,"#EEEBF7","#7B6CB0","Dlouhodobá přání",descOf(["duchod","deti","investice"])||"důchod, děti, investice",sumTxt(["duchod","deti","investice"],longT))}
+      ${row(152,"#E5F3EB","#4C9F70","Střednědobá přání",descOf(["bydleni","auto","jine"])||"bydlení, auto, větší nákupy",sumTxt(["bydleni","auto","jine"],midT))}
+      ${row(196,"#E2F2FA","#1BA3D9","Rezerva",descOf(["rezerva"])||"dostupná do pár dní",sumTxt(["rezerva"],res))}
+      ${row(240,"#ECEEF2","#9AA3B2","Osobní spotřeba",ex2.slice(0,4).map(x=>x.n.toLowerCase()).join(", ").replace(/^(.{52}).+$/,"$1…"),kc(t.exp))}</g>
+      <rect x="20" y="284" width="480" height="40" rx="6" fill="#2A9D8F"/><text x="40" y="309" fill="#fff" font-size="13" font-weight="700" letter-spacing="1.2">ZÁKLADY · ZAJIŠTĚNÍ PŘÍJMŮ A MAJETKU</text><text x="480" y="309" text-anchor="end" fill="#fff" font-size="14" font-weight="700">${sumTxt(["rizika","pece"],base)}</text></g></svg>
+    ${ex2.length?`<h3 style="margin-top:0">Kam jdou peníze z osobní spotřeby</h3><svg viewBox="0 0 520 26" width="100%" style="display:block"><g font-family="Inter" font-size="10.5">${bars}</g></svg><div class="fpleg">${ex2.map((x,i)=>`<span><i style="width:2.4mm;height:2.4mm;border-radius:50%;background:${barCols[i%8]}"></i>${h(x.n.toLowerCase())} ${nf(x.v)}</span>`).join("")}</div>`:""}
     <div class="grid3" style="margin-top:4mm">
-      <div class="card tint"><div class="lab">Do plánu</div><div class="val">${kc(inPlan)}</div><div class="sub">${pctPlan} % příjmu, ideál 10 až 20 %</div></div>
+      <div class="card tint"><div class="lab">Do plánu</div><div class="val">${kc(inPlan)}</div><div class="sub">${pctPlan} % příjmu, ideál 10 až 20 %${offPay(P).length?"<br>mimo to "+payMix(offPay(P)):""}</div></div>
       <div class="card ${t.free<0?"warn":"ok"}"><div class="lab">Zůstává volně</div><div class="val">${kc(t.free)}</div><div class="sub">${t.free<0?"výdaje a plán převyšují příjem":"část na účet jako hotovost po ruce"}</div></div>
       <div class="card ${resMonths>=3?"ok":"warn"}"><div class="lab">Rezerva dnes</div><div class="val">${resMonths.toLocaleString("cs-CZ",{maximumFractionDigits:1})}× příjem</div><div class="sub">${t.net?`máte ${kc(P.reserveNow)}, doporučeno ${kc(t.net*3)} (3 čisté měsíční příjmy)`:"doporučené jsou 3 čisté měsíční příjmy"}</div></div></div>`));
 
@@ -246,13 +264,13 @@ function docPages(P, ex){
   const usedRisks=RISKS.filter(([k])=>ins.some(x=>num(rv(x.id,k))));
   if(usedRisks.length){
     const lifeP=P.products.filter(x=>x.kind==="zivot");
-    const perWho={}; lifeP.forEach(x=>{ perWho[x.who]=(perWho[x.who]||0)+num(x.monthly); });
+    const perWho={}; lifeP.forEach(x=>{ (perWho[x.who]=perWho[x.who]||[]).push(x); });
     const recP=[...new Set([...lifeP.map(x=>x.partner||(x.partnerName?"x:"+x.partnerName:"")).filter(Boolean), P.altPartner].filter(Boolean))].slice(0,3);
     add("zaj","Co je potřeba zajistit",page("coral", head("Co je potřeba zajistit","Hlavně to, co by rodinu finančně položilo: úvěry a příjem až do penze.","umbrella")+`
       <table style="font-size:9.3pt"><tr><th>Riziko</th>${ins.map(x=>`<th class="r">${h(x.name||"?")}</th>`).join("")}<th>Proč</th></tr>
-      ${usedRisks.map(([k,n,why,R])=>`<tr><td><span class="dot"></span><b>${h(n)}</b></td>${ins.map(x=>`<td class="r">${k==="inv"&&num(rv(x.id,k))?"až ":""}${riskFmt(R,rv(x.id,k),rv(x.id,"tnp"))}</td>`).join("")}<td>${h(why)}</td></tr>`).join("")}</table>
+      ${usedRisks.map(([k,n,why,R])=>`<tr><td><span class="dot"></span><b>${h(n)}</b>${(P.recNotes||{})[k]?`<div style="font-size:7.8pt;color:var(--muted);line-height:1.35;white-space:pre-wrap;max-width:60mm;margin-left:4.6mm">${h(P.recNotes[k])}</div>`:""}</td>${ins.map(x=>`<td class="r">${k==="inv"&&num(rv(x.id,k))?"až ":""}${riskFmt(R,rv(x.id,k),rv(x.id,"tnp"))}</td>`).join("")}<td>${h(why)}</td></tr>`).join("")}</table>
       <p class="note" style="margin-top:2mm">Částky v Kč.${P.showCare?" Dlouhodobá péče má v plánu vlastní stránku.":""}${P.riskNote?" "+h(P.riskNote):""}</p>
-      ${Object.keys(perWho).length?`<div class="grid3" style="margin-top:5mm">${Object.entries(perWho).slice(0,3).map(([w,v])=>`<div class="card tint" style="text-align:center"><div class="lab">${h(personName(P,w))}</div><div class="val">${kc(v)}</div><div class="sub">měsíčně</div></div>`).join("")}</div>`:""}
+      ${Object.keys(perWho).length?`<div class="grid3" style="margin-top:5mm">${Object.entries(perWho).slice(0,3).map(([w,v])=>`<div class="card tint" style="text-align:center"><div class="lab">${h(personName(P,w))}</div><div class="val" ${v.some(x=>freqOf(x)[0]!=="m")?'style="font-size:13pt"':""}>${v.some(x=>freqOf(x)[0]!=="m")?payMix(v):kc(v.reduce((s,x)=>s+num(x.monthly),0))}</div><div class="sub">${v.some(x=>freqOf(x)[0]!=="m")?"platba":"měsíčně"}</div></div>`).join("")}</div>`:""}
       <p style="margin-top:5mm;font-size:9pt;color:var(--muted)">Dá se pojistit i víc: hospitalizace, denní odškodné za úraz, pojištění na cesty, auto, odpovědnost v zaměstnání nebo pojištění schopnosti splácet úvěr.</p>
       ${recP.length?`<h3 style="margin-top:4mm">Doporučení partneři</h3><div class="grid2">${recP.map((k,i)=>`<div class="card line" style="display:flex;gap:4mm;align-items:center">${logoHtml(k,"height:12mm;max-width:30mm")}<div style="font-size:8.6pt"><b style="color:var(--navy)">${h(partnerInfo(k).n)}</b><br>${i===0&&lifeP.length?"navržené řešení, detail na stránce produktu":"alternativa s podobným krytím pro porovnání"}</div></div>`).join("")}</div>`:""}`));
   }
@@ -260,11 +278,11 @@ function docPages(P, ex){
   /* porovnání se současnou pojistkou: jen když jsou vyplněné její částky */
   if(hasNow(P)){
     const who=ins.filter(x=>RISKS.some(([k])=>num(nowOf(P,x.id)[k])));
-    const all=[], fam=P.products.filter(y=>y.kind==="zivot"&&y.who==="rodina").reduce((s,y)=>s+num(y.monthly),0);
+    const all=[], fam=P.products.filter(y=>y.kind==="zivot"&&y.who==="rodina"&&num(y.monthly));
     add("porov","Porovnání se současnou pojistkou",page("coral", head("Vaše pojistka dnes a náš návrh",P.nowName?`Současná smlouva: ${h(P.nowName)}. Kde stačí a kde by peníze chyběly.`:"Kde současná smlouva stačí a kde by peníze chyběly.","shield")+who.map((x,i)=>{
-      const N=nowOf(P,x.id), L=RISKS.filter(([k])=>num(N[k])||num(rv(x.id,k))), pay=P.products.filter(y=>y.kind==="zivot"&&y.who===x.id).reduce((s,y)=>s+num(y.monthly),0);
+      const N=nowOf(P,x.id), L=RISKS.filter(([k])=>num(N[k])||num(rv(x.id,k))), own=P.products.filter(y=>y.kind==="zivot"&&y.who===x.id&&num(y.monthly)), odd=own.some(y=>freqOf(y)[0]!=="m"), pay=odd?0:own.reduce((s,y)=>s+num(y.monthly),0);
       const rows=L.map(([k,n,,R])=>({n, u:R.u, a:num(N[k]), b:num(rv(x.id,k)), pa:k==="tn"?num(N.tnp):0, pb:k==="tn"?num(rv(x.id,"tnp")):0, note:(P.riskNotes||{})[k]})); all.push(...rows);
-      return `<h3 style="margin-top:${i?6:0}mm">${h(x.name||"?")}</h3>${FPG.compare(rows,{la:"Dnes", lb:"Doporučeno", plan:true, hi:P.cmpHi!==false, pay:num(N.pay)?[num(N.pay), pay, fam?"celá rodina "+kc(fam):""]:null})}`; }).join("")+`
+      return `<h3 style="margin-top:${i?6:0}mm">${h(x.name||"?")}</h3>${FPG.compare(rows,{la:"Dnes", lb:"Doporučeno", plan:true, hi:P.cmpHi!==false, pay:num(N.pay)?[num(N.pay), pay, odd?payMix(own):fam.length?"celá rodina "+payMix(fam):""]:null})}`; }).join("")+`
       <p class="note">Částky v Kč podle údajů ze současné smlouvy.${FPG.progNote(all)} Samotné částky nestačí: před změnou porovnáme i rozsah krytí, výluky, čekací doby a zdravotní stav. Současnou smlouvu neukončujte dřív, než začne platit nová.</p>`));
   }
 
@@ -293,10 +311,10 @@ function docPages(P, ex){
     const Rmax=Math.max(...pens.map(x=>x.p? x.p.R : yearNow()+30)), years=Rmax-yearNow();
     const cap=gapT*12*num(P.payoutYears), capInf=cap*Math.pow(1+num(P.inflation)/100, years);
     const dprods=P.products.filter(x=>x.goal==="duchod");
-    const line=(x,plus)=>{ const c=prodCalc(x,plus); return `<tr><td>${h((x.title||KINDS[x.kind].n.split(" (")[0]))} · ${h(personName(P,x.who))}: ${nf(c.own)}${c.emp?" + "+nf(c.emp)+" zaměstn.":""}${c.st?" + "+nf(c.st)+" stát":""}</td><td class="r">${mil(c.fv)}</td></tr>`; };
-    const sum=plus=>dprods.reduce((s,x)=>s+prodCalc(x,plus).fv,0), own=plus=>dprods.reduce((s,x)=>s+prodCalc(x,plus).own,0);
+    const line=(x,plus)=>{ const c=prodCalc(x,plus); return `<tr><td>${h((x.title||KINDS[x.kind].n.split(" (")[0]))} · ${h(personName(P,x.who))}: ${freqOf(x)[0]==="m"?nf(c.own):payTxt(x,plus)}${c.emp?" + "+nf(c.emp)+" zaměstn.":""}${c.st?" + "+nf(c.st)+" stát":""}</td><td class="r">${mil(c.fv)}</td></tr>`; };
+    const sum=plus=>dprods.reduce((s,x)=>s+prodCalc(x,plus).fv,0);
     const hasPlus=dprods.some(x=>num(x.monthlyPlus)), pB=capInf? sum(false)/capInf*100 : 0, pP=capInf? sum(true)/capInf*100 : 0;
-    const card=(plus,cls)=>`<div class="card ${cls}"><div class="lab">${plus?"Varianta Plus":"Základní plán"} · ${kc(own(plus))}/měs.</div><table style="font-size:8.8pt;margin-top:1mm">${dprods.map(x=>line(x,plus)).join("")}<tr class="sum"><td>Naspořeno</td><td class="r">${mil(sum(plus))}</td></tr></table>
+    const card=(plus,cls)=>`<div class="card ${cls}"><div class="lab">${plus?"Varianta Plus":"Základní plán"} · ${payMix(dprods,plus)}</div><table style="font-size:8.8pt;margin-top:1mm">${dprods.map(x=>line(x,plus)).join("")}<tr class="sum"><td>Naspořeno</td><td class="r">${mil(sum(plus))}</td></tr>${num(P.payoutYears)&&sum(plus)?`<tr><td>Renta po dobu ${rokyG(P.payoutYears)}</td><td class="r"><b>${kc(sum(plus)/num(P.payoutYears)/12)}/měs.</b></td></tr>`:""}</table>
       <div style="margin-top:2mm"><div style="height:4mm;background:${plus?"#fff":"#EEEBF7"};border-radius:2mm"><div style="width:${Math.min(100,plus?pP:pB)}%;height:4mm;background:var(--${plus?"green":"violet"});border-radius:2mm"></div></div><div class="sub" style="margin-top:1mm"><b style="color:var(--${plus?"green":"navy"})">${Math.round(plus?pP:pB)} %</b> cíle${plus&&taxBack(P,true)?`, navíc ${kc(taxBack(P,true))} ročně zpět na dani`:""}</div></div></div>`;
     add("duch","Důchod",page("violet", head("Klidný a důstojný důchod","V roce 2045 připadnou na jednoho důchodce jen 2 pracující. V roce 1980 jich bylo přes 4.","chair")+`
       <table><tr><th></th>${pens.map(x=>`<th class="r">${h(x.a.name||"?")}${x.p?` (${x.p.R})`:""}</th>`).join("")}${pens.length>1?`<th class="r">Celkem</th>`:""}</tr>
@@ -308,7 +326,7 @@ function docPages(P, ex){
         <div class="b"><div class="n">2 · INFLACE ${String(num(P.inflation)).replace(".",",")} %</div><div class="v">${mil(capInf)} Kč</div><div class="d">v cenách roku ${Rmax}</div></div></div>
       ${dprods.length?`<div class="grid2" style="margin-top:6mm">${card(false,"")}${hasPlus?card(true,"ok"):""}</div>
       ${hasPlus?`<p style="font-size:9pt;margin-top:4mm">Doporučujeme začít rovnou Variantou Plus. Pozdější navyšování se odkládá a každý rok bez spoření se pak dohání draze.</p>`:""}`:""}
-      <p class="note">Státní důchod: orientační výpočet podle zákona o důchodovém pojištění (${PENSION.source}: základní výměra ${nf(PENSION.zv)} Kč, redukční hranice ${nf(PENSION.rh1)} a ${nf(PENSION.rh2)} Kč, ${pens.filter(x=>x.p).map(x=>`${h(x.a.name)} ${x.p.yrs} let pojištění × ${x.p.pct.toLocaleString("cs-CZ",{maximumFractionDigits:3})} %`).join(", ")}), v dnešních cenách. Skutečný důchod závisí na výdělcích za celou kariéru. Modelové zhodnocení: DPS 6 %, akciové fondy 8 % ročně, výnosy nejsou zaručené.</p>`));
+      <p class="note">Státní důchod: orientační výpočet podle zákona o důchodovém pojištění (${PENSION.source}: základní výměra ${nf(PENSION.zv)} Kč, redukční hranice ${nf(PENSION.rh1)} a ${nf(PENSION.rh2)} Kč, ${pens.filter(x=>x.p).map(x=>`${h(x.a.name)} ${x.p.yrs} let pojištění × ${x.p.pct.toLocaleString("cs-CZ",{maximumFractionDigits:3})} %`).join(", ")}), v dnešních cenách. Skutečný důchod závisí na výdělcích za celou kariéru. Modelové zhodnocení: DPS 6 %, akciové fondy 8 % ročně, výnosy nejsou zaručené.${dprods.length?" Renta je naspořená částka rozdělená na stejné měsíční výplaty, bez dalšího výnosu, před zdaněním a v budoucích cenách.":""}</p>`));
   }
 
   /* 8 plán v čase */
@@ -319,14 +337,15 @@ function docPages(P, ex){
     const ticks=[y0]; const st=Math.max(1,Math.round((y1-y0)/4)); for(let y=y0+st;y<y1-1;y+=st) ticks.push(y); ticks.push(y1);
     const arrows=tl.slice(0,8).map(x=>{ const G=GOALS[x.goal]||GOALS.jine, gl=P.goals.filter(g=>g.cat===x.goal), col=HEX[G.c]||HEX.navy, xe=Math.max(40,X(end(x))), c=prodCalc(x), inside=xe>300;
       const label=x.wish||(KINDS[x.kind]||KINDS.jine).n;
-      return `<div class="arw"><div class="lg">${logoHtml(x.partner||(x.partnerName?"x:"+x.partnerName:""))}</div><div><div class="meta"><span><b>${h(personName(P,x.who))}</b> · ${kc(c.own)}/měs.${c.emp+c.st?` + ${kc(c.emp+c.st)} příspěvky`:""}${x.strategy?" · "+h(x.strategy):""}</span><span><b>${c.fv?mil(c.fv):"jistota"}</b></span></div>
+      return `<div class="arw"><div class="lg">${logoHtml(x.partner||(x.partnerName?"x:"+x.partnerName:""))}</div><div><div class="meta"><span><b>${h(personName(P,x.who))}</b> · ${num(x.monthly)?payTxt(x):kc(x.lump)+" jednorázově"}${c.emp+c.st?` + ${kc(c.emp+c.st)}${freqOf(x)[0]==="m"?"":"/měs."} příspěvky`:""}${x.strategy?" · "+h(x.strategy):""}</span><span><b>${h(osaNote(x))}</b></span></div>
         <svg viewBox="0 0 500 30" width="100%"><path d="M0,3 H${xe-22} L${xe},15 L${xe-22},27 H0 Z" fill="${col}"/><text x="${inside?12:xe+10}" y="19" fill="${inside?"#fff":"#1B2A5C"}" font-family="Inter" font-size="10.5">${h(label)}</text></svg></div>
-        ${gl.length===1&&(gl[0].icon||gl[0].img)? `<span style="--c:var(--${G.c})">${GICONS.draw(gl[0],G.ic,"goalic")}</span>` : `<svg class="goalic" style="--c:var(--${G.c});--cs:var(--${G.c}s)"><use href="#i-${G.ic}"/></svg>`}</div>`; }).join("");
+        ${x.icon||x.img? `<span style="--c:var(--${G.c})">${GICONS.draw(x,G.ic,"goalic")}</span>` : gl.length===1&&(gl[0].icon||gl[0].img)? `<span style="--c:var(--${G.c})">${GICONS.draw(gl[0],G.ic,"goalic")}</span>` : `<svg class="goalic" style="--c:var(--${G.c});--cs:var(--${G.c}s)"><use href="#i-${G.ic}"/></svg>`}</div>`; }).join("");
     add("cas","Finanční plán v čase",page("amber", head("Finanční plán v čase","Každá šipka je jeden produkt. Na jejím konci je vaše splněné přání nebo potřeba.","hourglass")+`
       <div class="arw" style="margin-bottom:3mm"><div></div><svg viewBox="0 0 500 22" width="100%"><g font-family="Inter" font-size="10" fill="#717A8C"><line x1="0" y1="6" x2="500" y2="6" stroke="#1B2A5C" stroke-width="1.5"/>${ticks.map((y,i)=>`<circle cx="${i===ticks.length-1?496:X(y)+(i?0:4)}" cy="6" r="${i===0||i===ticks.length-1?4:3}" fill="#1B2A5C"/><text x="${i===ticks.length-1?500:X(y)}" y="21" text-anchor="${i===0?"start":i===ticks.length-1?"end":"middle"}">${y}</text>`).join("")}</g></svg><div></div></div>
       ${arrows}
       <div class="card tint" style="margin-top:3mm"><div class="lab">Celkem pro splnění vašich potřeb</div><div style="display:flex;align-items:baseline;gap:4mm;flex-wrap:wrap;margin-top:1mm">
         <span class="val" style="font-size:20pt">${kc(t.own)}</span><span style="color:var(--muted)">měsíčně</span>
+        ${offPay(P).length?`<span class="val" style="font-size:13pt">+ ${payMix(offPay(P))}</span>`:""}
         ${t.bonus?`<span class="val" style="font-size:15pt;color:var(--green)">+ ${kc(t.bonus)}</span><span style="color:var(--muted)">od státu a zaměstnavatele</span>`:""}
         ${t.tax?`<span class="val" style="font-size:15pt;color:var(--green)">+ ${kc(t.tax)}</span><span style="color:var(--muted)">ročně zpět na dani</span>`:""}</div></div>
       <p class="note">Modelové zhodnocení podle produktu (DPS 6 %, akciové fondy 8 %, realitní fond 7 %, konzervativní fond 4 % ročně), výnosy nejsou zaručené.${t.free>0?` Hotovostní rezervu na účtu si odkládáte ze zbývajících ${kc(t.free)}.`:""}</p>`));
@@ -337,7 +356,7 @@ function docPages(P, ex){
   const whyGroups=ps=>{ const m=new Map(); ps.forEach(x=>{ const l=WHY.texts(x); if(!l.length) return; const k=x.kind+"|"+l.join("|"), g=m.get(k); if(!g) m.set(k,{n:KINDS[x.kind].n.split(" (")[0], x, l}); }); return [...m.values()]; };
   const riskNote=ps=>ps.some(x=>["dps","dip","invest","rezerva"].includes(x.kind))?`<p class="note">Hodnota investic kolísá a výnosy nejsou zaručené. Daňové výhody a státní příspěvky platí při splnění zákonných podmínek.</p>`:"";
   const graphs=ps=>{ const L=ps.filter(x=>["dps","dip","invest","rezerva"].includes(x.kind)&&prodCalc(x).fv>0).slice(0,4), half=L.length>1; if(!L.length) return "";
-    return `<div class="${half?"grid2":""}" style="${half?"gap:4mm 6mm;":""}margin-top:5mm">${L.map(x=>{ const c=prodCalc(x), R=FIN.invest({pay:c.total, lump:x.lump, years:x.years, rate:x.rate, fee:x.fee, feeL:x.fee}), m=Math.round(num(x.years)*12);
+    return `<div class="${half?"grid2":""}" style="${half?"gap:4mm 6mm;":""}margin-top:5mm">${L.map(x=>{ const c=prodCalc(x), R=prodSim(x), m=Math.round(num(x.years)*12);
       return `<div><div class="lab" style="font-size:8pt;font-weight:700;color:var(--navy);margin-bottom:1mm">${h(x.title||KINDS[x.kind].n.split(" (")[0])} · ${h(personName(P,x.who))}: jak peníze porostou</div>${FPG.curve(R.rows,yearNow(),half)}${FPG.bar([["vaše vklady",c.own*m+num(x.lump),"#1B2A5C"],["stát",c.st*m,"#4C9F70"],["zaměstnavatel",c.emp*m,"#E39B2D"],["výnos",R.gain,"#1BA3D9"]])}</div>`; }).join("")}</div>`; };
   const P0=Object.assign({},P,{hiddenPartners:[]});
   [...partnersOf(P0),...kindPages(P0)].forEach((k,i)=>{ const off=(P.hiddenPartners||[]).includes(k);
@@ -352,16 +371,16 @@ function docPages(P, ex){
       const cols=ins.filter(x=>RR.some(([kk])=>num(rv(x.id,kk))));
       table+=`<table style="font-size:9.2pt"><tr><th>Krytí</th>${cols.map(x=>`<th class="r">${h(x.name)}</th>`).join("")}</tr>${RR.map(([kk,n,,R])=>`<tr><td>${h(n)}</td>${cols.map(x=>`<td class="r">${riskFmt(R,rv(x.id,kk),rv(x.id,"tnp"))}</td>`).join("")}</tr>`).join("")}
         ${life.some(x=>num(x.years))?`<tr><td>Doba trvání</td><td class="r" colspan="${Math.max(1,cols.length)}">${[...new Set(life.filter(x=>num(x.years)).map(x=>(life.length>1?h(personName(P,x.who))+" ":"")+roky(x.years)))].join(", ")}</td></tr>`:""}
-        <tr class="sum"><td>Platba měsíčně</td><td class="r" colspan="${Math.max(1,cols.length)}">${kc(life.reduce((s,x)=>s+num(x.monthly),0))}</td></tr></table>`; }
+        <tr class="sum"><td>Platba</td><td class="r" colspan="${Math.max(1,cols.length)}">${payMix(life)}</td></tr></table>`; }
     const other=prods.filter(x=>x.kind!=="zivot");
     if(other.length){
-      const rowsDef=[["Osoba",x=>personName(P,x.who)],["Vlastní vklad",x=>num(x.monthly)?kc(x.monthly)+"/měs.":"–"],["Varianta Plus",x=>num(x.monthlyPlus)?kc(x.monthlyPlus)+"/měs.":""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer):""],["Státní příspěvek",x=>x.kind==="dps"&&stateDps(x.monthly)?kc(stateDps(x.monthly)):""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba trvání",x=>num(x.years)?roky(x.years):""],["Daňový odpočet",x=>x.kind==="dip"?nf(num(x.monthly)*12)+" Kč/rok":x.kind==="dps"&&num(x.monthly)>1700?nf((num(x.monthly)-1700)*12)+" Kč/rok":""]];
+      const rowsDef=[["Osoba",x=>personName(P,x.who)],["Vlastní vklad",x=>payTxt(x)],["Varianta Plus",x=>num(x.monthlyPlus)?payTxt(x,true):""],["Zaměstnavatel",x=>num(x.employer)?kc(x.employer)+"/měs.":""],["Státní příspěvek",x=>prodCalc(x).st?kc(prodCalc(x).st)+"/měs.":""],["Jednorázově",x=>num(x.lump)?kc(x.lump):""],["Strategie",x=>x.strategy||""],["Doba trvání",x=>num(x.years)?roky(x.years):""],["Daňový odpočet",x=>{ const o=prodCalc(x).own; return x.kind==="dip"&&o?kc(Math.min(48000,o*12))+"/rok":x.kind==="dps"&&o>1700?kc(Math.min(48000,(o-1700)*12))+"/rok":""; }]];
       const extra=[]; other.forEach((x,j)=>String(x.params||"").split("\n").forEach(l=>{ const m=l.split(":"); if(m.length>1&&m[0].trim()){ let r=extra.find(e=>e[0]===m[0].trim()); if(!r){ r=[m[0].trim(),other.map(()=>"")]; extra.push(r); } r[1][j]=m.slice(1).join(":").trim(); } }));
       const used=rowsDef.filter(([,f])=>other.some(x=>f(x)));
       table+=`<table style="font-size:9.2pt;${life.length?"margin-top:4mm":""}"><tr><th></th>${other.map(x=>`<th class="r">${h(x.title||KINDS[x.kind].n.split(" (")[0])}</th>`).join("")}</tr>
         ${used.map(([n,f])=>`<tr><td>${n}</td>${other.map(x=>`<td class="r">${h(f(x)||"–")}</td>`).join("")}</tr>`).join("")}
         ${extra.map(([n,vals])=>`<tr><td>${h(n)}</td>${vals.map(v=>`<td class="r">${h(v||"–")}</td>`).join("")}</tr>`).join("")}
-        ${other.some(x=>prodCalc(x).fv)?`<tr class="sum"><td>Model na konci</td>${other.map(x=>{ const v=prodCalc(x).fv; return `<td class="r">${v?mil(v)+" Kč ("+(yearNow()+Math.round(num(x.years)))+")":"–"}</td>`; }).join("")}</tr>`:`<tr class="sum"><td>Platba</td>${other.map(x=>`<td class="r">${num(x.monthly)?kc(x.monthly)+"/měs.":"–"}</td>`).join("")}</tr>`}</table>`;
+        ${other.some(x=>prodCalc(x).fv)?`<tr class="sum"><td>Model na konci</td>${other.map(x=>{ const v=prodCalc(x).fv; return `<td class="r">${v?mil(v)+" Kč ("+(yearNow()+Math.round(num(x.years)))+")":"–"}</td>`; }).join("")}</tr>${other.some(x=>rentOf(P,x))?`<tr><td>Renta z naspořeného</td>${other.map(x=>{ const q=rentOf(P,x); return `<td class="r">${q?`<b>${kc(q.v)}/měs.</b> po dobu ${rokyG(q.y)}`:"–"}</td>`; }).join("")}</tr>`:""}`:`<tr class="sum"><td>Platba</td>${other.map(x=>`<td class="r">${payTxt(x)}</td>`).join("")}</tr>`}</table>${other.some(x=>rentOf(P,x))?`<p class="note" style="margin-top:2mm">Renta: naspořená částka rozdělená na stejné měsíční výplaty, bez dalšího výnosu, před zdaněním a v budoucích cenách.</p>`:""}`;
     }
     const why=whyGroups(prods);
     if(solo){ const G=GOALS[prods[0].goal]||GOALS.jine;
@@ -386,9 +405,9 @@ function docPages(P, ex){
   const rem=[...P.debts.filter(x=>x.fixTo).map(x=>({date:D.addDays(x.fixTo,-90), text:`3 měsíce před koncem fixace (${h(x.n)}, ${D.fmtDate(x.fixTo)})`})), ...P.reminders.filter(x=>x.text)].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const firstRev=EXTRA.addMonths(P.date, num(P.reviewMonths)||6);
   add("shr","Shrnutí a další kroky",page("leaf", `<div class="head" style="min-height:44mm"><span class="num">@@CH@@</span><h2>Shrnutí a další kroky</h2><p>Co jsme dohodli a kdy se znovu uvidíme.</p><svg class="ill" viewBox="0 0 64 64" style="width:34mm;height:34mm"><use href="#i-cal"/></svg></div>
-    <table style="font-size:9pt"><tr><th></th><th>Krok</th><th>Pro koho</th><th>Partner</th><th class="r">Měsíčně</th></tr>
-    ${P.products.map(x=>`<tr><td style="width:7mm"><svg style="width:4.5mm;height:4.5mm"><use href="#i-check"/></svg></td><td>${h(x.title||KINDS[x.kind].n)}</td><td>${h(personName(P,x.who))}</td><td>${h((partnerInfo(x.partner||(x.partnerName?"x:"+x.partnerName:""))||{n:"–"}).n)}</td><td class="r">${num(x.monthly)?kc(x.monthly):"–"}</td></tr>`).join("")}
-    <tr class="sum"><td></td><td colspan="3">Celkem z vlastních peněz</td><td class="r">${kc(t.own)}</td></tr></table>
+    <table style="font-size:9pt"><tr><th></th><th>Krok</th><th>Pro koho</th><th>Partner</th><th class="r">Platba</th></tr>
+    ${P.products.map(x=>`<tr><td style="width:7mm"><svg style="width:4.5mm;height:4.5mm"><use href="#i-check"/></svg></td><td>${h(x.title||KINDS[x.kind].n)}</td><td>${h(personName(P,x.who))}</td><td>${h((partnerInfo(x.partner||(x.partnerName?"x:"+x.partnerName:""))||{n:"–"}).n)}</td><td class="r">${payTxt(x)}</td></tr>`).join("")}
+    <tr class="sum"><td></td><td colspan="3">Celkem z vlastních peněz</td><td class="r">${payMix(P.products.filter(x=>x.kind!=="hypo"))}</td></tr></table>
     <div class="grid2" style="margin-top:5mm"><div class="card tint"><div class="lab">Kontroly plánu</div><div class="val" style="font-size:15pt">${num(P.reviewMonths)===12?"jednou ročně":"každých "+(num(P.reviewMonths)||6)+" měsíců"}</div><div class="sub">první v ${MONTHS[+firstRev.slice(5,7)-1].replace(/en$/,"nu").replace(/ec$/,"ci").replace(/ad$/,"adu").replace(/or$/,"oru").replace(/ezen$/,"eznu")} ${firstRev.slice(0,4)}</div></div>
       <div class="card"><div class="lab">Nezapomeňte se ozvat</div><div style="font-size:8.6pt;margin-top:1.5mm">${rem.length? rem.slice(0,4).map(r=>`<b>${r.date?D.fmtDate(r.date):""}</b>: ${r.text}`).join("<br>") : "kdykoli se ve vašem životě něco změní: dítě, bydlení, práce"}</div></div></div>
     ${P.note?`<div class="card" style="margin-top:4mm"><div class="lab">Doporučení poradce</div><div style="white-space:pre-wrap;font-size:9pt;margin-top:1mm">${h(P.note)}</div></div>`:""}
@@ -480,13 +499,17 @@ function analyzaBar(p,P){
   const L=analyzaItems(p,P); if(!L.length) return `<div class="fpan ok"><span>${ic("check")} Plán odpovídá analýze.</span><a class="btn small" href="#/analyza/${p.id}">Otevřít analýzu</a></div>`;
   return `<div class="fpan"><span>${ic("clipboard")} Z analýzy jde přenést nebo aktualizovat údaje: <b>${L.length}</b></span><button class="btn small primary" id="fpAn">Přenést z analýzy</button></div>`;
 }
+// obrázek vpravo na časové ose: vlastní u produktu, jinak obrázek cíle
+const osaArt=(P,x,cls)=>{ const G=GOALS[x.goal]||GOALS.jine, gl=P.goals.filter(g=>g.cat===x.goal); return GICONS.draw(x.icon||x.img? x : gl.length===1&&(gl[0].icon||gl[0].img)? gl[0] : {icon:"",name:""}, G.ic, cls); };
 let step="zakl", stepPlan="", openNew="";
 const stepDone=(P,k)=>({zakl:()=>!!(P.names&&P.adviser.name), dom:()=>P.people.some(x=>x.kind==="adult"&&num(x.net)), rozp:()=>totals(P).exp>0, cile:()=>P.goals.some(g=>g.name), zaj:()=>Object.values(P.risks||{}).some(r=>Object.values(r||{}).some(num)), duch:()=>P.people.some(x=>x.kind==="adult"&&num(x.gross)), prod:()=>P.products.length>0, shr:()=>!!(P.note||P.reminders.length)})[k]();
 const PICON={zivot:"family",dps:"piggy",dip:"chart",invest:"chart",rezerva:"wallet",ss:"house",hypo:"house",majetek:"house",auto:"shield",odpovednost:"shield",cestovni:"umbrella",pece:"care",ucet:"wallet",jine:"target"};
 const cv=c=>`style="--c:var(--${c});--cs:var(--${c}s)"`, gcol=g=>(GOALS[g]||GOALS.jine).c;
 const penText=a=>{ const r=pension(a); return r? `Odhad státního důchodu: <b>${kc(r.total)}</b> (základní ${nf(r.zv)} + procentní ${nf(r.pv)}${r.vy?" + výchovné "+nf(r.vy):""}), odchod ${r.R}, ${r.yrs} let pojištění.` : "Pro odhad důchodu vyplň hrubou mzdu."; };
 const statTiles=P=>{ const t=totals(P); return [["Čistý příjem",kc(t.net)],["Výdaje",kc(t.exp)],["Do plánu",kc(t.own)],["Zbývá",kc(t.free),t.free<0]]; };
-const prodResult=x=>{ const c=prodCalc(x); return [c.st?`státní příspěvek ${kc(c.st)}`:"", c.fv?`naspoří ${mil(c.fv)} Kč`:"", x.kind==="dip"?`odpočet ${nf(c.own*12)} Kč/rok`:""].filter(Boolean).join(" · "); };
+const osaNote=x=>{ if(x.osaNote) return x.osaNote; const c=prodCalc(x); return c.fv? mil(c.fv)+" Kč" : "jistota"; };
+const offNote=P=>offPay(P).length? `Mimo měsíční platby: <b>${payMix(offPay(P))}</b>. Do měsíčních výdajů ani do součtu „Do plánu“ se to nepočítá.` : "";
+const prodResult=(x,P)=>{ const c=prodCalc(x), q=rentOf(P,x); return [c.st?`státní příspěvek ${kc(c.st)}`:"", c.fv?`naspoří ${mil(c.fv)} Kč`:"", q?`renta ${kc(q.v)}/měs. po dobu ${rokyG(q.y)}`:"", x.kind==="dip"?`odpočet ${nf(c.own*12)} Kč/rok`:""].filter(Boolean).join(" · "); };
 const goalLine=g=>[num(g.amount)?kc(g.amount):"", g.year||g.when||""].filter(Boolean).join(" · ")||"doplň částku a rok";
 const personTitle=x=>x.name||({child:"Dítě",parent:"Rodič"}[x.kind]||"Dospělý");
 const payNote=P=>{ const d=debtPay(P), x=P.expenses.find(isPayRow), own=num((x||{}).v); return !d? "" : own>d? `Splátky závazků ${kc(d)} jsou součástí řádku ${x.n} (${kc(own)}).` : `Splátky závazků <b>${kc(d)}</b> měsíčně se započítaly samy. Do bydlení je už nepiš, jinak by se počítaly dvakrát.`; };
@@ -513,25 +536,28 @@ function editor(p,P){
     ${more("majetek",`Další majetek <span class="small muted">jen pro tebe, v PDF není</span>`,`${P.assets.map((x,i)=>money("assets",x,i,"byt, auto…")).join("")}${add("assets","Majetek")}`)}`,
   cile:()=>`${P.goals.map((g,i)=>item("goal-"+g.id,gcol(g.cat),`<button type="button" class="gibtn" data-gpick="${i}" title="Změnit obrázek" aria-label="Změnit obrázek cíle">${GICONS.draw(g,(GOALS[g.cat]||GOALS.jine).ic,"kti")}<i>${ic("pencil")}</i></button>`,`<span data-gname="${i}">${h(g.name||(GOALS[g.cat]||GOALS.jine).n)}</span>`,`<span data-gsum="${i}">${h(goalLine(g))}</span>`,"",`<div class="grid g3">${F(`goals.${i}.name`,"Název",g.name,{txt:1})}${SEL(`goals.${i}.cat`,"Typ",g.cat,Object.entries(GOALS).map(([k,v])=>[k,v.n]))}${F(`goals.${i}.amount`,"Částka (Kč)",g.amount)}${F(`goals.${i}.year`,"Rok",g.year)}${F(`goals.${i}.when`,"Nebo text (např. ihned)",g.when,{txt:1})}${F(`goals.${i}.prio`,"Pořadí v plánu",g.prio)}${F(`goals.${i}.desc`,"Popis pro klienta",g.desc,{txt:1,wide:1})}</div><div class="row between fpend"><button type="button" class="btn small" data-gpick="${i}">${ic("pencil")} Změnit obrázek</button>${DEL("goals",i,"Odebrat cíl")}</div>`)).join("")||`<p class="muted">Zatím žádný cíl. Začni tím, který klient řeší nejvíc.</p>`}
     <div class="row">${add("goals","Cíl")}</div>`,
-  zaj:()=>{ const RL=riskList(P), th=`<tr><th></th>${insured.map(x=>`<th>${h(x.name||"?")}</th>`).join("")}`, left=Object.keys(RISKDEF).filter(k=>!RL.some(r=>r.k===k));
+  zaj:()=>{ const RL=riskList(P), th=`<tr><th></th>${insured.map(x=>`<th>${h(x.name||"?")}</th>`).join("")}`, nt=(base,r)=>`<td><input class="fpnt" data-pf="${base}.${r.k}" value="${h((P[base]||{})[r.k]||"")}" placeholder="nepovinné" aria-label="${h("Poznámka: "+r.n)}"></td>`, left=Object.keys(RISKDEF).filter(k=>!RL.some(r=>r.k===k));
     const inp=(base,x,k,n)=>`<td><input data-pf="${base}.${x.id}.${k}" inputmode="decimal" value="${h(((P[base]||{})[x.id]||{})[k]||"")}" placeholder="–" aria-label="${h(n+" "+(x.name||""))}">${k==="tn"?`<select data-pf="${base}.${x.id}.tnp" class="fpprg" aria-label="${h("Progrese "+(x.name||""))}">${FPG.PROG.map(([v,t])=>`<option value="${v}" ${String(((P[base]||{})[x.id]||{}).tnp||"")===v?"selected":""}>${t}</option>`).join("")}</select>`:""}</td>`;
-    return `${box("Doporučené částky",`<div class="fpscroll"><table class="t fprisk"><thead>${th}<th></th></tr></thead><tbody id="fpRisks">${RL.map((r,i)=>`<tr data-rk="${h(r.k)}"><td><div class="fprn"><span class="nogrip" title="Přetáhni pro změnu pořadí" aria-hidden="true">${ic("grip")}</span>${RISKDEF[r.k]? `<span>${r.n}<span class="small muted">${r.u}</span></span>` : `<div class="fpown"><input data-pf="riskList.${i}.n" value="${h(r.n)}" placeholder="Název rizika" aria-label="Název rizika"><select data-pf="riskList.${i}.u" aria-label="Jednotka">${UNITS.map(u=>`<option ${u===r.u?"selected":""}>${u}</option>`).join("")}</select><input data-pf="riskList.${i}.why" value="${h(r.why)}" placeholder="Proč (do PDF)" aria-label="Proč"></div>`}</div></td>${insured.map(x=>inp("risks",x,r.k,r.n)).join("")}
+    return `${box("Doporučené částky",`<div class="fpscroll"><table class="t fprisk"><thead>${th}<th class="l">Poznámka do PDF</th><th></th></tr></thead><tbody id="fpRisks">${RL.map((r,i)=>`<tr data-rk="${h(r.k)}"><td><div class="fprn"><span class="nogrip" title="Přetáhni pro změnu pořadí" aria-hidden="true">${ic("grip")}</span>${RISKDEF[r.k]? `<span>${r.n}<span class="small muted">${r.u}</span></span>` : `<div class="fpown"><input data-pf="riskList.${i}.n" value="${h(r.n)}" placeholder="Název rizika" aria-label="Název rizika"><select data-pf="riskList.${i}.u" aria-label="Jednotka">${UNITS.map(u=>`<option ${u===r.u?"selected":""}>${u}</option>`).join("")}</select><input data-pf="riskList.${i}.why" value="${h(r.why)}" placeholder="Proč (do PDF)" aria-label="Proč"></div>`}</div></td>${insured.map(x=>inp("risks",x,r.k,r.n)).join("")}${nt("recNotes",r)}
       <td class="fprx"><button type="button" class="btn small ghost" data-rmv="-1" ${i?"":"disabled"} aria-label="${h(r.n)}: posunout nahoru">${ic("arrow-up")}</button><button type="button" class="btn small ghost" data-rmv="1" ${i<RL.length-1?"":"disabled"} aria-label="${h(r.n)}: posunout dolů">${ic("arrow-down")}</button><button type="button" class="btn small ghost" data-rdel aria-label="${h(r.n)}: odebrat" title="Odebrat">${ic("x")}</button></td></tr>`).join("")}</tbody></table></div>
       <div class="row fpradd"><select id="fpRiskNew" aria-label="Které riziko přidat">${left.map(k=>`<option value="${k}">${RISKDEF[k].n}</option>`).join("")}<option value="">Vlastní riziko…</option></select><button type="button" class="btn small" id="fpRiskAdd">+ Přidat riziko</button></div>`,"Co necháš prázdné, se v plánu neukáže. Pořadí změníš přetažením nebo šipkami, platí i pro PDF.")}
     ${more("dnes",`Současná pojistka pro porovnání <span class="small muted">${hasNow(P)?"porovnání je v plánu":"nevyplněno, v plánu není"}</span>`,`<p class="small muted">Opiš částky ze smlouvy, kterou klient má teď. V PDF přibude stránka Dnes a Doporučeno. Když nic nevyplníš, porovnání se v plánu neukáže.</p><div class="grid g2">${F("nowName","Pojišťovna nebo název smlouvy",P.nowName,{txt:1,ph:"nepovinné"})}</div>
-      <div class="fpscroll"><table class="t fprisk">${th}<th class="l">Poznámka do PDF</th></tr>${RL.map(r=>`<tr><td>${h(r.n||"Vlastní riziko")}<span class="small muted">${r.u}</span></td>${insured.map(x=>inp("risksNow",x,r.k,"Dnes "+r.n)).join("")}<td><input class="fpnt" data-pf="riskNotes.${r.k}" value="${h((P.riskNotes||{})[r.k]||"")}" placeholder="nepovinné" aria-label="${h("Poznámka: "+r.n)}"></td></tr>`).join("")}<tr><td><b>Platí měsíčně</b><span class="small muted">Kč</span></td>${insured.map(x=>inp("risksNow",x,"pay","Platí měsíčně")).join("")}<td></td></tr></table></div><label class="toggle" style="margin-top:8px"><input type="checkbox" data-pfc="cmpHi" ${P.cmpHi!==false?"checked":""}> Zvýraznit v PDF výhodnější částku</label>`,hasNow(P))}
+      <div class="fpscroll"><table class="t fprisk">${th}<th class="l">Poznámka do PDF</th></tr>${RL.map(r=>`<tr><td>${h(r.n||"Vlastní riziko")}<span class="small muted">${r.u}</span></td>${insured.map(x=>inp("risksNow",x,r.k,"Dnes "+r.n)).join("")}${nt("riskNotes",r)}</tr>`).join("")}<tr><td><b>Platí měsíčně</b><span class="small muted">Kč</span></td>${insured.map(x=>inp("risksNow",x,"pay","Platí měsíčně")).join("")}<td></td></tr></table></div><label class="toggle" style="margin-top:8px"><input type="checkbox" data-pfc="cmpHi" ${P.cmpHi!==false?"checked":""}> Zvýraznit v PDF výhodnější částku</label>`,hasNow(P))}
     ${box("Alternativa a poznámka",`<div class="grid g2">${SEL("altPartner","Druhá pojišťovna jako alternativa",P.altPartner,[["","nezobrazovat"],...partnerOpts.filter(x=>x[0]&&x[0]!=="x")])}${F("riskNote","Poznámka k zajištění",P.riskNote,{txt:1})}</div>`,"Na stránce Co je potřeba zajistit se vedle navrženého řešení ukáže logo druhé pojišťovny s textem „alternativa s podobným krytím“.")}
     ${more("graf","Graf života: co dá stát",`<p class="small muted">Orientačně v % čistého příjmu.</p><div class="grid g4">${F("est.pn","Neschopnost",P.est.pn)}${F("est.inv1","Invalidita 1. st.",P.est.inv1)}${F("est.inv3","Invalidita 3. st.",P.est.inv3)}${F("est.death","Úmrtí (vdovský, sirotčí)",P.est.death)}</div>`)}
     ${more("pece",`Stránka Dlouhodobá péče <span class="small muted">${P.showCare?"je v plánu":"není v plánu"}</span>`,`<label class="toggle"><input type="checkbox" data-pfc="showCare" ${P.showCare?"checked":""}> Zobrazit stránku Dlouhodobá péče</label><label class="toggle"><input type="checkbox" data-pfc="showParents" ${P.showParents?"checked":""}> I s odstavcem o rodičích</label><div class="grid g2">${F("careRent","Navržená renta (Kč/měs.)",P.careRent,{ph:"15000"})}</div>`)}`; },
   duch:()=>`${adults.map(([x,i])=>`<section class="fpbox"><h3>${h(x.name||"Dospělý")}</h3><div class="grid g3">${F(`people.${i}.gross`,"Hrubá mzda (Kč/měs.)",x.gross)}${F(`people.${i}.retireAge`,"Důchod ve věku",x.retireAge)}${F(`people.${i}.want`,"Chce v důchodu (Kč/měs.)",x.want)}${F(`people.${i}.insYears`,"Roky pojištění",x.insYears,{ph:"prázdné = důchodový věk − 20"})}${F(`people.${i}.kids`,"Vychované děti",x.kids)}</div><p class="fpnote" data-pen="${i}">${penText(x)}</p></section>`).join("")||`<p class="muted">Nejdřív přidej dospělého v kroku Domácnost.</p>`}
     ${box("Renta",`<div class="grid g2">${F("payoutYears","Renta po dobu (let)",P.payoutYears)}${F("inflation","Inflace (% ročně)",P.inflation)}</div>`,`Odhad podle vzorce ČSSZ, parametry ${PENSION.year}. Spoření na důchod přidáš v kroku Produkty.`)}`,
   prod:()=>`${P.products.map((x,i)=>{ const K=KINDS[x.kind], ins=["zivot","majetek","auto","odpovednost","cestovni","pece","hypo"].includes(x.kind), pn=partnerName(x);
-      return item("prod-"+x.id,gcol(x.goal),PICON[x.kind]||"target",h(x.title||K.n.split(" (")[0]),h([pn||"bez partnera",personName(P,x.who)].filter(Boolean).join(" · "))+` <span data-pres="${i}">${prodResult(x)?" · "+h(prodResult(x)):""}</span>`,`<b data-pmon="${i}">${num(x.monthly)?kc(x.monthly):"– Kč"}</b><span class="small muted">měsíčně</span>`,`
-      <div class="grid g4">${SEL(`products.${i}.kind`,"Druh",x.kind,Object.entries(KINDS).map(([k,v])=>[k,v.n]))}${SEL(`products.${i}.partner`,"Partner",x.partner||(x.partnerName||x._other?"x":""),partnerOpts)}${x.partner===""&&(x.partnerName||x._other)?F(`products.${i}.partnerName`,"Název partnera",x.partnerName,{txt:1}):""}${SEL(`products.${i}.who`,"Pro koho",x.who,who)}${ins?F(`products.${i}.monthly`,"Měsíčně (Kč)",x.monthly)+F(`products.${i}.years`,"Doba trvání (let)",x.years,{ph:"nepovinné"}):""}</div>
-      ${ins?"":`<h4>Výpočet</h4><div class="grid g4">${F(`products.${i}.monthly`,"Měsíčně (Kč)",x.monthly)}${F(`products.${i}.years`,"Doba (let)",x.years)}${F(`products.${i}.rate`,"Výnos (% ročně)",x.rate)}${F(`products.${i}.lump`,"Jednorázově (Kč)",x.lump)}${SEL(`products.${i}.strategy`,"Strategie (v PDF)",x.strategy||"",stratOpts(x.strategy))}${x.kind==="dps"?"":F(`products.${i}.fee`,"Vstupní poplatek (%)",x.fee)}${["dps","dip"].includes(x.kind)?F(`products.${i}.employer`,"Zaměstnavatel (Kč/měs.)",x.employer):""}${["dps","dip","invest","rezerva"].includes(x.kind)?F(`products.${i}.monthlyPlus`,"Varianta Plus (Kč/měs.)",x.monthlyPlus):""}</div>`}
+      const fq=freqOf(x), Fq=fq[1][0].toUpperCase()+fq[1].slice(1)+" (Kč)", FS=SEL(`products.${i}.freq`,"Frekvence placení",fq[0],FREQ.filter(f=>ins||f[0]!=="o").map(f=>[f[0],f[1]])), AM=F(`products.${i}.monthly`,Fq,x.monthly);
+      return item("prod-"+x.id,gcol(x.goal),PICON[x.kind]||"target",h(x.title||K.n.split(" (")[0]),h([pn||"bez partnera",personName(P,x.who)].filter(Boolean).join(" · "))+` <span data-pres="${i}">${prodResult(x,P)?" · "+h(prodResult(x,P)):""}</span>`,`<b data-pmon="${i}">${num(x.monthly)?kc(x.monthly):"– Kč"}</b><span class="small muted">${freqOf(x)[1]}</span>`,`
+      <div class="grid g4">${SEL(`products.${i}.kind`,"Druh",x.kind,Object.entries(KINDS).map(([k,v])=>[k,v.n]))}${SEL(`products.${i}.partner`,"Partner",x.partner||(x.partnerName||x._other?"x":""),partnerOpts)}${x.partner===""&&(x.partnerName||x._other)?F(`products.${i}.partnerName`,"Název partnera",x.partnerName,{txt:1}):""}${SEL(`products.${i}.who`,"Pro koho",x.who,who)}${ins?FS+AM+F(`products.${i}.years`,"Doba trvání (let)",x.years,{ph:"nepovinné"}):""}</div>
+      ${ins?"":`<h4>Výpočet</h4><div class="grid g4">${FS}${AM}${F(`products.${i}.years`,"Doba (let)",x.years)}${F(`products.${i}.rate`,"Výnos (% ročně)",x.rate)}${F(`products.${i}.lump`,"Jednorázově (Kč)",x.lump)}${SEL(`products.${i}.strategy`,"Strategie (v PDF)",x.strategy||"",stratOpts(x.strategy))}${x.kind==="dps"?"":F(`products.${i}.fee`,"Vstupní poplatek (%)",x.fee)}${["dps","dip"].includes(x.kind)?F(`products.${i}.employer`,"Zaměstnavatel (Kč/měs.)",x.employer):""}${["dps","dip","invest","rezerva"].includes(x.kind)?F(`products.${i}.monthlyPlus`,`Varianta Plus (Kč${fq[2]})`,x.monthlyPlus):""}${["dps","dip"].includes(x.kind)?F(`products.${i}.rentY`,"Renta po dobu (let)",x.rentY,{ph:(num(P.payoutYears)||20)+", 0 = nezobrazit"}):""}</div>`}
       ${more("why-"+x.id,`Důvody a námitky <span class="small muted">${WHY.texts(x).length} v PDF</span>`,WHY.planBox(x,i))}
-      ${more("pdf-"+x.id,"Texty do PDF",`<div class="grid g3">${F(`products.${i}.title`,"Vlastní název",x.title,{txt:1,ph:K.n})}${SEL(`products.${i}.goal`,"Ke kterému cíli patří",x.goal,Object.entries(GOALS).map(([k,v])=>[k,v.n]))}${F(`products.${i}.wish`,"Splněné přání (na šipce)",x.wish,{txt:1,ph:"např. nová koupelna"})}${F(`products.${i}.params`,"Další parametry (na řádek Název: hodnota)",x.params,{ta:3,wide:1,ph:"Povinné ručení: 100 / 100 mil. Kč"})}</div>`)}
+      ${more("pdf-"+x.id,"Texty do PDF",`<div class="grid g3">${F(`products.${i}.title`,"Vlastní název",x.title,{txt:1,ph:K.n})}${SEL(`products.${i}.goal`,"Ke kterému cíli patří",x.goal,Object.entries(GOALS).map(([k,v])=>[k,v.n]))}${F(`products.${i}.params`,"Další parametry (na řádek Název: hodnota)",x.params,{ta:3,wide:1,ph:"Povinné ručení: 100 / 100 mil. Kč"})}</div>`)}
+      ${more("osa-"+x.id,`Časová osa v PDF <span class="small muted">text na šipce, poznámka a obrázek vpravo</span>`,`<div class="fposa"><button type="button" class="gibtn" data-osapick="${i}" title="Změnit obrázek" aria-label="Změnit obrázek na časové ose">${osaArt(P,x,"kti")}<i>${ic("pencil")}</i></button><div class="grid g2">${F(`products.${i}.wish`,"Splněné přání (na šipce)",x.wish,{txt:1,ph:"např. nová koupelna"})}${F(`products.${i}.osaNote`,"Poznámka vpravo",x.osaNote,{txt:1,ph:osaNote(Object.assign({},x,{osaNote:""}))})}</div></div>`)}
       <div class="row fpend">${DEL("products",i,"Odebrat produkt")}</div>`); }).join("")||`<p class="muted">Zatím žádný produkt. Vyber, co chceš klientovi navrhnout.</p>`}
+    <p class="fpnote" data-offnote ${offNote(P)?"":"hidden"}>${offNote(P)}</p>
     ${box("Přidat produkt",`<div class="fpadd">${Object.entries(KINDS).map(([k,v])=>`<button type="button" data-ladd="products|${k}" ${cv(gcol(v.goal))}>${KALK.ill(PICON[k]||"target","kti")}<span>${v.n.split(" (")[0]}</span></button>`).join("")}</div>`)}`,
   shr:()=>`${box("Doporučení poradce",F("note","Text pro klienta",P.note,{ta:5,wide:1}))}
     ${box("Další kroky",`<div class="grid g2">${SEL("reviewMonths","Kontrola plánu",P.reviewMonths,[[3,"každé 3 měsíce"],[6,"každých 6 měsíců"],[12,"jednou ročně"]])}</div><label>Připomínky</label>${P.reminders.map((x,i)=>`<div class="fpmoney fprem"><input type="date" data-pf="reminders.${i}.date" value="${h(x.date)}" aria-label="Datum"><input data-pf="reminders.${i}.text" value="${h(x.text)}" placeholder="např. konec stavebního spoření" aria-label="Připomínka">${DEL("reminders",i)}</div>`).join("")}${add("reminders","Připomínka")}`,"Konec fixace u závazků se doplní sám.")}
@@ -589,7 +615,7 @@ function exportDialog(p,P){
   const parts=partnersOf(P);
   APP.modal(`<h2>Export do PDF</h2>
     <p class="small muted">Čísla smluv a platební údaje se použijí jen pro tento export. <b>Nikam se neukládají</b> a po zavření okna zmizí.</p>
-    ${parts.map(k=>{ const info=partnerInfo(k)||{n:k}; const pay=P.products.filter(x=>(x.partner||(x.partnerName?"x:"+x.partnerName:""))===k).reduce((s,x)=>s+num(x.monthly),0);
+    ${parts.map(k=>{ const info=partnerInfo(k)||{n:k}; const L=P.products.filter(x=>ownPartner(x)===k&&num(x.monthly)), pay=new Set(L.map(freqOf)).size===1? L.reduce((s,x)=>s+num(x.monthly),0) : 0;
       return `<div class="plgoal" data-exp="${h(k)}"><b>${h(info.n)}</b><div class="grid g3" style="margin-top:6px">
         <div style="grid-column:1/-1"><label>Číslo smlouvy</label><input data-e="contract" autocomplete="off"></div>
         <div><label>Účet pro platbu</label><input data-e="acc" placeholder="123456789/0300 nebo IBAN" autocomplete="off"></div><div><label>Částka (Kč)</label><input data-e="amt" inputmode="decimal" value="${pay||""}"></div><div><label>Variabilní symbol</label><input data-e="vs" inputmode="numeric" autocomplete="off"></div>
@@ -616,11 +642,12 @@ function bind(){
   const save=()=>{ P.updatedAt=D.now(); clearTimeout(saveT); saveT=setTimeout(()=>STORE.touch(p),600); };
   const each=(sel,f)=>document.querySelectorAll(sel).forEach(f);
   const info=()=>{ each("[data-pen]",e=>{ const a=P.people[+e.dataset.pen]; if(a) e.innerHTML=penText(a); });
-    each("[data-pres]",e=>{ const x=P.products[+e.dataset.pres], t=x&&prodResult(x); e.textContent=t? " · "+t : ""; });
+    each("[data-pres]",e=>{ const x=P.products[+e.dataset.pres], t=x&&prodResult(x,P); e.textContent=t? " · "+t : ""; });
     each("[data-pmon]",e=>{ const x=P.products[+e.dataset.pmon]; if(x) e.textContent=num(x.monthly)?kc(x.monthly):"– Kč"; });
     each("[data-pname]",e=>{ const x=P.people[+e.dataset.pname]; if(x) e.textContent=personTitle(x); }); // bez překreslení, aby se neztratilo rozepsané pole
     each("[data-gname]",e=>{ const g=P.goals[+e.dataset.gname]; if(g) e.textContent=g.name||(GOALS[g.cat]||GOALS.jine).n; });
     each("[data-gsum]",e=>{ const g=P.goals[+e.dataset.gsum]; if(g) e.textContent=goalLine(g); });
+    each("[data-offnote]",e=>{ e.innerHTML=offNote(P); e.hidden=!e.innerHTML; });
     each("[data-paynote]",e=>{ e.innerHTML=payNote(P); e.hidden=!e.innerHTML; });
     const st=statTiles(P); each("[data-fpstat]",e=>{ const x=st[+e.dataset.fpstat]; e.textContent=x[1]; e.classList.toggle("neg",!!x[2]); });
     each("[data-fpok]",e=>{ const d=stepDone(P,e.dataset.fpok); if(d!==!!e.firstElementChild) e.innerHTML=d?ic("check"):""; }); };
@@ -638,6 +665,7 @@ function bind(){
     const mk={people:()=>blankPerson(arg||"adult"), expenses:()=>({n:"",v:""}), assets:()=>({n:"",v:""}), debts:()=>({n:"Hypotéka",balance:"",rate:"",pay:"",fixTo:""}), goals:()=>({id:D.uid(),cat:"jine",name:"",desc:"",amount:"",year:"",when:"",prio:P.goals.length+1}), products:()=>blankProduct(arg||"jine"), reminders:()=>({date:"",text:""})}[list];
     const x=mk(); P[list].push(x); if(list==="products") openNew="prod-"+x.id; if(list==="goals") openNew="goal-"+x.id; const now=openNew; save(); rerender();
     if(now){ each(".fpitem",d=>d.open=d.dataset.fps===now); const d=document.querySelector(`[data-fps="${now}"]`); if(d) d.scrollIntoView({block:"nearest"}); } });
+  each("[data-osapick]",b=>b.onclick=()=>{ const x=P.products[+b.dataset.osapick], G=GOALS[x.goal]||GOALS.jine; const gl=P.goals.filter(g=>g.cat===x.goal); GICONS.pick(x,G.ic,G.c,()=>{ save(); rerender(); },{title:"Obrázek na časové ose", auto:"Podle cíle", autoArt:gl.length===1&&(gl[0].icon||gl[0].img)?gl[0]:{name:""}}); });
   each("[data-gpick]",b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); const g=P.goals[+b.dataset.gpick], G=GOALS[g.cat]||GOALS.jine; GICONS.pick(g,G.ic,G.c,()=>{ save(); rerender(); }); });
   // obrázek podle názvu se po přepsání názvu obnoví bez překreslení formuláře
   each('[data-pf^="goals."][data-pf$=".name"]',e=>e.addEventListener("change",()=>{ const i=+e.dataset.pf.split(".")[1], g=P.goals[i], b=document.querySelector(`.gibtn[data-gpick="${i}"] .kti`); if(g&&b) b.outerHTML=GICONS.draw(g,(GOALS[g.cat]||GOALS.jine).ic,"kti"); }));
@@ -646,7 +674,7 @@ function bind(){
   const rb=document.getElementById("fpRisks"); if(rb){ const order=o=>{ const L=ownRisks(P); P.riskList=o.map(k=>L.find(r=>r.k===k)); save(); rerender(); }, keys=()=>[...rb.children].map(e=>e.dataset.rk);
     rb.onclick=e=>{ const b=e.target.closest("[data-rmv],[data-rdel]"); if(!b) return; const k=b.closest("tr").dataset.rk, o=keys(), i=o.indexOf(k);
       if(b.dataset.rmv){ const d=+b.dataset.rmv; [o[i],o[i+d]]=[o[i+d],o[i]]; order(o); const r=[...document.querySelectorAll("#fpRisks tr")].find(x=>x.dataset.rk===k), n=r.querySelector(`[data-rmv="${d}"]`); (n.disabled? r.querySelector("[data-rmv]:not(:disabled)") : n).focus(); return; }
-      if(!sure(b,"Odebrat?")) return; [P.risks,P.risksNow].forEach(m=>Object.values(m||{}).forEach(v=>{ delete v[k]; if(k==="tn") delete v.tnp; })); if(P.riskNotes) delete P.riskNotes[k]; order(o.filter(x=>x!==k)); };
+      if(!sure(b,"Odebrat?")) return; [P.risks,P.risksNow].forEach(m=>Object.values(m||{}).forEach(v=>{ delete v[k]; if(k==="tn") delete v.tnp; })); [P.riskNotes,P.recNotes].forEach(m=>{ if(m) delete m[k]; }); order(o.filter(x=>x!==k)); };
     NAVO.drag(rb,()=>order(keys()));
     document.getElementById("fpRiskAdd").onclick=()=>{ const k=document.getElementById("fpRiskNew").value; ownRisks(P).push(k?{k}:{k:"own-"+D.uid(),n:"",u:"Kč",why:""}); save(); rerender(); const l=document.querySelector("#fpRisks tr:last-child input"); if(l) l.focus(); }; }
   const ap=document.getElementById("fpAddPBtn"); if(ap) ap.onclick=()=>{ const k=document.getElementById("fpAddP").value; P.extraPartners=P.extraPartners||[]; if(!P.extraPartners.includes(k)) P.extraPartners.push(k); P.hiddenPartners=(P.hiddenPartners||[]).filter(x=>x!==k); save(); rerender(); };
@@ -670,7 +698,7 @@ function sample(P){
   if(!P.debts.length) P.debts.push({n:"Hypotéka",balance:2900000,pay:15200,rate:4.8,fixTo:(y+2)+"-06-30"});
   if(!P.goals.length) P.goals.push({id:D.uid(),cat:"bydleni",name:"Větší byt",desc:"Tři pokoje, blízko školky.",amount:1500000,year:y+8,when:"",prio:1},{id:D.uid(),cat:"deti",name:"Studium Emičky",desc:"",amount:400000,year:y+15,when:"",prio:2},{id:D.uid(),cat:"duchod",name:"Klidný důchod",desc:"",amount:3000000,year:y+33,when:"",prio:3});
   P.risks=P.risks||{}; P.people.filter(x=>x.kind!=="parent").forEach(x=>{ const r=P.risks[x.id]=P.risks[x.id]||{}; dop(r, x.kind==="child"? {tn:2000000,zo:500000,hosp:300} : {death:3000000,inv:3000000,tn:4000000,zo:900000,pn:800}); });
-  if(!hasNow(P)){ P.nowName=P.nowName||"starší smlouva"; P.risksNow={[a.id]:{death:800000,inv:1000000,tn:500000,tnp:"5",pn:200,pay:950}}; P.riskNotes=P.riskNotes||{}; dop(P.riskNotes,{inv:"dnes jen 3. stupeň"}); }
+  if(!hasNow(P)){ P.nowName=P.nowName||"starší smlouva"; P.risksNow={[a.id]:{death:800000,inv:1000000,tn:500000,tnp:"5",pn:200,pay:950}}; P.riskNotes=P.riskNotes||{}; dop(P.riskNotes,{inv:"dnes jen 3. stupeň"}); P.recNotes=P.recNotes||{}; dop(P.recNotes,{inv:"klesá spolu s hypotékou"}); }
   if(!P.products.length){ const pr=(k,o)=>P.products.push(Object.assign(blankProduct(k),o)), t=Object.keys(T().partners); pr("zivot",{partner:t[0],monthly:1800}); pr("dps",{partner:t[1],who:a.id,monthly:1700,years:33}); pr("invest",{partner:t[2],monthly:2000,years:15}); pr("rezerva",{monthly:1500,years:3}); }
   if(!P.reminders.length) P.reminders.push({date:(y+1)+"-01-15",text:"Kontrola daňových odpočtů"});
 }

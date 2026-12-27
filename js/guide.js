@@ -111,6 +111,9 @@ function navod(){
     <li>V kroku Zajištění rizika <b>přidáš, odebereš a seřadíš</b>. Má klient pojistku už teď? Rozbal <b>Současná pojistka pro porovnání</b> a opiš částky: v plánu přibude stránka Dnes a Doporučeno. Když nic nevyplníš, porovnání se neukáže.</li>
     <li>U trvalých následků vybereš <b>progresi</b> 5× nebo 10×. V porovnání se počítá s nejvyšším plněním. Ke každému riziku můžeš připsat poznámku a výhodnější částku nechat zvýraznit.</li>
     <li>Doporučená <b>rezerva</b> jsou 3 čisté měsíční příjmy domácnosti.</li>
+    <li>U produktu vybereš <b>frekvenci placení</b>. Do měsíčních výdajů a součtů se počítá jen to, co se platí měsíčně. Ostatní platby jsou v plánu uvedené zvlášť.</li>
+    <li>V části <b>Časová osa v PDF</b> nastavíš u produktu text na šipce, poznámku vpravo a vlastní obrázek.</li>
+    <li>U DPS a DIP plán ukáže i <b>měsíční rentu</b>. Počet let změníš u produktu, nula ji skryje.</li>
     <li><b>Pořadí stránek</b> změníš v kroku Shrnutí nebo přímo v okně Export do PDF. Odškrtnutá stránka se nevytiskne.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>

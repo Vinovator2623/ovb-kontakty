@@ -8,7 +8,7 @@
    - pravidelné výběry: PMT(měsíční sazba, měsíce, −hodnota) */
 (function(){
 const num=v=>{ const n=parseFloat(String(v??"").replace(/\s/g,"").replace(",",".")); return isFinite(n)? n : 0; };
-const PER={m:12,q:4,y:1};
+const PER={m:12,q:4,h:2,y:1};
 const per=p=>PER[String(p||"m").toLowerCase()]||12;
 const prate=(ratePct,k)=>Math.pow(1+num(ratePct)/100,1/k)-1;
 // Excel FV(r, n, −pmt, 0, 1)
@@ -17,7 +17,7 @@ const fvDue=(pmt,r,n)=> r? pmt*(Math.pow(1+r,n)-1)/r*(1+r) : pmt*n;
 const pmt=(pv,r,n)=> n<=0? 0 : r? pv*r/(1-Math.pow(1+r,-n)) : pv/n;
 
 /* Model investice.
-   o: {pay (placená částka za období), per ("m"|"q"|"y"), lump, years, rate, fee (% z pravidelných), feeL (% z jednorázového),
+   o: {pay (placená částka za období), per ("m"|"q"|"h"|"y"), lump, years, rate, fee (% z pravidelných), feeL (% z jednorázového),
        have (už naspořeno, bez poplatku), pause (roky bez vkladů), rateP (výnos v období bez vkladů, prázdné = rate)} */
 function invest(o){
   const k=per(o.per), years=Math.max(0,num(o.years)), n=Math.round(years*k), r=prate(o.rate,k), R=num(o.rate)/100;
