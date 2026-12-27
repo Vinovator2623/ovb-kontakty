@@ -144,7 +144,7 @@ function swipe(){
   document.addEventListener("touchend",()=>{ if(!row) return; const r=row; row=null; r.style.transition="transform .2s"; r.style.transform=""; setTimeout(()=>{ r.style.transition=""; r.classList.remove("swl","swr"); },220);
     if(mode!=="x") return; r.dataset.swblock="1"; setTimeout(()=>delete r.dataset.swblock,400);
     if(dx<-70){ const b=r.querySelector("[data-ncdone]"); if(b){ buzz(); b.click(); } }
-    else if(dx>70 && r.dataset.tel){ buzz(); location.href="tel:"+r.dataset.tel; } });
+    else if(dx>70 && r.dataset.tel){ buzz(); if(window.TEST) TESTM.noCall(); else location.href="tel:"+r.dataset.tel; } });
   document.addEventListener("click",e=>{ const r=e.target.closest("a.item[data-swblock]"); if(r){ e.preventDefault(); e.stopPropagation(); } },true);
 }
 

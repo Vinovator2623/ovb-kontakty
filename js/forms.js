@@ -27,13 +27,13 @@ const RELAY={
   frame(){ return document.getElementById("ovbf"); },
   tell(msg,on){ const f=this.frame(); if(f) f.contentWindow.postMessage({type:"ovbf:rstate",msg,on},location.origin); },
   deliver(m){ const f=this.frame(); if(f) f.contentWindow.postMessage({type:"ovbf:bc",m},location.origin); },
-  drive(){ return window.SYNC && SYNC.screen && SYNC.screen.ok() && !window.PREVIEW; },
+  drive(){ return window.SYNC && SYNC.screen && SYNC.screen.ok() && !window.PREVIEW && !window.TEST; },
   async start(role){
     this.stop(true); this.on=true; this.role=role; this.last=null; this.t0=Date.now()-(role==="k"?3*3600e3:0);
     if(!this.drive()){
-      if(!window.PREVIEW){ this.tell("Nejdřív se v Nastavení přihlas Google účtem, přenos jde přes tvůj Google Disk", false); this.on=false; return; }
+      if(!window.PREVIEW && !window.TEST){ this.tell("Nejdřív se v Nastavení přihlas Google účtem, přenos jde přes tvůj Google Disk", false); this.on=false; return; }
       try{ this.bc=new BroadcastChannel("ovbf-remote"); this.bc.onmessage=e=>{ const o=e.data||{}; if(o.from!==this.me) this.deliver(o.m); }; }catch(e){}
-      this.tell(role==="k"?"Náhled: spojení přes druhou kartu prohlížeče":"Připojeno (náhled: druhá karta prohlížeče)"); return;
+      this.tell(role==="k"?"Ukázka: spojení přes druhou kartu prohlížeče":"Připojeno (ukázka: druhá karta prohlížeče)"); return;
     }
     try{ await SYNC.screen.id(); this.tell(role==="k"?"Připojeno, čekám na poradce":"Připojeno přes Google Disk"); }
     catch(e){ this.tell("Google Disk: "+(e.message||e), false); this.on=false; return; }
@@ -74,7 +74,7 @@ window.addEventListener("message",e=>{
   if(m.type==="ovbf:c"){ cAct(p, m, f); return; }
   if(m.type==="ovbf:ready"){
     const age=p.birthDate? Math.floor((Date.now()-new Date(p.birthDate))/31557600000) : "";
-    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), g:D.genderOf(p), osl:SKLON.first(p), ag:SKLON.meG(), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !p.analyza}, location.origin);
+    f.contentWindow.postMessage({type:"ovbf:init", name:D.fullName(p), g:D.genderOf(p), osl:SKLON.first(p), ag:SKLON.meG(), age, by:p.birthDate?+p.birthDate.slice(0,4):"", state:p.analyza?p.analyza.state:null, me:S().formMe||(window.EXTRA&&EXTRA.meOf&&EXTRA.meOf().name? {name:EXTRA.meOf().name} : null), demo:!!window.PREVIEW && !window.TEST && !p.analyza}, location.origin);
   }
   if(m.type==="ovbf:save" && m.state){
     const st=m.state;

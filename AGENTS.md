@@ -32,7 +32,10 @@ Majitel není programátor. Piš česky, jednoduše a bez odborných slov. Když
 | Uložení v zařízení (šifrované PINem) | `js/store.js` |
 | Google Disk, Tasks, Kalendář | `js/sync.js` |
 | Kalkulačky: výpočet a zobrazení | `js/kalk.js`, společné vzorce `js/fin.js`, vysvětlivky `js/kalk-tips.js` |
-| Finanční plán | `js/fplan.js`, šablona `js/fplan-tpl.js` |
+| Finanční plán | `js/fplan.js`, šablona `js/fplan-tpl.js`, grafy `js/fplan-graf.js` |
+| Důvody ke sjednání, Argumenty, úvodní rozhovor | `js/duvody.js`, `js/argumenty.js`, `js/ur.js` |
+| Náhled a tisk PDF | `js/pdfview.js` |
+| Testovací režim, pořadí v nabídce, ikony cílů | `js/testmode.js`, `js/navorder.js`, `js/cile-ikony.js` |
 | **Čísla, sazby a výchozí texty** | `js/obsah-vychozi.js` |
 | Podklady k návrhu | `js/navrh.js` |
 | Volání, plán, náměty, narozeniny | `js/calls.js`, `js/grow.js`, `js/market.js`, `js/bday.js` |

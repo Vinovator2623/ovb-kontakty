@@ -17,7 +17,7 @@ function start(p){
   const tel=telOf(p); if(!tel){ APP.toast("Kontakt nemá telefon"); return; }
   setPending({personId:p.id, start:Date.now(), away:0, wasHidden:false});
   hiddenSince=0;
-  location.href="tel:"+tel;
+  if(window.TEST) TESTM.noCall(); else location.href="tel:"+tel;
   setTimeout(()=>APP.refresh(),600); // ukáže lištu „Zapsat hovor“
 }
 // Volá se při návratu do aplikace (a po odemčení PINem)

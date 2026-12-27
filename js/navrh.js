@@ -253,10 +253,22 @@ SECTIONS.forEach(s=>s.f.forEach(f=>{ const id=s.id+"."+f[0], o=OV[id]; if(o){ f[
 let sel={}, val={}, closed={};
 const GRP={zak:"zak", voz:"poj", pov:"poj", hav:"poj", cest:"poj", zivot:"poj", misto:"poj", nem:"poj", dom:"poj", odp:"poj", odpz:"poj", odpp:"poj", pet:"poj", hypo:"uv", refi:"uv", uver:"uv", leas:"uv", inv:"inv", penze:"inv"};
 const GCOL={zak:["#0b4f8f","#e6eef8"], poj:["#1b8fc4","#e2f2fa"], uv:["#d9822b","#fcf1df"], inv:["#2f9e6e","#e4f3eb"]};
-const fields=s=>s.f.filter(f=>f[0]!=="#");
+/* Ze společného základu se ukážou jen údaje, které vybrané produkty opravdu potřebují.
+   Bez výběru, u životního pojištění nebo po zapnutí „všechny údaje“ je základ širší. */
+const CONTACT="jmeno dn rc tel mail adr", PERSON=CONTACT+" kadr", AML=PERSON+" op obc pep";
+const CREDIT=AML+" stav partner deti status povol cisty hruby dalsi vydaje rezerva zav exek";
+const NEED={ pov:PERSON, hav:PERSON, cest:CONTACT, nem:PERSON, dom:PERSON, odp:PERSON, odpz:PERSON, odpp:PERSON, pet:PERSON,
+  zivot:AML+" stav partner deti status povol cisty hruby dalsi vydaje rezerva zav smlouvy cile rozpocet",
+  hypo:CREDIT, refi:CREDIT, uver:CREDIT, leas:CREDIT,
+  inv:AML+" status povol cisty vydaje rezerva zav cile rozpocet", penze:AML+" status cisty hruby rozpocet" };
+let showAll=false;
+const needed=keys=>{ const ks=Object.keys(NEED).filter(k=>keys[k]); return ks.length? new Set(ks.flatMap(k=>NEED[k].split(" "))) : null; };
+function fOf(s,keys){ const n=s.id==="zak"&&!showAll? needed(keys||sel) : null; if(!n) return s.f;
+  const l=s.f.filter(f=>f[0]==="#"||n.has(f[0])); return l.filter((f,i)=>f[0]!=="#"||(l[i+1]&&l[i+1][0]!=="#")); } // nadpis bez polí vypadne
+const fields=(s,keys)=>fOf(s,keys).filter(f=>f[0]!=="#");
 const filled=()=>Object.keys(val).some(k=>{ const v=val[k]; return Array.isArray(v)? v.length : (v!=null && String(v).trim()!==""); });
 const active=()=>SECTIONS.filter(x=>x.always||x.when(sel));
-function wipe(){ sel={}; val={}; closed={}; }
+function wipe(){ sel={}; val={}; closed={}; showAll=false; }
 /* Test: předvyplní prázdná pole zvolených oblastí smyšlenými údaji (jen v paměti, jako ruční vyplnění). */
 const DEMO_N={"Kč":50000,"Kč/měs":3000,"%":5,"let":10,"měs":12,"km":10000,"kg":80,"cm":180};
 const DEMO_M={"zak.dalsi":[["nájem",6000]],"zak.vydaje":[["bydlení / nájem",12000],["energie",3500],["jídlo a domácnost",9000],["doprava",2500]]};
@@ -292,13 +304,14 @@ function input(s,f){
   return `<div class="nvf"><label>${h(lab)}</label><div class="nvi">${el}${tp?`<div class="nvt">${ic("alert")} ${h(tp)}</div>`:""}</div></div>${tot}`;
 }
 function secHtml(s){ const c=GCOL[GRP[s.id]]||GCOL.zak;
-  return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${s.f.map(f=>input(s,f)).join("")}</div></div></details>`; }
+  return `<details class="sec nvs" id="nvs-${s.id}" style="--nc:${c[0]};--ncs:${c[1]}" ${closed[s.id]?"":"open"}><summary><span class="nvsi">${ic(s.ic)}</span><span class="nvst">${h(s.t)}</span><span class="nvp" data-cnt="${s.id}"></span></summary><div class="in"><div class="nvgrid">${fOf(s).map(f=>input(s,f)).join("")}</div></div></details>`; }
 function view(){
   const act=active();
   return `<div class="nv"><div class="row between nvtop"><h1>Podklady k návrhu</h1><span class="row" style="gap:6px"><button class="btn small" id="nvBlank" title="Prázdné otázky k tisku nebo do e-mailu / WhatsAppu">${ic("download")} Prázdné otázky</button><button class="btn small ghost" id="nvDemo" title="Vyplní prázdná pole zvolených oblastí smyšlenými údaji">Test</button><button class="btn small ghost" id="nvAll">Sbalit vše</button></span></div>
   <div class="nvwarn">${ic("lock")} <span><b>Nic se neukládá.</b> Údaje drží jen tahle otevřená stránka. Po zavření aplikace nebo „Vymazat“ zmizí. Ven je dostaneš jen přes PDF nebo Kopírovat.</span></div>
   <div class="card nvpick"><p class="small muted" style="margin:0 0 4px">Co s klientem řešíš? Zaškrtni produkty, ukážou se jen jejich otázky.</p>
-  ${GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>`<button data-np="${k}" class="${sel[k]?"on":""}">${sel[k]?ic("check"):""}${h(nm)}</button>`).join("")}</div></div>`).join("")}</div>
+  ${GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>`<button data-np="${k}" class="${sel[k]?"on":""}">${sel[k]?ic("check"):""}${h(nm)}</button>`).join("")}</div></div>`).join("")}
+  ${needed(sel)?`<label class="toggle nvfull"><input type="checkbox" id="nvFull" ${showAll?"checked":""}> Zobrazit celý společný základ <span class="small muted">(jinak jen údaje potřebné k vybraným produktům: ${fields(BY.zak).length})</span></label>`:""}</div>
   ${act.length>1?`<div class="nvjump">${act.map(s=>`<a href="#" data-jump="${s.id}" style="--nc:${(GCOL[GRP[s.id]]||GCOL.zak)[0]}">${h(s.t.replace(/ \(.*\)$/,""))}<i data-cnt2="${s.id}"></i></a>`).join("")}</div>`:""}
   ${act.map(secHtml).join("")}
   <div class="nvbar"><button class="btn danger" id="nvWipe">${ic("x")} Vymazat</button><span class="grow"></span><button class="btn" id="nvCopy">${ic("copy")} Kopírovat</button><button class="btn primary" id="nvPdf">${ic("download")} PDF</button></div></div>`;
@@ -308,7 +321,7 @@ const num=(t,u)=>{ const x=String(t).replace(/\s/g,"").replace(",","."), nn=/^-?
 const tx=id=>String(val[id]||"").trim();
 const pn=t=>{ const x=String(t||"").replace(/\s/g,"").replace(",","."); return /^-?\d+(\.\d+)?$/.test(x)? Number(x) : 0; };
 const sumAmt=id=>(val[id]||[]).reduce((a,o)=>a+pn(val[id+"$"+o]),0);
-function sums(){ const inc=pn(val["zak.cisty"])+sumAmt("zak.dalsi"), exp=sumAmt("zak.vydaje"); return {inc, exp, bal:inc-exp, any:inc>0||exp>0}; }
+function sums(){ const on=new Set(fields(BY.zak).map(f=>f[0])), inc=(on.has("cisty")?pn(val["zak.cisty"]):0)+(on.has("dalsi")?sumAmt("zak.dalsi"):0), exp=on.has("vydaje")?sumAmt("zak.vydaje"):0; return {inc, exp, bal:inc-exp, any:inc>0||exp>0}; }
 const kc=n=>Math.round(n).toLocaleString("cs-CZ")+" Kč/měs";
 function fmt(s,f){ const id=s.id+"."+f[0], v=val[id]; if(v==null) return "";
   if(Array.isArray(v)) return v.map(o=>{ const j=o===JINE&&tx(id+"~"), a=AMT[id]&&tx(id+"$"+o); return (j||o)+(a?" "+num(a,AMT[id]):""); }).join(", ");
@@ -319,7 +332,7 @@ function fmt(s,f){ const id=s.id+"."+f[0], v=val[id]; if(v==null) return "";
   return t; }
 /* sekce → skupiny [nadpis, [[popisek, hodnota]…]] jen s vyplněnými poli */
 function rows(){ return active().map(s=>{ const g=[]; let cur=["",[]]; g.push(cur);
-    s.f.forEach(f=>{ if(f[0]==="#"){ cur=[f[1],[]]; g.push(cur); } else { const v=fmt(s,f); if(v) cur[1].push([f[1],v]); } });
+    fOf(s).forEach(f=>{ if(f[0]==="#"){ cur=[f[1],[]]; g.push(cur); } else { const v=fmt(s,f); if(v) cur[1].push([f[1],v]); } });
     const gs=g.filter(x=>x[1].length); return {s, g:gs, n:gs.reduce((a,x)=>a+x[1].length,0)}; }).filter(x=>x.n); }
 function prodList(){ return GROUPS.flatMap(g=>g[2]).filter(([k])=>sel[k]).map(x=>x[1]); }
 function text(){
@@ -336,7 +349,7 @@ function docSimple(){ const M=meta();
   .hd h1{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:19pt;color:#0f2a4a;margin:0}.hd img{height:13mm}
   .meta{color:#5b6b7c;font-size:8.5pt;margin:0 0 4mm}
   h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#0f2a4a;margin:5mm 0 2mm;break-after:avoid}
-  h4{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#8a97a5;margin:3mm 0 1mm}
+  h4{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#8a97a5;margin:3mm 0 1mm;break-after:avoid}
   table{width:100%;border-collapse:collapse}td{padding:1.4mm 2mm;border-bottom:.25mm solid #e3e8ee;vertical-align:top}
   td:first-child{width:42%;color:#5b6b7c}td:last-child{font-weight:600;white-space:pre-wrap}tr{break-inside:avoid}
   .ft{margin-top:8mm;font-size:7.5pt;color:#8a97a5;border-top:.25mm solid #e3e8ee;padding-top:2mm}</style></head><body>
@@ -364,6 +377,7 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
   .sum span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:#717a8c;font-weight:700}.sum b{font-family:'Playfair Display',Georgia,serif;font-size:15pt;font-weight:600;color:#1b2a5c}
   .sum .in{background:#e4f3eb}.sum .ex{background:#fcf1df}.sum .ok{background:#e2f2fa}.sum .neg{background:#fceae5}.sum .neg b{color:#d9614c}
   .sec{break-inside:avoid-page;margin-bottom:5mm;border-radius:4mm;overflow:hidden;border:.3mm solid #e3e7ee}
+  .cov+.sec,.sum+.sec{break-inside:auto;overflow:visible;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sh,h4{break-after:avoid}
   .sh{background:var(--cs);padding:2.6mm 4mm;display:flex;align-items:center;gap:3mm}
   .sh b{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:12.5pt;color:#1b2a5c}
   .sh i{width:2.8mm;height:2.8mm;border-radius:50%;background:var(--c);display:inline-block}
@@ -385,11 +399,12 @@ function docPlan(){ const M=meta(), R=rows(), tot=R.reduce((a,x)=>a+x.n,0);
     ${g.map(([t,r])=>`${t?`<h4>${h(t)}</h4>`:""}<div class="kv">${r.map(([l,v])=>`<div class="${v.length>60?"w":""}"><span>${h(l)}</span><b>${h(v)}</b></div>`).join("")}</div>`).join("")}</div></div>`; }).join("")||"<p>Nic nevyplněno.</p>"}
   <div class="ft"><span>Interní podklad pro přípravu návrhu. Obsahuje osobní údaje – ukládej jen tam, kam podle pravidel OVB patří.</span><span>Zpracoval: ${M.adv||"—"}</span></div></body></html>`;
 }
-function printHtml(html){
+const printHtml=(html,title)=>PDFV.open(html,{title:title||"Podklady k návrhu", print:()=>printFrame(html)});
+function printFrame(html){
   let f=document.getElementById("nvPrint"); if(f) f.remove();
   f=document.createElement("iframe"); f.id="nvPrint"; f.title="Tisk"; f.style.cssText="position:fixed;right:0;bottom:0;width:820px;height:600px;border:0;opacity:0;pointer-events:none";
   document.body.appendChild(f);
-  f.onload=()=>{ const w=f.contentWindow, d=w.document; let done=false; const go=()=>{ if(done) return; done=true; try{ w.focus(); w.print(); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } setTimeout(()=>{ const x=document.getElementById("nvPrint"); if(x) x.remove(); },60000); };
+  f.onload=()=>{ const w=f.contentWindow, d=w.document; let done=false; const go=()=>{ if(done) return; done=true; try{ PDFV.fitBody(d); w.focus(); w.print(); }catch(e){ APP.toast("Tisk se nepodařil: "+e.message); } setTimeout(()=>{ const x=document.getElementById("nvPrint"); if(x) x.remove(); },60000); };
     if(d.fonts&&d.fonts.ready) d.fonts.ready.then(go); setTimeout(go,2500); };
   f.srcdoc=html;
 }
@@ -420,7 +435,7 @@ function blankDoc(st,keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, P=bPages(
   if(st==="plan"){
     const pair=s=>{ let o="", buf=[]; const fl=()=>{ if(buf.length){ o+=`<div class="r">${buf.join("")}${buf.length<2?'<div class="f"></div>':""}</div>`; buf=[]; } };
       const fd=f=>`<div class="f"><label>${h(f[1])}</label>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</div>`;
-      s.f.forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else if(isWide(f)){ fl(); o+=fd(f); } else { buf.push(fd(f)); if(buf.length===2) fl(); } }); fl(); return o; };
+      fOf(s,keys).forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else if(isWide(f)){ fl(); o+=fd(f); } else { buf.push(fd(f)); if(buf.length===2) fl(); } }); fl(); return o; };
     return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Podklady k návrhu – prázdný formulář</title>${FONTS}<style>${base}
      body{color:#243047;font-size:8.6pt}
      .cov{background:var(--cs);border-radius:0 0 16mm 0;padding:6mm 9mm 5mm;margin-bottom:4mm;display:flex;justify-content:space-between;gap:6mm}
@@ -452,12 +467,12 @@ function blankDoc(st,keys){ const me=(window.EXTRA&&EXTRA.meOf())||{}, P=bPages(
    ${P.map(p=>`<section class="pg"><div class="hd"><div><span class="k">Podklady k návrhu</span><h1>${h(p.t)}</h1></div><img src="img/partneri/logo_profifp.svg" alt="ProfiFP"></div>${head}
     ${p.secs.map(id=>{ const s=BY[id]; let o=p.secs.length>1?`<h2>${h(s.t)}</h2>`:"", rows=[];
       const fl=()=>{ if(rows.length){ o+=`<table>${rows.join("")}</table>`; rows=[]; } };
-      s.f.forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else rows.push(`<tr><td>${h(f[1])}</td><td>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</td></tr>`); }); fl(); return o; }).join("")}
+      fOf(s,keys).forEach(f=>{ if(f[0]==="#"){ fl(); o+=`<h4>${h(f[1])}</h4>`; } else rows.push(`<tr><td>${h(f[1])}</td><td>${bInput(s,f,st)}${(f[4]||f[5])?`<small>${h(f[4]||f[5])}</small>`:""}</td></tr>`); }); fl(); return o; }).join("")}
     <p class="ft">Podklady k návrhu · ${h(p.t)}${adv?" · Zpracoval: "+adv:""}</p></section>`).join("")}</body></html>`;
 }
 function blankQs(keys){ const done={}, out=[];
   bPages(keys).forEach(p=>p.secs.forEach(id=>{ if(done[id]) return; done[id]=1; const s=BY[id]; out.push("", s.t.toUpperCase());
-    s.f.forEach(f=>{ if(f[0]==="#"){ out.push("", f[1]+":"); return; } out.push("- "+f[1]+": "); }); }));
+    fOf(s,keys).forEach(f=>{ if(f[0]==="#"){ out.push("", f[1]+":"); return; } out.push("- "+f[1]+": "); }); }));
   return out.join("\n").replace(/^\n+/,""); }
 const QS="{otázky}";
 const DEF_TPL=()=>{ const me=(window.EXTRA&&EXTRA.meOf())||{}; return "Dobrý den,\npro přípravu návrhu Vás prosím o tyto informace. Stačí odpovědět přímo do zprávy, co nevíte, klidně vynechte.\n\n"+QS+"\n\nDěkuji"+(me.name?"\n"+me.name:"")+(me.phone?"\n"+me.phone:""); };
@@ -468,9 +483,10 @@ function blankModal(){
   if(!bsel){ bsel={zak:1}; AREAS.forEach(([k])=>{ if(sel[k]) bsel[k]=1; }); if(Object.keys(bsel).length===1) AREAS.forEach(([k])=>bsel[k]=1); }
   const chips=()=>`<div class="nvg" style="--nc:${GCOL.zak[0]};--ncs:${GCOL.zak[1]}"><div class="nvchips">${AREAS.slice(0,1).map(chip).join("")}</div></div>`+GROUPS.map(([g,gn,ps])=>`<div class="nvg" style="--nc:${GCOL[g][0]};--ncs:${GCOL[g][1]}"><b>${h(gn)}</b><div class="nvchips">${ps.map(([k,nm])=>chip([k,nm])).join("")}</div></div>`).join("");
   const chip=([k,nm])=>`<button data-bk="${k}" class="${bsel[k]?"on":""}">${bsel[k]?ic("check"):""}${h(nm)}</button>`;
-  APP.modal(`<h2>Prázdné otázky</h2><p class="small muted" style="margin:0 0 6px">Bez údajů klienta. Vyber oblasti, které chceš vytisknout nebo poslat. Každá oblast je v PDF na vlastní stránce.</p>
+  APP.modal(`<h2>Prázdné otázky</h2><p class="small muted" style="margin:0 0 6px">Bez údajů klienta. Vyber oblasti, které chceš vytisknout nebo poslat. Každá oblast je v PDF na vlastní stránce. Ze společného základu se vezmou jen údaje, které vybrané oblasti potřebují.</p>
     <div class="row" style="gap:6px;margin-bottom:4px"><button class="btn small ghost" id="nbAll">Vybrat vše</button><button class="btn small ghost" id="nbNone">Zrušit výběr</button></div>
     <div class="nvbpick">${chips()}</div>
+    <label class="toggle"><input type="checkbox" id="nbFull" ${showAll?"checked":""}> Celý společný základ</label>
     <div class="nvstyle"><button class="card" data-bst="plan"><b>PDF přehledný</b><span>Barevný, ve stylu finančního plánu.</span></button><button class="card" data-bst="simple"><b>PDF jednoduchý</b><span>Tabulka, vhodná i pro černobílý tisk.</span></button></div>
     <button class="card nvbtxt" id="nbTxt"><b>${ic("copy")} Text pro e-mail / WhatsApp</b><span>Otázky jako obyčejný text, náhled a kopírování.</span></button>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="nbX">Zavřít</button></div>`, c=>{
@@ -480,8 +496,9 @@ function blankModal(){
     bindC();
     c.querySelector("#nbAll").onclick=()=>{ AREAS.forEach(([k])=>bsel[k]=1); re(); };
     c.querySelector("#nbNone").onclick=()=>{ bsel={}; re(); };
-    c.querySelector("#nbX").onclick=APP.close;
-    c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel)); });
+    c.querySelector("#nbFull").onchange=e=>{ showAll=e.target.checked; };
+    c.querySelector("#nbX").onclick=()=>{ APP.close(); rer(); };
+    c.querySelectorAll("[data-bst]").forEach(b=>b.onclick=()=>{ if(!any()) return; APP.close(); printHtml(blankDoc(b.dataset.bst,bsel),"Prázdné otázky"); });
     c.querySelector("#nbTxt").onclick=()=>{ if(!any()) return; textModal(); };
   });
 }
@@ -519,7 +536,7 @@ function tplEditor(t,txt,nm){
 }
 function pdf(){
   if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; }
-  APP.modal(`<h2>PDF – vyber vzhled</h2><p class="small muted">Otevře se okno tisku, zvol Uložit jako PDF.</p>
+  APP.modal(`<h2>PDF – vyber vzhled</h2><p class="small muted">Nejdřív uvidíš náhled stránek, pak PDF uložíš.</p>
     <div class="nvstyle"><button class="card" data-st="plan"><b>Barevný</b><span>Ve stylu finančního plánu, sekce v kartách, údaje ve dvou sloupcích.</span></button><button class="card" data-st="simple"><b>Jednoduchý</b><span>Úsporná tabulka, vhodná i pro černobílý tisk.</span></button></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="nvPx">Zrušit</button></div>`, c=>{
     c.querySelector("#nvPx").onclick=APP.close;
@@ -549,6 +566,7 @@ function bind(){
   v.querySelector("#nvCopy").onclick=async()=>{ if(!filled()){ APP.toast("Nejdřív něco vyplň"); return; } try{ await navigator.clipboard.writeText(text()); APP.toast("Zkopírováno – vlož, kam potřebuješ"); }catch(e){ APP.toast("Kopírování se nepovedlo"); } };
   v.querySelector("#nvPdf").onclick=pdf;
   v.querySelector("#nvBlank").onclick=blankModal;
+  const fu=v.querySelector("#nvFull"); if(fu) fu.onchange=()=>{ showAll=fu.checked; rer(); };
   v.querySelector("#nvDemo").onclick=()=>{ const n=demo(); rer(); APP.toast(n? (Object.values(sel).some(Boolean)? "Vyplněno testovacími údaji" : "Vyplněn jen základ – zaškrtni produkty a dej Test znovu") : "Všechno už je vyplněné"); };
   counts(v);
 }

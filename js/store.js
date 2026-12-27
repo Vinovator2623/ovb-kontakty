@@ -8,7 +8,7 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let key=null, saveTimer=null;
 // IndexedDB – bez limitu 5 MB (localStorage zůstává jen pro malé „meta“)
 const idb=(()=>{ let dbp=null;
-  const db=()=> dbp || (dbp=new Promise((res,rej)=>{ const r=indexedDB.open("ovbk",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const db=()=> dbp || (dbp=new Promise((res,rej)=>{ const r=indexedDB.open(window.TEST?"ovbk-test":"ovbk",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
   const tx=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{ const t=d.transaction("kv",mode); const st=t.objectStore("kv"); const r=fn(st); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); }));
   return { get:k=>tx("readonly",s=>s.get(k)), set:(k,v)=>tx("readwrite",s=>s.put(v,k)), del:k=>tx("readwrite",s=>s.delete(k)) };
 })();

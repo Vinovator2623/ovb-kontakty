@@ -4,6 +4,18 @@ const h=D.esc, S=()=>STORE.settings();
 const $=s=>document.querySelector(s);
 let hiddenAt=0;
 
+/* Paměť posunutí: po překreslení zůstane stránka, posunuté pruhy, sloupce i rozbalené sekce tam, kde byly.
+   Po návratu tlačítkem Zpět se obnoví i předchozí stránka. */
+const SCROLL={
+  mem:new Map(), last:null, back:false,
+  key(e, seen){ const k=(e.id? "#"+e.id : [e.tagName, String(e.className).split(" ").filter(c=>c&&!/^(on|drop|drag|open|fx.*)$/.test(c)).join("."), e.dataset.stage||e.dataset.fps||e.dataset.area||e.dataset.obj||""].join("|"))+(e.tagName==="DETAILS"? "|"+((e.querySelector("summary")||{}).textContent||"").replace(/[\d\s.,/]+/g," ").trim().slice(0,60) : ""), n=seen[k]=(seen[k]||0)+1; return k+"~"+n; },
+  // .kbar je posuvník nástěnky, ten se srovná podle ní sám
+  each(v, fn){ const seen={}; v.querySelectorAll("*").forEach(e=>{ if(e.namespaceURI!=="http://www.w3.org/1999/xhtml" || (e.classList.contains("kbar")&&e.closest(".view")&&!e.closest(".kp"))) return; const d=e.tagName==="DETAILS"; if(d || e.scrollWidth>e.clientWidth || e.scrollHeight>e.clientHeight) fn(e, SCROLL.key(e,seen), d); }); },
+  take(v){ const m={y:window.scrollY, els:{}, open:{}}; SCROLL.each(v,(e,k,d)=>{ if(d) m.open[k]=e.open; else if(e.scrollLeft||e.scrollTop) m.els[k]=[e.scrollLeft,e.scrollTop]; }); return m; },
+  put(v, m, all){ if(!m) return; if(all) SCROLL.each(v,(e,k,d)=>{ if(d && k in m.open && e.open!==m.open[k]) e.open=m.open[k]; });
+    SCROLL.each(v,(e,k,d)=>{ const p=!d && m.els[k]; if(p){ e.scrollLeft=p[0]; e.scrollTop=p[1]; } });
+    if(all) window.scrollTo(0,m.y); }
+};
 const APP = {
   toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add("hidden"),2600); },
   modal(html, bind){ $("#modal").classList.remove("wide"); $("#modalCard").innerHTML=html; $("#modal").classList.remove("hidden"); if(bind) bind($("#modalCard")); },
@@ -23,9 +35,11 @@ const APP = {
     if(!STORE.isUnlocked()) return;
     const parts=(location.hash.replace(/^#\/?/,"")||"").split("/");
     const r=parts[0]||"home", v=$("#view");
+    const key=location.hash||"#/", same=SCROLL.last===key; if(SCROLL.last!=null) SCROLL.mem.set(SCROLL.last, SCROLL.take(v)); SCROLL.last=key;
     // vodorovně posunuté pruhy záložek (kalkulačky, filtry…) zůstanou po přepnutí na stejném místě
     const hs=APP._lastR===r? [...v.querySelectorAll(".ktabs,.tabs")].map(e=>e.scrollLeft) : []; APP._lastR=r;
-    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["cile","navod","nastaveni","import","admin","dokumenty","namitky","kalkulacky","partneri","navrh"].includes(r))));
+    NAVO.apply();
+    document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active", a.dataset.nav===(r==="osoba"||r==="mapa"||r==="plan"||r==="analyza"||r==="ur"?"lide":r==="obrazovka"?"vice":r)||(a.dataset.nav==="vice"&&["import","admin",...NAVO.rest()].includes(r))));
     if(r==="home"){ v.innerHTML=V.home(); V.homeBind(); }
     else if(r==="lide"){ v.innerHTML=V.lide(); V.lideBind(); }
     else if(r==="proces"){ v.innerHTML=V.proces(parts[1]); V.procesBind(); }
@@ -36,6 +50,8 @@ const APP = {
     else if(r==="analyza"){ v.innerHTML=FORMS.view(parts[1]); FORMS.bind(); }
     else if(r==="obrazovka"){ v.innerHTML=FORMS.screen(); FORMS.bindScreen(); }
     else if(r==="namitky"){ v.innerHTML=OBJ.view(); OBJ.bind(); }
+    else if(r==="argumenty"){ v.innerHTML=ARG.view(parts[1],parts[2]); ARG.bind(parts[1]); }
+    else if(r==="ur"){ v.innerHTML=UR.view(parts[1],parts[2]); UR.bind(parts[1],parts[2]); }
     else if(r==="navrh"){ v.innerHTML=NAVRH.view(); NAVRH.bind(); }
     else if(r==="kalkulacky"){ v.innerHTML=KALK.view(parts[1]); KALK.bind(parts[1]); }
     else if(r==="partneri"){ v.innerHTML=DOCS.partnersView(parts[1]); DOCS.partnersBind(parts[1]); }
@@ -49,6 +65,7 @@ const APP = {
     const bn=CALLS.banner(); if(bn) v.insertAdjacentHTML("afterbegin",bn);
     CALLS.bindAll();
     v.querySelectorAll(".ktabs,.tabs").forEach((e,i)=>{ if(hs[i]) e.scrollLeft=hs[i]; const on=e.querySelector(".on"); if(on){ const a=on.getBoundingClientRect(), q=e.getBoundingClientRect(); if(a.left<q.left) e.scrollLeft-=q.left-a.left+16; else if(a.right>q.right) e.scrollLeft+=a.right-q.right+16; } });
+    SCROLL.put(v, SCROLL.mem.get(key), same||SCROLL.back); APP._kept=!same&&SCROLL.back&&SCROLL.mem.has(key); SCROLL.back=false;
     if(window.FX) FX.after();
   },
 
@@ -264,7 +281,10 @@ function settingsView(open){
   <details class="sec"><summary>Vzhled</summary><div class="in">
     <label>Barevný režim (přenese se i na tvoje další zařízení)</label><select id="themeSel">${[["light","Světlý"],["dark","Tmavý"],["auto","Podle systému"]].map(([k,n])=>`<option value="${k}" ${(document.documentElement.dataset.theme||"light")===k?"selected":""}>${n}</option>`).join("")}</select>
   ${FX.settingsHtml()}
+    <div class="row" style="margin-top:12px"><button class="btn" id="navOrd">${ic("pencil")} Pořadí karet v panelu</button></div>
   </div></details>
+
+  ${TESTM.settingsHtml()}
 
   <details class="sec"><summary>Zabezpečení</summary><div class="in">
     <label>Zamknout po neaktivitě (minut)</label><input type="number" id="lockMin" min="1" value="${s.lockMinutes}">
@@ -331,6 +351,7 @@ function settingsView(open){
 function settingsBind(){
   $("#chybaBtn").onclick=()=>CHYBY.okno();
   const s=S(), sv=()=>{ STORE.settingsChanged(); };
+  $("#navOrd").onclick=()=>NAVO.edit(); TESTM.bindSettings();
   const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,()=>fn(e)));
   const rerender=()=>{ const open=[...document.querySelectorAll("details.sec")].map(d=>d.open); const y=window.scrollY; APP.render(); document.querySelectorAll("details.sec").forEach((d,i)=>d.open=open[i]); window.scrollTo(0,y); };
   EXTRA.bindSettings(rerender); GROW.bindSettings();
@@ -393,7 +414,7 @@ function settingsBind(){
   b("e2eOff",async()=>{ if(!confirmBox("Vypnout šifrování? Soubor na Disku bude zase čitelný pro kohokoli s přístupem k tvému Google účtu.")) return; await SYNC.e2eDisable(); APP.toast("Šifrování vypnuto"); rerender(); });
   FX.bindSettings(rerender); OVBN.bindSettings(rerender);
   on("#themeSel","change",e=>{ document.documentElement.dataset.theme=e.value; try{ localStorage.setItem("ovbk.theme",e.value); }catch(x){} UIPREF.push(); });
-  b("lockNow",()=>lock());
+  b("lockNow",()=>window.TEST? APP.toast("V testovacím režimu se aplikace nezamyká") : lock());
   on("#lockMin","change",e=>{ s.lockMinutes=Math.max(1,+e.value||5); sv(); });
   on("#remDays","change",e=>{ s.remindDays=Math.max(0,+e.value||0); sv(); });
   // import a záloha
@@ -490,7 +511,7 @@ function pinScreen(mode, onDone){
   if(mode==="unlock" && BIO.enabled()) setTimeout(()=>bioTry(false),300);
 }
 function pinChange(){ pinScreen("setup", async pin=>{ await STORE.changePin(pin); $("#shell").classList.remove("hidden"); APP.toast("PIN změněn"); }); }
-function lock(){ STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
+function lock(){ if(window.TEST) return; STORE.persist().then(()=>{ STORE.lock(); $("#view").innerHTML=""; APP.close(); pinScreen("unlock", afterUnlock); }); }
 let lastRefresh=0;
 function autoRefresh(){
   if(!STORE.isUnlocked() || !GAUTH.everSignedIn() || !GAUTH.soon() || Date.now()-lastRefresh<10000) return;
@@ -517,11 +538,17 @@ async function start(){
   // a když vyprší do 15 minut, obnoví se předem při běžném ťuknutí, takže synchronizace nemusí čekat
   document.addEventListener("click",()=>autoRefresh(), true);
   STORE.onChange(()=>{ clearTimeout(start._st); start._st=setTimeout(()=>SYNC.sync(),2500); });
-  window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab(); APP.render(); window.scrollTo(0,0); });
+  window.addEventListener("hashchange",()=>{ if(location.hash.startsWith("#/osoba/")) V.resetPersonTab();
+    // Stránka s číslem ve stavu historie už jednou otevřená byla = návrat tlačítkem Zpět
+    try{ SCROLL.back=!!(history.state&&history.state.ovb); if(!SCROLL.back) history.replaceState({ovb:1},""); }catch(e){ SCROLL.back=false; }
+    APP.render(); if(!APP._kept) window.scrollTo(0,0); });
+  try{ history.scrollRestoration="manual"; history.replaceState({ovb:1},""); }catch(e){}
   $("#fab").onclick=()=>FX.fabMenu();
   $("#moreBtn").onclick=e=>{ e.preventDefault(); APP.modal(`<h2>Více</h2><div class="morelist">
-    <a href="#/dokumenty"><span>${ic("file-text")}</span>Dokumenty</a><a href="#/partneri"><span>${ic("building")}</span>Partneři</a><a href="#/namitky"><span>${ic("quote")}</span>Námitky</a><a href="#/navrh"><span>${ic("clipboard")}</span>Podklady k návrhu</a><a href="#/kalkulacky"><span>${ic("calculator")}</span>Kalkulačky</a><a href="#/cile"><span>${ic("target")}</span>Cíle</a><a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a><a href="#/navod"><span>${ic("help")}</span>Návod</a><a href="#/nastaveni"><span>${ic("settings")}</span>Nastavení</a>
-    <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close())); };
+    ${NAVO.rest().map(id=>{ const x=NAVO.item(id); return `<a href="${x.el.getAttribute("href")}"><span>${ic(x.icon)}</span>${x.name}</a>`; }).join("")}<a href="#/mapa"><span>${ic("mindmap")}</span>Myšlenková mapa</a>
+    <button type="button" class="btn small" id="moreOrd" style="margin-top:8px">${ic("pencil")} Upravit pořadí</button>
+    <div class="small muted" style="margin-top:6px">${h(document.getElementById("syncState").textContent||"")}</div></div>`, c=>{ c.querySelectorAll("a").forEach(a=>a.onclick=()=>APP.close()); c.querySelector("#moreOrd").onclick=()=>NAVO.edit(); }); };
+  $("#navEdit").onclick=()=>NAVO.edit();
   $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") APP.close(); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") APP.close(); });
   document.addEventListener("visibilitychange",()=>{
@@ -536,6 +563,7 @@ async function start(){
   setInterval(()=>{ if(STORE.isUnlocked() && !document.hidden) SYNC.sync(); }, 90000);
   if(OBSAH.nahled && OBSAH.nahled.ukazka){ // ukázka pro Správu obsahu: smyšlená data jen v paměti
     const s=document.createElement("script"); s.src="sprava/ukazka.js"; s.onload=async()=>{ await STORE.setup("1234"); UKAZKA(); afterUnlock(); window.UKAZKA_HOTOVA=true; }; document.body.append(s); return; }
+  if(window.TEST){ TEAM.ensure(()=>TESTM.open(afterUnlock)); return; }
   TEAM.ensure(()=>{ if(STORE.hasPin()) pinScreen("unlock", afterUnlock);
   else pinScreen("setup", async pin=>{ await STORE.setup(pin); afterUnlock(); if(!STORE.people().length) setTimeout(()=>APP.toast("Vítej! Kontakty naimportuješ v Nastavení → Import."),600); }); });
 }

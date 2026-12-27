@@ -3,7 +3,7 @@
    Když je změna výpočtu záměr: npm run vypocty (přepíše vypocty.json) a rozdíl zkontroluj v porovnání změn. Snímky obrazovek jsou v testy/vystup/. */
 const {chromium}=require("playwright"), http=require("http"), fs=require("fs"), path=require("path");
 const R=path.resolve(__dirname,".."), VYSTUP=path.join(__dirname,"vystup"), VZOR=path.join(__dirname,"vypocty.json"), ULOZ=process.argv.includes("--uloz");
-const OBRAZOVKY=["","lide","lide/seznam","proces","proces/nabor","volani","dokumenty","partneri","partneri/conseq","namitky","navrh","cile","navod","nastaveni","import","mapa","osoba","plan"];
+const OBRAZOVKY=["","lide","lide/seznam","proces","proces/nabor","volani","dokumenty","partneri","partneri/conseq","namitky","navrh","argumenty","argumenty/ja","argumenty/spoluprace","argumenty/produkty/dps","ur","cile","navod","nastaveni","import","mapa","osoba","plan"];
 const CAS=new Date("2027-01-15T10:00:00+01:00"); // pevné datum, ať výsledky nezávisí na dni spuštění
 let ok=0, bad=0; const T=(n,c,x)=>{ c?ok++:bad++; if(!c) console.log("CHYBA "+n+(x===undefined?"":"\n      "+(typeof x==="string"?x:JSON.stringify(x)))); };
 const TYP={html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",webp:"image/webp"};

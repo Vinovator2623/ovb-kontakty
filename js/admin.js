@@ -19,7 +19,7 @@ const stateOf=u=>u.status==="paused"? ["Pozastavený","warn"] : (u.until && u.un
 
 /* ---- GitHub ---- */
 async function gh(path, opt, raw){
-  if(window.PREVIEW || (window.OBSAH && OBSAH.nahled)) throw new Error("V náhledu se na GitHub nezapisuje");
+  if(window.PREVIEW || window.TEST || (window.OBSAH && OBSAH.nahled)) throw new Error("V náhledu a testovacím režimu se na GitHub nezapisuje");
   const r=await fetch("https://api.github.com"+path, Object.assign({}, opt, {headers:Object.assign({Authorization:"Bearer "+tok(), Accept: raw? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}, (opt&&opt.headers)||{})}));
   if(!r.ok){ let m=""; try{ m=(await r.json()).message||""; }catch(e){} const e=new Error(r.status===401?"Token je neplatný nebo vypršel":r.status===403||r.status===404?"Token nemá přístup k repozitáři (Contents: Read and write)":("GitHub "+r.status+" "+m)); e.status=r.status; throw e; }
   return raw? r.arrayBuffer() : r.json();
@@ -41,7 +41,7 @@ async function commit(files, message){
 /* ---- načtení ---- */
 async function load(){
   loadErr="";
-  if(window.PREVIEW){ adm=adm||window.ADMIN_SAMPLE||{users:[],ann:[]}; return; }
+  if((window.PREVIEW||window.TEST)){ adm=adm||window.ADMIN_SAMPLE||{users:[],ann:[]}; return; }
   const m=await TEAM.meta(true).catch(()=>null);
   if(!m || m.v!==2){ adm=adm||{users:[], ann:[]}; adm.boot=true; seedMe(); return; }
   if(!TEAM.isAdmin()){ loadErr="Nejsi správce."; return; }
@@ -173,7 +173,7 @@ function bind(){
   on("#admTokTest",async()=>{ try{ const r=await gh(`/repos/${REPO}`); APP.toast(r.permissions&&r.permissions.push? "Token funguje, zápis je povolený" : "Token čte, ale nemá právo zápisu"); }catch(e){ APP.toast(e.message); } });
   on("#admPub",async()=>{
     if(adm.boot && !confirm(`Zapnout osobní kódy? Společný kód přestane platit. Přístup budou mít jen lidé ze seznamu (${adm.users.filter(active).length}).`)) return;
-    if(window.PREVIEW){ dirty=false; adm.boot=false; APP.toast("V náhledu se nic nezveřejňuje, ve skutečné aplikaci by se teď změny uložily"); APP.render(); return; }
+    if((window.PREVIEW||window.TEST)){ dirty=false; adm.boot=false; APP.toast("V náhledu a testovacím režimu se nic nezveřejňuje, ve skutečné aplikaci by se teď změny uložily"); APP.render(); return; }
     busy="Zveřejňuji…"; APP.render();
     try{ const r=await publish(); busy=""; APP.toast(r.boot? "Osobní kódy zapnuté" : "Zveřejněno. Ostatním se změna projeví do pár minut."); }
     catch(e){ busy=""; APP.toast("Nepovedlo se: "+e.message); }

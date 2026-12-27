@@ -45,6 +45,12 @@ function navod(){
     <li>Na kartě člověka v sekci <b>Doporučení</b> klikni „+ Přidat doporučený kontakt“. Nový kontakt se rovnou propojí s tím, kdo ti ho doporučil. Existující kontakt propojíš přes „+ Propojit existující kontakt“. U „Doporučil ho“ vybereš nebo změníš, kdo doporučil jeho.</li>
     <li>U každého vidíš, kolik lidí ti doporučil a kolik z nich je klientů a spolupracovníků (poslední fáze procesu, u klienta stačí i produkt sjednaný tebou).</li>
     <li><b>Výroční servis</b>: u klienta se sjednaným produktem aplikace hlídá rok od podpisu (nebo od posledního servisu). Po schůzce klikni „Servisní schůzka proběhla dnes“.</li></ul>`)}
+  ${S("argumenty","Argumenty a osnova ÚR",`<ul>
+    <li>V <b>Argumentech</b> máš ke každé oblasti (životní pojištění, DPS, hypotéka…) důvody i námitky pohromadě. Můžeš je upravit, odebrat a přidat vlastní.</li>
+    <li>Zaškrtnuté důvody se tisknou do PDF kalkulaček a finančního plánu. Námitky vidíš jen ty, a to i pod kalkulačkou a u produktu ve finančním plánu.</li>
+    <li>Námitku připojíš k oblasti tlačítkem „Připojit existující“ nebo při její úpravě v části Oblasti. Jedna námitka může být u víc oblastí.</li>
+    <li><b>Proč já</b>: důvody pro klienta, ukážou se v okně Před schůzkou. <b>Proč se mnou spolupracovat</b>: důvody pro zájemce o spolupráci, ukážou se v osnově ÚR.</li>
+    <li><b>Osnova ÚR</b>: u kontaktu s rolí Nábor klikni „Osnova ÚR“. Odškrtáváš body, píšeš odpovědi a dojem, nakonec další krok a termín. „Dokončit ÚR“ zapíše vše do historie a ukáže přehled schůzky. Z karty kontaktu se pak otevírá přehled, změny uděláš tlačítkem Upravit. Šablonu upravíš v Argumenty → Osnova ÚR.</li></ul>`)}
   ${S("namitky","Námitky",`<ul>
     <li>V menu <b>Námitky</b> (na mobilu Více → Námitky) najdeš odpovědi rozdělené podle situace: pozvání na analýzu, na spolupráci, doporučení, na schůzce a servis.</li>
     <li>Štítek <b>z tvých podkladů</b> jsou tvoje odpovědi, <b>návrh</b> jsou doplněné. Nahoře je 6 kroků, jak s námitkou pracovat.</li>
@@ -68,11 +74,17 @@ function navod(){
     <li><b>${ic("note")} Před schůzkou</b> na kartě: vše důležité o člověku na jednom místě. <b>Domácnost</b>: propoj partnera, děti, rodiče.</li></ul>`)}
   ${S("navrh","Podklady k návrhu",`<ul>
     <li>V menu <b>Podklady k návrhu</b> (na mobilu Více) zaškrtneš produkty a ukážou se jen otázky, které pro návrh potřebuješ zjistit.</li>
+    <li>Společný základ se zkrátí podle výběru: třeba u auta, cestovního pojištění, nemovitosti nebo odpovědnosti se na příjem a rodinu neptá. Celý ho ukážeš přes <b>Zobrazit celý společný základ</b>. Co je skryté, do PDF ani textu nejde.</li>
     <li><b>Nic se neukládá.</b> Údaje drží jen otevřená stránka, po zavření aplikace nebo <b>Vymazat</b> zmizí. Ven je dostaneš přes <b>PDF</b> (barevné nebo jednoduché) nebo <b>Kopírovat</b>.</li>
     <li>U příjmů a výdajů doplníš částky a aplikace sama spočítá, kolik klientovi zbývá. Tlačítko <b>Test</b> vyplní smyšlené údaje na vyzkoušení.</li>
     <li><b>Prázdné otázky</b>: vybereš oblasti a stáhneš prázdný formulář k tisku, nebo si otázky zkopíruješ jako text do e-mailu či WhatsAppu. Vlastní šablony zprávy si uložíš tlačítkem <b>Uložit jako šablonu</b>, místo <b>{otázky}</b> se doplní otázky.</li></ul>`)}
   ${S("kalkulacky","Kalkulačky",`<ul>
     <li>V menu <b>Kalkulačky</b> vyber výpočet nahoře. Výsledek se mění hned při psaní a čísla si aplikace pamatuje.</li>
+    <li>U DPS a DIP si pod tlačítkem PDF zvolíš, jestli chceš společné PDF, jen DPS, nebo jen DIP.</li>
+    <li>Pod výpočtem jsou <b>Důvody do PDF a námitky</b>. Zaškrtnuté se vytisknou. Text přepíšeš v řádku, důvod odebereš křížkem a vlastní přidáš dole. Seznam platí i pro finanční plán.</li>
+    <li><b>PDF pro klienta</b> nejdřív ukáže stránky tak, jak se vytisknou. Když sedí, dej <b>Uložit jako PDF</b>. Stejný náhled mají i Podklady k návrhu.</li>
+    <li><b>Porovnání pojistek</b>: opiš částky ze staré a nové smlouvy, uvidíš rozdíl u každého rizika i v platbě. Poznámky a zvýraznění výhodnější částky se tisknou do PDF.</li>
+    <li>U <b>DPS a DIP</b> zadej, kolik let se má naspořené vyplácet, a kalkulačka spočítá měsíční rentu.</li>
     <li>Tlačítkem <b>Upravit pořadí</b> si karty kalkulaček seřadíš podle sebe. První karta se pak otevírá jako výchozí.</li>
     <li><b>Otazník</b> u pojmu ukáže krátké vysvětlení.</li>
     <li>Investice, cíl, důchodová mezera a DPS/DIP počítají stejně jako Excel Investiční kalkulačka (poplatek, vklad na začátku měsíce). Graf má osu s roky, pod ním je tabulka po letech.</li>
@@ -89,9 +101,20 @@ function navod(){
     <li>U partnera <b>${ic("pencil")} Upravit popis</b> změní informace o společnosti a přidá tvoje poznámky (jen u tebe).</li></ul>`)}
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
-    <li>Vyplň sekce 1–9: titulka, domácnost (dospělí, děti, rodiče), příjmy a výdaje, majetek a závazky, cíle, zajištění, důchod, produkty a shrnutí. Prázdné části se v plánu nezobrazí.</li>
+    <li>U každého produktu vybereš <b>důvody pro klienta</b> a můžeš přidat i takové, které platí jen v tomto plánu.</li>
+    <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, peníze, které klient má dnes, a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
+    <li>Má klient vyplněnou analýzu? Nahoře v plánu klikni na <b>Přenést z analýzy</b> a vyber, co se má do plánu dostat. Co už v plánu máš jinak, se přepíše, jen když to zaškrtneš. Po úpravě analýzy můžeš přenos zopakovat.</li>
+    <li>Splátky u závazků se do výdajů započítají samy, do bydlení je už nepiš.</li>
+    <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Kliknutím na obrázek cíle vybereš jinou ikonu nebo nahraješ vlastní obrázek, ukáže se i v PDF. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
-    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V sekci Produkty ji můžeš skrýt nebo přidat jiného partnera.</li>
+    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera. Strategii vybereš ze seznamu, volba „nezobrazovat“ ji v PDF vynechá.</li>
+    <li>V kroku Zajištění rizika <b>přidáš, odebereš a seřadíš</b>. Má klient pojistku už teď? Rozbal <b>Současná pojistka pro porovnání</b> a opiš částky: v plánu přibude stránka Dnes a Doporučeno. Když nic nevyplníš, porovnání se neukáže.</li>
+    <li>U trvalých následků vybereš <b>progresi</b> 5× nebo 10×. V porovnání se počítá s nejvyšším plněním. Ke každému riziku můžeš připsat poznámku a výhodnější částku nechat zvýraznit.</li>
+    <li>Doporučená <b>rezerva</b> jsou 3 čisté měsíční příjmy domácnosti.</li>
+    <li>U produktu vybereš <b>frekvenci placení</b>. Do měsíčních výdajů a součtů se počítá jen to, co se platí měsíčně. Ostatní platby jsou v plánu uvedené zvlášť.</li>
+    <li>V části <b>Časová osa v PDF</b> nastavíš u produktu text na šipce, poznámku vpravo a vlastní obrázek.</li>
+    <li>U DPS a DIP plán ukáže i <b>měsíční rentu</b>. Počet let změníš u produktu, nula ji skryje.</li>
+    <li><b>Pořadí stránek</b> změníš v kroku Shrnutí nebo přímo v okně Export do PDF. Odškrtnutá stránka se nevytiskne.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}
@@ -152,7 +175,7 @@ function navod(){
   ${S("nastaveni","9. Nastavení a režim úprav",`<ul>
     <li><b>Synchronizace</b>: přihlášení Google, ruční synchronizace, volba seznamu v Google Tasks.</li>
     <li><b>Šifrování na Disku</b>: soubor na Google Disku zašifruješ vlastním heslem. Heslo si zapiš, bez něj data z Disku nikdo neobnoví.</li>
-    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) a vypínače animací, konfet a vibrací. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
+    <li><b>Vzhled</b>: světlý / tmavý režim, pozadí (logo OVB, vlastní obrázek, nebo jen barvy) vypínače animací, konfet a vibrací a <b>pořadí karet v panelu</b> (najdeš ho i dole v panelu a na mobilu pod Více). <b>Testovací režim</b>: vyzkoušíš si aplikaci na smyšlených lidech, tvoje data se nezmění. Tlačítko Vyplnit ukázkou nahoře doplní prázdná pole. <b>Zabezpečení</b>: změna PINu, doba do zamčení, odemykání otiskem. Po změně PINu je potřeba otisk zapnout znovu.</li>
     <li><b>Záloha</b>: „Stáhnout zálohu (JSON)“ občas ulož do počítače. Export do CSV otevřeš v Excelu.</li>
     <li><b>Režim úprav</b>: odkazy, fáze procesu, cíle, seznamy (produkty, instituce, kategorie, štítky) a vlastní pole. Změny se propíšou na všechna zařízení.</li></ul>
     ${F("nastaveni","Nastavení a režim úprav")}`)}
