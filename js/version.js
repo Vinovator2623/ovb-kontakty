@@ -1,6 +1,16 @@
 /* Verze aplikace a seznam novinek. Při každém vydání: zvýšit VERSION, přidat záznam nahoru do CHANGES a zvýšit CACHE v sw.js. */
 (function(){
 const CHANGES=[
+  {v:"3.20", date:"2026-12-27", items:[
+    "Finanční plán vyplňuješ v 8 přehledných krocích. Přibyly splátky závazků ve výdajích, přenos z analýzy, obrázky cílů, rizika podle sebe, doba trvání a frekvence placení produktů, vlastní ikony a poznámky.",
+    "PDF finančního plánu: grafy u investic, DPS, DIP a rezervy, porovnání současné a nové pojistky, vlastní pořadí a skrytí stránek. Doporučená rezerva jsou 3 čisté měsíční příjmy domácnosti.",
+    "Náhled PDF přímo v aplikaci: před tiskem vidíš jednotlivé stránky. Pár přebývajících řádků se samo vejde na předchozí stranu.",
+    "Kalkulačky: nové Porovnání pojistek, renta z DPS a DIP po zvolenou dobu a PDF zvlášť pro DPS a DIP. Zadané údaje jsou v PDF jako přehled a nevyplněné se neukazují.",
+    "V PDF pro klienta jsou důvody, proč si produkt sjednat. Můžeš je upravit, odebrat nebo přidat.",
+    "Nová stránka Argumenty: důvody a námitky podle oblastí. U role Nábor je nová osnova úvodního rozhovoru.",
+    "Podklady k návrhu chtějí jen údaje, které vybrané produkty potřebují. Rodné číslo je tam vždy.",
+    "Testovací režim (Nastavení): vyzkoušíš si aplikaci se smyšlenými daty, tvoje kontakty zůstanou beze změny.",
+    "Pořadí karet v postranním panelu si nastavíš podle sebe. Stránka i pruhy zůstanou po změně tam, kde jsi skončil."]},
   {v:"3.19", date:"2026-12-26", items:[
     "Naplánovat hovor: ve Volání i na kartě kontaktu vybereš komu, proč a kdy. Důvod napíšeš sám, nebo ťukneš na hotový.",
     "Volání → Naplánované ukazuje všechny termíny s důvodem ve skupinách Dnes a po termínu, Příštích 7 dní a Později.",
