@@ -100,12 +100,14 @@ function navod(){
   ${S("plan","Finanční plán (export do PDF)",`<ol>
     <li>Na kartě člověka klikni <b>${ic("chart")} Finanční plán</b> → Nový plán.</li>
     <li>U každého produktu vybereš <b>důvody pro klienta</b> a můžeš přidat i takové, které platí jen v tomto plánu.</li>
-    <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, majetek a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
+    <li>Plán vyplňuješ <b>po krocích</b>: Základ, Domácnost, Rozpočet (výdaje, peníze, které klient má dnes, a závazky), Cíle, Zajištění, Důchod, Produkty a Shrnutí. Mezi kroky přeskočíš v pruhu nahoře v libovolném pořadí, vyplněný krok má fajfku. Nad kroky vidíš průběžně příjem, výdaje, kolik jde do plánu a kolik zbývá.</li>
     <li>Má klient vyplněnou analýzu? Nahoře v plánu klikni na <b>Přenést z analýzy</b> a vyber, co se má do plánu dostat. Co už v plánu máš jinak, se přepíše, jen když to zaškrtneš. Po úpravě analýzy můžeš přenos zopakovat.</li>
     <li>Splátky u závazků se do výdajů započítají samy, do bydlení je už nepiš.</li>
     <li>Cíle a produkty jsou karty: kliknutím se rozbalí k úpravě. Kliknutím na obrázek cíle vybereš jinou ikonu nebo nahraješ vlastní obrázek, ukáže se i v PDF. Prázdné části se v plánu nezobrazí.</li>
     <li>U každého dospělého s hrubou mzdou se hned spočítá <b>odhad státního důchodu</b> podle vzorce ČSSZ. Parametry platí pro rok 2026 a každý rok v lednu se aktualizují s novou verzí aplikace.</li>
-    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera.</li>
+    <li>U produktu vyber <b>partnera</b>. Jeho stránka s parametry klienta se do plánu přidá sama. V kroku Shrnutí ji můžeš skrýt nebo přidat jiného partnera. Strategii vybereš ze seznamu, volba „nezobrazovat“ ji v PDF vynechá.</li>
+    <li>V kroku Zajištění rizika <b>přidáš, odebereš a seřadíš</b>. Má klient pojistku už teď? Rozbal <b>Současná pojistka pro porovnání</b> a opiš částky: v plánu přibude stránka Dnes a Doporučeno. Když nic nevyplníš, porovnání se neukáže.</li>
+    <li><b>Pořadí stránek</b> změníš v kroku Shrnutí nebo přímo v okně Export do PDF. Odškrtnutá stránka se nevytiskne.</li>
     <li><b>${ic("eye")} Náhled</b> ukáže hotový plán. <b>${ic("download")} Export do PDF</b> se zeptá na čísla smluv a platební údaje pro QR platbu. Ty se <b>nikam neukládají</b>, po zavření okna zmizí.</li>
     <li>V okně tisku zvol <b>Uložit jako PDF</b> (velikost A4, okraje žádné, zapnutá grafika pozadí). Na iPhonu použij <b>${ic("external")} Otevřít samostatně</b>, pak Sdílet → Tisk → Uložit do Souborů.</li>
     <li>Plán můžeš duplikovat (varianta A/B). Výpočty jsou orientační, výnosy investic nejsou zaručené.</li></ol>`)}

@@ -13,6 +13,15 @@ function apply(){ const o=order(), more=document.getElementById("moreBtn");
 const rest=()=>order().slice(BAR);
 function save(o){ const s=STORE.settings(); if(o) s.navOrder=o; else delete s.navOrder; STORE.settingsChanged(); apply(); APP.render(); }
 const rows=()=>order().map((id,i,o)=>{ const x=item(id); return `<div class="norow" data-nid="${id}"><span class="nogrip" aria-hidden="true">${ic("grip")}</span><span class="ni">${ic(x.icon)}</span><span class="grow">${x.name}</span><button type="button" class="btn small ghost" data-nmv="-1" ${i?"":"disabled"} aria-label="${x.name}: posunout nahoru">${ic("arrow-up")}</button><button type="button" class="btn small ghost" data-nmv="1" ${i<o.length-1?"":"disabled"} aria-label="${x.name}: posunout dolů">${ic("arrow-down")}</button></div>`; }).join("");
+// tažení řádků seznamu: myší celý řádek, prstem (a v tabulce) jen za úchyt, aby šel seznam posouvat a pole vyplňovat
+function drag(box,done){
+  box.onpointerdown=e=>{ const r=[...box.children].find(x=>x.contains(e.target)); if(!r || e.target.closest("button,input,select") || e.button>0 || ((e.pointerType==="touch"||box.tagName==="TBODY") && !e.target.closest(".nogrip"))) return;
+    const pid=e.pointerId, y0=e.clientY, before=[...box.children]; let on=false;
+    const start=()=>{ on=true; r.classList.add("drag"); try{ box.setPointerCapture(pid); }catch(x){} };
+    if(e.target.closest(".nogrip")){ e.preventDefault(); start(); }
+    box.onpointermove=m=>{ if(!on){ if(Math.abs(m.clientY-y0)<5) return; start(); } const L=[...box.children], t=L.find(x=>{ const q=x.getBoundingClientRect(); return x!==r && m.clientY>=q.top && m.clientY<q.bottom; }); if(!t) return; const q=t.getBoundingClientRect(), fwd=L.indexOf(t)>L.indexOf(r), half=m.clientY>q.top+q.height/2; if(fwd&&half) t.after(r); else if(!fwd&&!half) t.before(r); };
+    box.onpointerup=box.onpointercancel=()=>{ box.onpointermove=box.onpointerup=box.onpointercancel=null; if(!on) return; r.classList.remove("drag"); if([...box.children].some((x,i)=>x!==before[i])) done(); }; };
+}
 function edit(){
   APP.modal(`<h2>Pořadí karet v panelu</h2><p class="small muted">Přetáhni kartu, nebo použij šipky. Na mobilu jsou první čtyři v liště dole, ostatní najdeš pod Více.</p>
     <div class="nolist" id="noList">${rows()}</div>
@@ -22,11 +31,8 @@ function edit(){
     c.querySelector("#noDef").onclick=()=>{ save(null); draw(); };
     box.onclick=e=>{ const b=e.target.closest("[data-nmv]"); if(!b) return; const k=b.closest(".norow").dataset.nid, d=+b.dataset.nmv, o=now(), i=o.indexOf(k), j=i+d; if(j<0||j>=o.length) return;
       [o[i],o[j]]=[o[j],o[i]]; save(o); draw(); const r=box.querySelector(`[data-nid="${k}"]`), n=r.querySelector(`[data-nmv="${d}"]`); (n.disabled? r.querySelector("[data-nmv]:not(:disabled)") : n).focus(); };
-    // tažení: myší celý řádek, prstem jen za úchyt, aby šel seznam posouvat
-    box.onpointerdown=e=>{ const r=e.target.closest(".norow"); if(!r || e.target.closest("button") || e.button>0 || (e.pointerType==="touch" && !e.target.closest(".nogrip"))) return; e.preventDefault(); const before=now().join(); r.classList.add("drag"); box.setPointerCapture(e.pointerId);
-      box.onpointermove=m=>{ const t=[...box.children].find(x=>{ const q=x.getBoundingClientRect(); return x!==r && m.clientY>=q.top && m.clientY<q.bottom; }); if(!t) return; const q=t.getBoundingClientRect(), L=[...box.children], fwd=L.indexOf(t)>L.indexOf(r), half=m.clientY>q.top+q.height/2; if(fwd&&half) t.after(r); else if(!fwd&&!half) t.before(r); };
-      box.onpointerup=box.onpointercancel=()=>{ box.onpointermove=box.onpointerup=box.onpointercancel=null; const o=now(); if(o.join()!==before) save(o); draw(); }; };
+    drag(box,()=>{ save(now()); draw(); });
   });
 }
-window.NAVO={apply, edit, rest, item};
+window.NAVO={drag, apply, edit, rest, item};
 })();
