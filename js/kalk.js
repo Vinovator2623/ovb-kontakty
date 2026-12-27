@@ -183,7 +183,7 @@ const C={
       ${kgroups([
         ["Každý měsíc",[A?["Ty do DPS",kc(o)]:null,dip?["Ty do DIP",kc(dip)]:null,e?["Zaměstnavatel",kc(e)]:null,...(A?stTiles:[]).map(([l,v])=>[l,v.replace(" / měs.","")]),["Jde na spoření"+(ph.length>1?" (na začátku)":""),kc(o+dip+e+st1),"sum"]]],
         ["Z čeho se to složí za "+nf(y)+" let",[["Tvoje vklady",kc(own)],A?["Státní příspěvky",kc(stT)]:null,e?["Od zaměstnavatele",kc(emp)]:null,had?["Už naspořeno na začátku",kc(had)]:null,["Výnos"+(num(fd)&&dip?" po poplatku":""),kc(gain)],["Na konci",kc(endAll),"sum"]]],
-        ded? ["Vrácená daň (mimo spoření)",[["Odpočet ze základu daně",kc(ded)+" / rok"],["Daň zpět každý rok",kc(tax)],["Vráceno za celou dobu",kc(taxT),"sum"]]] : null,
+        ded? ["Vrácená daň",[["Odpočet ze základu daně",kc(ded)+" / rok"],["Daň zpět každý rok",kc(tax)],["Vráceno za celou dobu",kc(taxT),"sum"]]] : null,
         py&&A&&B&&(dip||num(hd))? [`Renta po dobu ${nf(py)} ${py===1?"roku":"let"}`,[["Z DPS měsíčně",kc(rA)],["Z DIP měsíčně",kc(rB)],["Dohromady měsíčně",kc(rA+rB),"sum"]]] : null,
         only==="dip"? (taxT? ["Na konci",[["DIP",kc(b.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : null) :
         dip||num(hd)? ["Na konci",[["DPS",kc(a.end)],["DIP",kc(b.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : taxT? ["Na konci",[["DPS",kc(a.end)],["Vrácená daň",kc(taxT)],["Celkem i s daní",kc(endAll+taxT),"sum"]]] : null
@@ -196,7 +196,7 @@ const C={
     const empty=!num(yrs);
     return `<div class="grid g3">${inp("p_b","Rok narození",1990)}${inp("p_g","Průměrná hrubá mzda (Kč/měs.)",45000)}${inp("p_y","Doba pojištění do důchodu (let)","",{ph:"nevím = "+auto+" let"})}${inp("p_k","Vychované děti",0)}</div>
       ${p?res([["Důchodový věk (orientačně)",`${ra.y} let${ra.m?" a "+ra.m+" měs.":""}`],["Odchod v roce",String(p.R)],["Doba pojištění ve výpočtu",nf(p.yrs)+" let"+(empty?" (odhad)":"")],["Základní výměra",kc(p.zv)],["Procentní výměra",kc(p.pv)],["Výchovné",kc(p.vy)],["Odhad důchodu (dnešní ceny)",kc(p.total),1],["Proti hrubé mzdě",Math.round(p.total/g*100)+" %"]]):"<p class='muted'>Vyplň hrubou mzdu.</p>"}
-      ${note(`<b>Doba pojištění</b> jsou všechny roky, kdy se platí důchodové pojištění: zaměstnání, podnikání, ale i mateřská a rodičovská, evidence na úřadu práce nebo péče o blízkého. Studium po 18. roce se nepočítá. Když pole necháš prázdné, počítám s prací od 20 let až do důchodového věku (${ra.y} − 20 = ${auto} let). Přesný údaj ukáže Informativní osobní list důchodového pojištění na ePortálu ČSSZ.`)}
+      ${note(`<b>Doba pojištění</b> jsou všechny roky, kdy se platí důchodové pojištění: zaměstnání, podnikání, ale i mateřská a rodičovská, evidence na úřadu práce nebo péče o blízkého. Studium po 18. roce se nepočítá. <span class="konly">Když pole necháš prázdné, počítám s prací od 20 let až do důchodového věku (${ra.y} − 20 = ${auto} let).</span> Přesný údaj ukáže Informativní osobní list důchodového pojištění na ePortálu ČSSZ.`)}
       ${note(`Vzorec ČSSZ s parametry ${PLAN.PENSION.year}: redukční hranice ${nf(PLAN.PENSION.rh1)} a ${nf(PLAN.PENSION.rh2)} Kč, 1. pásmo ${p?p.b1:99} %, 2. pásmo 26 %, ${p?String(p.pct).replace(".",","):"1,495"} % za rok pojištění. Důchodový věk podle reformy 2024 orientačně (ročníky do 1965 se mohou lišit, hlavně ženy s dětmi).`)}`; },
   predcasny(){ const by=num(V("e_b",1964)), g=num(V("e_g",45000)), yrs=num(V("e_y",42)), mo=Math.min(PAR.early.maxM,Math.max(1,Math.round(num(V("e_m",24))))), kids=num(V("e_k",0));
     const ra=retireAge(by), cont=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs+mo/12, kids}), early=PLAN.pension({birthYear:by, retireAge:ra.y, gross:g, insYears:yrs, kids});
@@ -372,12 +372,30 @@ function bindZ(redraw){
 const dpsScope=()=>["dps","dip"].includes(vals.d_pdf)? vals.d_pdf : "";
 const DPS_PDF={dps:["Doplňkové penzijní spoření","Státní příspěvek, příspěvek zaměstnavatele a daňová úleva."],dip:["Dlouhodobý investiční produkt","Investice na stáří s daňovou úlevou a možným příspěvkem zaměstnavatele."]};
 const pdfTitle=id=>{ const x=id==="dps"&&DPS_PDF[dpsScope()]; return x? x[0] : CALCS.find(c=>c[0]===id)[1]; };
+/* Zadané údaje v PDF: přehledný seznam po skupinách místo polí. Prázdné a nulové údaje se vynechají,
+   stejně tak ty, které bez jiného údaje nic neznamenají (NEEDS: pole → aspoň jedno z těchto musí být vyplněné). */
+const NEEDS={d_e:["d_o","d_e"],d_r:["d_o","d_e","d_h"],d_a:["d_o","d_h"],d_law:["d_o"],d_rd:["d_dip","d_hd"],d_df:["d_dip","d_hd"],d_rp:["d_p"],d_rw:["d_w"],i_per:["i_m"],i_f:["i_m"],i_fl:["i_l"],i_rp:["i_p"],i_rw:["i_w"],h2_m:["h2_e"]};
+const plur=(v,a,b,c)=>{ const n=num(v); return n===1? a : n>1&&n<5&&Number.isInteger(n)? b : c; };
+function printInputs(b){
+  const filled=k=>{ const e=b.querySelector(`[data-k="${k}"]`); return !!(e&&num(e.value)); };
+  const line=e=>{ const k=e.dataset.k, v=String(e.value||"").trim(), sel=e.tagName==="SELECT"; if(!v || v==="ne" || (!sel&&/^[\d\s.,]+$/.test(v)&&!num(v)) || (NEEDS[k]&&!NEEDS[k].some(filled))) return "";
+    let lab=(e.previousElementSibling||{textContent:""}).textContent.trim(), u=""; const m=lab.match(/\s*\((Kč(?:\/měs\.)?|%(?: ročně)?|let|p\. b\.)(?:, ([^)]*))?\)$/); if(m){ lab=lab.slice(0,m.index)+(m[2]?` (${m[2]})`:""); u=m[1]; }
+    const year=/^Rok /.test(lab), txt=sel? e.options[e.selectedIndex].text : /^[\d\s.,]+$/.test(v)? (year? v : num(v).toLocaleString("cs-CZ",{maximumFractionDigits:2})) : v;
+    return `<div><span>${h(lab)}</span><b>${h(txt+(u==="let"? " "+plur(v,"rok","roky","let") : u? " "+u : ""))}</b></div>`; };
+  const grids=[...b.querySelectorAll(".grid")].filter(g=>g.querySelector("[data-k]")), data=grids.map(g=>[...g.querySelectorAll("[data-k]")].map(line).filter(Boolean));
+  let box=null; grids.forEach((g,i)=>{ const t=g.previousElementSibling, head=t&&t.classList.contains("ksub")? t : null, first=head||g, prev=first.previousElementSibling;
+    if(!box || prev!==box){ box=document.createElement("div"); box.className="kzad"; first.before(box); }
+    if(data[i].length) box.insertAdjacentHTML("beforeend",`<div class="kz"><h4>${head? head.innerHTML.replace(/\s*\(nepovinné\)/,"") : "Zadané údaje"}</h4>${data[i].join("")}</div>`);
+    if(head) head.remove(); g.remove(); });
+  b.querySelectorAll(".kzad").forEach(x=>{ if(!x.children.length) x.remove(); else if(x.children.length===1) x.classList.add("one"); });
+}
 function printDoc(id){
   const M=KMETA[id]||KMETA.invest, sc=id==="dps"? dpsScope() : "", T=pdfTitle(id), lead=sc? DPS_PDF[sc][1] : M[3], src=document.getElementById("kBody"); if(!src || !window.FPTPL) return "";
   let b=src.cloneNode(true); if(sc){ b=document.createElement("div"); b.innerHTML=C.dps(sc); } if(id==="pojist"){ b=document.createElement("div"); b.innerHTML=C.pojist(true); } b.querySelectorAll(".kq,.kpop").forEach(e=>e.remove());
-  b.querySelectorAll("[data-k]").forEach(e=>{ const lab=e.previousElementSibling, raw=e.value||(/^např/.test(e.placeholder)? "neuvedeno" : e.placeholder)||"–", txt=e.tagName==="SELECT"? e.options[e.selectedIndex].text : /^\d{5,}$/.test(raw)? nf(+raw) : raw.replace(/^(\d+)\.(\d+)$/,"$1,$2");
-    const d=document.createElement("div"); d.className="kv"; d.innerHTML=`<span>${h(lab?lab.textContent:"")}</span><b>${h(txt)}</b>`; e.parentNode.replaceWith(d); });
   b.querySelectorAll("button,.tabs,.konly").forEach(e=>e.remove());
+  printInputs(b);
+  // nulové řádky u nepovinných položek (nic se nezadalo)
+  b.querySelectorAll(".klist>div,.kres>div").forEach(e=>{ if(/^0 Kč/.test(e.querySelector("b").textContent.trim()) && /^(Vstupní poplatky|Výchovné|Stát|Od zaměstnavatele|Zaměstnavatel|Už naspořeno|Naspořené|Ty do|Z D|DPS|DIP|Dostaneš)/.test(e.textContent.trim())) e.remove(); });
   const det=[...b.querySelectorAll("details")]; det.forEach(d=>{ d.setAttribute("open",""); d.remove(); });
   if(det.length) b.querySelectorAll(".kgroups").forEach(g=>{ g.remove(); det.unshift(g); }); // podrobné rozdělení částek na druhou stranu
   const me=(window.EXTRA&&EXTRA.meOf())||{}, adv=[me.name,me.phone,me.email].filter(Boolean).map(h).join(" · "), dt=new Date().toLocaleDateString("cs-CZ");
@@ -386,9 +404,9 @@ function printDoc(id){
   const css=FPTPL.css+FPG.css+`
     .pin{--accent:var(--c);--accent2:var(--cs);--navy2:var(--navy);--warn:var(--amber);--danger:var(--red);--bg:#F6F7FA}
     .pin .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm 4mm;margin-bottom:2mm}
-    .kv{background:#fff;border:.35mm solid var(--line);border-radius:3mm;padding:2mm 3mm}
-    .kv span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;line-height:1.3}
-    .kv b{font-size:10.5pt;color:var(--navy)}
+    .kzad{columns:2;column-gap:10mm} .kz{break-inside:avoid;padding-bottom:4mm} .kz h4{margin:0 0 .5mm;font-size:8pt;text-transform:uppercase;letter-spacing:.09em;color:var(--c);font-weight:700}
+    .kz>div{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;padding:1.35mm 0;border-bottom:.25mm solid var(--line);font-size:9.2pt;break-inside:avoid} .kz span{color:var(--muted)} .kz b{color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+    .kzad.one{columns:auto} .kzad.one .kz{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm} .kzad.one h4{grid-column:1/-1}
     .ksub,.flow h3{font-family:'Playfair Display',Georgia,serif;font-size:13pt;color:var(--navy);margin:5mm 0 2.5mm;font-weight:600}
     .kres{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:4mm}
     .kres div{background:#F6F7FA;border-radius:4mm;padding:3.5mm 4mm;break-inside:avoid}
