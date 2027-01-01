@@ -1,6 +1,48 @@
 {
-"updated": "2027-01-01T11:22:12+00:00",
+"updated": "2027-01-01T19:59:17+00:00",
 "items": [
+{
+"t": "Penta Bank obnovila mobilní bankovnictví. Službu odstavila kvůli hrozbě kyberútoku",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/podniky/penta-bank-obnoveni-mobilniho-bankovnictvi.A270101_203751_ekoakcie_jira#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2027-01-01"
+},
+{
+"t": "Penta Bank po vlně kyberhrozeb znovu spustila aplikaci. Na co si teď dát největší pozor?",
+"src": "E15",
+"url": "https://www.e15.cz/finexpert/banky-a-ucty/penta-bank-po-vlne-kyberhrozeb-znovu-spustila-aplikaci-na-co-si-ted-dat-nejvetsi-pozor-1438493",
+"d": "2027-01-01"
+},
+{
+"t": "Klienti Monety nemohou odesílat okamžité platby. Až do konce týdne",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/osobni-ucty/503299-klienti-monety-nemohou-odesilat-okamzite-platby",
+"d": "2027-01-01"
+},
+{
+"t": "Skotská vysočina zažívá realitní boom. Ceny nemovitostí vzrostly o téměř osm procent",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/skotska-vysocina-nemovitosti.A261228_153535_eko-zahranicni_rie#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2027-01-01"
+},
+{
+"t": "Část čerpacích stanic mírně zdražila. Skončily vládní regulace",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/domaci/vlada-ukonceni-regulaci-ceny-pohonnych-hmot-zdrazeni-nafty.A270101_150710_ekonomika_jira#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
+"d": "2027-01-01"
+},
+{
+"t": "Jenda znovu rozdává úkoly. Velký průvodce dokládáním k superdávce",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/davka-statni-socialni-pomoci-superdavka/503291-jenda-znovu-rozdava-ukoly-velky-pruvodce-dokladanim-k-superdavce",
+"d": "2027-01-01"
+},
+{
+"t": "U části čerpacích stanic po konci regulace zdražila nafta, odpovídá to dani",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/domaci/u-casti-cerpacich-stanic-po-konci-regulace-zdrazila-nafta-odpovida-to-dani-380883",
+"d": "2027-01-01"
+},
 {
 "t": "Poláci začnou investovat bez daně. Na peníze nemusí čekat do důchodu",
 "src": "Peníze.cz",
@@ -86,18 +128,6 @@
 "d": "2026-12-31"
 },
 {
-"t": "Ceny ropy prudce rostou, trhy reagují na možné nové údery USA na Írán",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/ropa-ekonomika-usa-iran-brent-barel-dolar-saudska-arabie.A261231_102927_eko-zahranicni_pluh#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
-"t": "Účet za 15 miliard korun. Řetězec obchodů Woolworths vyčíslil ztrátu po kyberútoku",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/podniky/kyberutok-stal-retezec-woolworths-miliardu-australskych-dolaru-uvedla-firma.A261231_102501_ekoakcie_iluj#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
 "t": "Ohňostroj na vlastní zahradě? I tam vám hrozí pokuta 100 tisíc korun",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/spotrebitel/503271-ohnostroj-na-vlastni-zahrade-i-tam-vam-hrozi-pokuta-100-tisic-korun",
@@ -119,18 +149,6 @@
 "t": "Finanční novinky roku 2026 v kostce: Banky měnily karty i účty, stát vrátil dluhopisy, s podvody se roztrhnul pytel",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/financni-novinky-roku-2026/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-30"
-},
-{
-"t": "Klienti Penta Bank se po týdnu dostanou do mobilního bankovnictví",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/osobni-ucty/503275-klienti-penta-bank-se-po-tydnu-dostanou-do-mobilniho-bankovnictvi",
-"d": "2026-12-30"
-},
-{
-"t": "„Napálili jsme zákazníky.“ Z porady Gucci unikla slova o dojení bohatých klientů",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/nakupy/503273-levnejsi-kuze-na-drazsich-kabelkach-a-zakaznici-jako-dojne-kravy-gucci-zehli-problem",
 "d": "2026-12-30"
 },
 {
@@ -162,24 +180,6 @@
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/domaci/duchody-pojisteni-i-dane-s-novym-rokem-prijde-rada-zmen-380499",
 "d": "2026-12-29"
-},
-{
-"t": "Vláda dle Babiše dodrží letošní plánovaný schodek rozpočtu, pomohou i peníze z EU",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/ekonomika/vlada-dle-babise-dodrzi-letosni-planovany-schodek-rozpoctu-pomohou-i-penize-z-eu-380803",
-"d": "2026-12-29"
-},
-{
-"t": "Tuzemské stravné v roce 2027 se zvyšuje. U cest nad 18 hodin se minimum blíží ke 400 Kč",
-"src": "Měšec.cz",
-"url": "https://www.mesec.cz/clanky/tuzemske-stravne-diety-2027/?utm_source=rss&utm_medium=text&utm_campaign=rss",
-"d": "2026-12-28"
-},
-{
-"t": "Odbyt šampaňského vázne, ohrožují ho klimatické změny i konkurence",
-"src": "ČT24",
-"url": "https://ct24.ceskatelevize.cz/clanek/svet/odbyt-sampanskeho-vazne-ohrozuji-ho-klimaticke-zmeny-i-konkurence-380778",
-"d": "2026-12-28"
 }
 ]
 }
