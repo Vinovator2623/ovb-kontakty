@@ -1,6 +1,24 @@
 {
-"updated": "2027-01-01T02:50:07+00:00",
+"updated": "2027-01-01T11:22:12+00:00",
 "items": [
+{
+"t": "Poláci začnou investovat bez daně. Na peníze nemusí čekat do důchodu",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/podilove-fondy/499694-polaci-zacnou-investovat-bez-dane-na-penize-nemusi-cekat-do-duchodu",
+"d": "2027-01-01"
+},
+{
+"t": "Jaké milníky čekají dostavbu Dukovan? Investor odhalil plány, objevují se první náznaky zpoždění",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/prumysl-a-energetika/jake-milniky-cekaji-dostavbu-dukovan-investor-odhalil-plany-objevuji-se-prvni-naznaky-zpozdeni-1438298",
+"d": "2027-01-01"
+},
+{
+"t": "Rok 2027 přepíše pravidla investování v Česku. Stát někde přidá, jinde přitvrdí",
+"src": "E15",
+"url": "https://www.e15.cz/byznys/rok-2027-prepise-pravidla-investovani-v-cesku-stat-nekde-prida-jinde-pritvrdi-1438213",
+"d": "2027-01-01"
+},
 {
 "t": "Nový rok ve vaší peněžence. Velký přehled změn",
 "src": "Peníze.cz",
@@ -74,27 +92,9 @@
 "d": "2026-12-31"
 },
 {
-"t": "Světová ekonomika překvapuje odolností, extrémní scénáře ale nelze v novém roce vyloučit",
-"src": "E15",
-"url": "https://www.e15.cz/nazory-a-analyzy/svetova-ekonomika-prekvapuje-odolnosti-extremni-scenare-ale-nelze-v-novem-roce-vyloucit-1437938",
-"d": "2026-12-31"
-},
-{
-"t": "Česká armáda čeká na techniku za desítky miliard. Co dostane v roce 2027 a které dodávky váznou",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/obrana-a-zbrojni-prumysl/ceska-armada-ceka-na-techniku-za-desitky-miliard-co-dostane-v-roce-2027-a-ktere-dodavky-vaznou-1438484",
-"d": "2026-12-31"
-},
-{
 "t": "Účet za 15 miliard korun. Řetězec obchodů Woolworths vyčíslil ztrátu po kyberútoku",
 "src": "iDNES",
 "url": "https://www.idnes.cz/ekonomika/podniky/kyberutok-stal-retezec-woolworths-miliardu-australskych-dolaru-uvedla-firma.A261231_102501_ekoakcie_iluj#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
-"t": "Spor o miliardové investice v Tatře eskaluje, menšinový akcionář chystá právní kroky",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ostrava/zpravy/akcionari-tatry-se-prou-o-uver-od-strnadovy-firmy-a-vzajemne-se-obvinuji-ze-lzi-i-netransparentnosti.A261230_997486_ostrava-zpravy_dmk#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2026-12-31"
 },
 {
@@ -131,12 +131,6 @@
 "t": "„Napálili jsme zákazníky.“ Z porady Gucci unikla slova o dojení bohatých klientů",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/nakupy/503273-levnejsi-kuze-na-drazsich-kabelkach-a-zakaznici-jako-dojne-kravy-gucci-zehli-problem",
-"d": "2026-12-30"
-},
-{
-"t": "Za kolik natankujete na Silvestra? Ceny pohonných hmot ve čtvrtek 31. prosince",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/doprava/503266-ceny-pohonnych-hmot-na-ctvrtek-31-prosince",
 "d": "2026-12-30"
 },
 {
@@ -179,6 +173,12 @@
 "t": "Tuzemské stravné v roce 2027 se zvyšuje. U cest nad 18 hodin se minimum blíží ke 400 Kč",
 "src": "Měšec.cz",
 "url": "https://www.mesec.cz/clanky/tuzemske-stravne-diety-2027/?utm_source=rss&utm_medium=text&utm_campaign=rss",
+"d": "2026-12-28"
+},
+{
+"t": "Odbyt šampaňského vázne, ohrožují ho klimatické změny i konkurence",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/svet/odbyt-sampanskeho-vazne-ohrozuji-ho-klimaticke-zmeny-i-konkurence-380778",
 "d": "2026-12-28"
 }
 ]
