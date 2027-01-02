@@ -1,10 +1,46 @@
 {
-"updated": "2027-01-02T07:53:32+00:00",
+"updated": "2027-01-02T15:27:41+00:00",
 "items": [
+{
+"t": "Letiště Praha varuje: Kvůli konfliktu na Blízkém východě hrozí rušení letů",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doprava/503307-letiste-praha-vydalo-varovani-kvuli-konfliktu-na-blizkem-vychode-hrozi-ruseni-letu",
+"d": "2027-01-02"
+},
+{
+"t": "Ceny bytů dál vzdorují drahým hypotékám. Letos by ale mohl přijít zlom",
+"src": "E15",
+"url": "https://www.e15.cz/nazory-a-analyzy/ceny-bytu-dal-vzdoruji-drahym-hypotekam-letos-by-ale-mohl-prijit-zlom-1438471",
+"d": "2027-01-02"
+},
+{
+"t": "Česká pošta zdražuje. Zvedne ceny dopisů i složenek",
+"src": "Peníze.cz",
+"url": "https://www.penize.cz/doprava/503306-ceska-posta-zdrazuje-zvedne-ceny-dopisu-i-slozenek",
+"d": "2027-01-02"
+},
+{
+"t": "ONLINE: Experti očekávají vyšší ceny ropy i zemního plynu. Macinka na pondělí svolal krizový štáb",
+"src": "E15",
+"url": "https://www.e15.cz/zahranicni/geopolitika/online-experti-ocekavaji-vyssi-ceny-ropy-i-zemniho-plynu-macinka-na-pondeli-svolal-krizovy-stab-1438498",
+"d": "2027-01-02"
+},
+{
+"t": "Zapomeňte na Německo a Francii. Nejrychleji porostou ekonomiky zemí, od kterých byste to možná nečekali",
+"src": "E15",
+"url": "https://www.e15.cz/ekonomika/skokovy-rust-hdp-v-evrope-deset-ekonomik-ktere-do-roku-2031-potahnou-kontinent-nahoru-1434445",
+"d": "2027-01-02"
+},
 {
 "t": "Stačilo půl hodiny. Hackeři ukradli data 2,9 milionu uživatelů litevského Portálu občana",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/spotrebitel/503305-stacilo-pul-hodiny-hackeri-ukradli-data-29-milionu-uzivatelu-litevskeho-portalu-obcana",
+"d": "2027-01-02"
+},
+{
+"t": "Německá minimální mzda stoupá přes 60 tisíc korun. Česko se bojí odlivu lidí",
+"src": "iDNES",
+"url": "https://www.idnes.cz/ekonomika/zahranicni/nemecka-minimalni-mzda-stoupa-pres-60-tisic-korun-cesko-se-boji-odlivu-lidi.A261216_152341_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
 "d": "2027-01-02"
 },
 {
@@ -14,7 +50,7 @@
 "d": "2027-01-02"
 },
 {
-"t": "Rok v kryptu: bitcoinu se nedaří, hackeři mají žně",
+"t": "Rok v kryptu: bitcoin propadl, hackeři mají žně",
 "src": "Peníze.cz",
 "url": "https://www.penize.cz/kryptomeny/503263-bitcoin-v-roce-2026-vyvoj-ceny-kvantove-pocitace-a-utoky-hackeru",
 "d": "2027-01-02"
@@ -80,27 +116,9 @@
 "d": "2027-01-01"
 },
 {
-"t": "Poláci začnou investovat bez daně. Na peníze nemusí čekat do důchodu",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/podilove-fondy/499694-polaci-zacnou-investovat-bez-dane-na-penize-nemusi-cekat-do-duchodu",
-"d": "2027-01-01"
-},
-{
 "t": "Jaké milníky čekají dostavbu Dukovan? Investor odhalil plány, objevují se první náznaky zpoždění",
 "src": "E15",
 "url": "https://www.e15.cz/byznys/prumysl-a-energetika/jake-milniky-cekaji-dostavbu-dukovan-investor-odhalil-plany-objevuji-se-prvni-naznaky-zpozdeni-1438298",
-"d": "2027-01-01"
-},
-{
-"t": "Rok 2027 přepíše pravidla investování v Česku. Stát někde přidá, jinde přitvrdí",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/rok-2027-prepise-pravidla-investovani-v-cesku-stat-nekde-prida-jinde-pritvrdi-1438213",
-"d": "2027-01-01"
-},
-{
-"t": "Nový rok ve vaší peněžence. Velký přehled změn",
-"src": "Peníze.cz",
-"url": "https://www.penize.cz/spotrebitel/501125-novy-rok-ve-vasi-penezence-velky-prehled-zmen",
 "d": "2027-01-01"
 },
 {
@@ -113,30 +131,6 @@
 "t": "Evropa má bizarní daně. Státy vybírají peníze za bazény, bankomaty i sladké",
 "src": "iDNES",
 "url": "https://www.idnes.cz/ekonomika/zahranicni/evropa-ma-bizarni-dane-staty-vybiraji-penize-za-bazeny-bankomaty-i-sladke.A261216_152030_eko-zahranicni_jla#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
-"t": "Co udělá rok 2027 s peněženkami Čechů? Někteří si polepší, jiní zaplatí stovky až tisíce korun navíc",
-"src": "E15",
-"url": "https://www.e15.cz/domaci/politika/co-udela-rok-2027-s-penezenkami-cechu-nekteri-si-polepsi-jini-zaplati-stovky-az-tisice-korun-navic-1438272",
-"d": "2026-12-31"
-},
-{
-"t": "Italský politik chce Havla, slovenský nezná ptáky. Nové eurobankovky budí vášně",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/domaci/nove-eurobankovky-kritika-letta-havel-bardella-ecb-2026.A261221_151943_ekonomika_vanky#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
-"t": "Kyberútoky vypínají banky. Podívejte, co s účtem zvládnete a co už vám nepůjde",
-"src": "iDNES",
-"url": "https://www.idnes.cz/ekonomika/zahranicni/banky-kvuli-kyberutokum-vypinaji-online-sluzby.A261231_144533_eko-zahranicni_remy#utm_source=rss&utm_medium=feed&utm_campaign=ekonomikah&utm_content=main",
-"d": "2026-12-31"
-},
-{
-"t": "Hackeři připravili J&T Banku o 32 milionů korun. Banka upřesnila, kdy obnoví internetové bankovnictví",
-"src": "E15",
-"url": "https://www.e15.cz/byznys/finance-a-bankovnictvi/hackeri-pripravili-j-t-banku-o-32-milionu-korun-banka-upresnila-kdy-obnovi-internetove-bankovnictvi-1438492",
 "d": "2026-12-31"
 },
 {
@@ -179,6 +173,12 @@
 "t": "Důchody, pojištění i daně. S novým rokem přijde řada změn",
 "src": "ČT24",
 "url": "https://ct24.ceskatelevize.cz/clanek/domaci/duchody-pojisteni-i-dane-s-novym-rokem-prijde-rada-zmen-380499",
+"d": "2026-12-29"
+},
+{
+"t": "Vláda dle Babiše dodrží letošní plánovaný schodek rozpočtu, pomohou i peníze z EU",
+"src": "ČT24",
+"url": "https://ct24.ceskatelevize.cz/clanek/ekonomika/vlada-dle-babise-dodrzi-letosni-planovany-schodek-rozpoctu-pomohou-i-penize-z-eu-380803",
 "d": "2026-12-29"
 }
 ]
